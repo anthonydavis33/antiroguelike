@@ -4,45 +4,45 @@
 > Write answers under each prompt. Rough notes and bullet points are fine.
 
 ## Game name
-_What is it called? Any working titles or alternatives?_
+Currently the working title is Antiroguelike.
 
 
 ## One-paragraph pitch
-_If you had 30 seconds to sell this game, what would you say?_
+This is a play on the roguelike genre. Plays like one but all of the assumptions are wrong. For example, There are only a set number of steps before a catastrophic thing happens before you start eh game again. Nothing is procedurally generated. The enemies have hand made trails they walk, they drop the exact same loot. The game is won by playing through and learning the world, figuring out why time is broken.
 
 
 ## Genre and tone
-_Which genre(s)? Light, dark, comedic, grim, cozy? Any reference games, books or films for the feel (not to copy)?_
+Genre is proper roguelike. When you take a turn the world takes a turn right after. Like ADOM or NetHack. This will be pixel art. Tone is fantasy with primary time mechanic.
 
 
 ## Core loop
-_What does the player do minute to minute, and session to session? What brings them back?_
+The player will be playing as the main character moving throughout the world trying to uncover why time is broken and potentially fixing it. When they start they day it will be in the players start point (there will be multiple character choices later on). If this is not the first play through they will have learned the movement patterns of the npcs and the dialogue if they've talked to them previously. Everything they do causes a step to occur. Talking, equipping, attacking, moving, etc. After the limited steps are done there is a catastrophic event somewhere in the world which is releasing demons into the world. After some more steps they come and overtake you. You die and start again.
 
 
 ## Combat
-_Real-time or turn-based? Party or solo? What makes a fight interesting? How do you win or lose?_
+Combat is turn based like ADOM. You move or make an attack, then the enemy does. 
 
 
 ## Progression
-_How does the player get stronger: levels, gear, skills, relationships, unlocks? What carries over? Why "anti-roguelike"?_
+Progression is done through playing and learning the game. You learn the movements of the enemy, the loot they drop, what is where in the world. narrative is learned and unlocked. The character's view of the world will continue to grow as more things are interacted with.
 
 
 ## World overview
-_Where and when is this set? How big is it? What is the central conflict?_
+The world is fairly large, and you can only move so much within it. We should have an overview tileset and every tile should be built so talk through. Each tile may have something that's interesting or some of it could be mostly blank. Walking through the world space tile takes more steps per change but much less steps than walking through it at the player level.
 
 
 ## Factions
-_Who are the major groups? What do they want, and how do they relate to each other?_
+There are factions, towns, bandits, political problems, and diety problems. All of these should be mainly laid out in individual pages over time.
 
 
 ## Main characters
-_Protagonist(s), key companions, antagonists. A line or two each is enough; longer pitches go in `character-pitches/`._
+First main character is just a guy who lives in a small town.
 
 
 ## Art style
-_Pixel resolution (e.g. 32×32 or 64×64 characters), palette, perspective (top-down, 3/4, side), 4 or 8 directions, mood._
+probably 64x64. pixel art.
 
 
 ## Scope for a first playable
-_What is the smallest version that proves the game is fun? One area, how many characters, which systems?_
+First playable should be a town with a single NPC that can give a quest to help get their lost dog. You exit onto the world map to go to the cave tile. Finding the tile, you can enter the cave itself, and fight some monsters. The dog will be in there and you will then turn it in. After that is done we should test the death mechanic quickly and then when you awake the second time you see the conversation, see the npc and monsters movement patterns and see what they drop. Also, we should work on melee, ranged, and magic as combat options. We should also have an inventory system and equip able items.
 
