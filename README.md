@@ -1,0 +1,36 @@
+# AntiRoguelike (working title)
+
+A collaborative RPG built in **Godot 4.7** with pixel art from **Pixellab**, and a design wiki that Claude maintains.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `Wiki/AntiRoguelike/` | Obsidian vault holding all design Markdown. Open this folder in Obsidian. |
+| `Wiki/AntiRoguelike/raw/` | **Human-written** design notes: the GDD, free-form notes, character pitches. Claude only reads these. |
+| `Wiki/AntiRoguelike/wiki/` | Compiled wiki Claude maintains: one page per character, faction, system, location, lore topic. Start at `index.md`. You can edit it too, and your edits win. |
+| `Wiki/AntiRoguelike/templates/` | Page templates (works with Obsidian's Templates plugin) and example pages. |
+| `Game/anti-roguelike/` | Godot 4.7 project. Open `Game/anti-roguelike/project.godot`. |
+| `tools/` | Scripts, such as the wiki linter. |
+| `CLAUDE.md` | Rules and workflows for Claude. |
+
+## How we work
+
+1. Write ideas in `raw/`: `gdd.md`, `notes/`, or `character-pitches/`. Any format is fine.
+2. Ask Claude to ingest them (or wait for the scheduled review, once it's set up). Claude updates the wiki, logs what changed in `wiki/log.md`, and adds anything it needs decided to `wiki/open-questions.md`.
+3. Claude works on a branch and opens a PR. The repo owner reviews and merges. Nobody pushes straight to `main`.
+
+## Wiki linter
+
+Requires Python 3.9+ and no packages (it uses PyYAML if installed, otherwise a built-in parser).
+
+```
+python tools/lint_wiki.py              # check the real wiki
+python tools/lint_wiki.py --examples   # check the example pages in templates/examples/
+```
+
+It checks frontmatter and required fields, broken `[[links]]`, pages missing from `index.md`, dead index entries, duplicate names and ids, and orphan pages (warnings only). It exits with code 1 if it finds errors.
+
+## Secrets
+
+The Pixellab API token goes in an environment variable (`PIXELLAB_API_TOKEN`), a local `.env` file (gitignored), or a GitHub Actions secret. Never commit it.
