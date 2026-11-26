@@ -1,0 +1,55 @@
+---
+type: system
+id: time-loop
+name: "Time Loop"
+status: draft
+category: core
+summary: "Each run has a fixed step budget; when it runs out a catastrophe releases demons, they overrun the player, and the day restarts."
+rules:
+  - "A run starts at the player's start point at the beginning of the day."
+  - "Every action spends steps (see turn-and-step-system)."
+  - "When the step budget is spent, a catastrophic event happens somewhere in the world and releases demons."
+  - "After some further steps the demons reach and overrun the player, who dies."
+  - "On death the day starts again from the start point."
+  - "What the player has learned carries over between runs (see knowledge-progression)."
+inputs: ["steps spent by the player"]
+outputs: ["catastrophe trigger", "demon overrun", "death and restart"]
+dependencies:
+  - "[[turn-and-step-system]]"
+  - "[[knowledge-progression]]"
+parameters: {step_budget: "", steps_from_catastrophe_to_overrun: ""}
+godot_notes: ""
+sources: [raw/gdd.md]
+last_reviewed: 2026-11-26
+---
+
+# Time Loop
+
+## Summary
+The central mechanic. The game plays like a roguelike, but each run is the *same* day. Spending all your steps triggers [[the-catastrophe]], demons pour out and overrun you, and you wake up at the start again. The goal across many loops is to learn why time is broken ([[broken-time]]) and possibly fix it.
+
+## Rules
+1. A run begins at the player's start point. Later there will be several playable characters, each possibly with its own start point.
+2. Every action spends steps: moving, talking, equipping, attacking and so on ([[turn-and-step-system]]).
+3. When the step budget runs out, [[the-catastrophe]] happens somewhere in the world and releases demons.
+4. After a further number of steps the demons reach the player. The player dies.
+5. The day restarts. The world is reset, but knowledge persists ([[knowledge-progression]]).
+
+## Inputs and outputs
+- **In:** steps spent by the player.
+- **Out:** the catastrophe trigger, the demon overrun, death and restart.
+
+## Dependencies
+- [[turn-and-step-system]] for the step count.
+- [[knowledge-progression]] for what carries over.
+
+## Tuning parameters
+- `step_budget`: not yet defined.
+- `steps_from_catastrophe_to_overrun`: not yet defined.
+
+## Implementation notes (Godot)
+
+## Open questions
+- What is the step budget, and how many steps pass between the catastrophe and the overrun?
+- Does anything other than knowledge carry over (items, levels, unlocked shortcuts)? See [[open-questions]].
+- Can the player die before the overrun (e.g. in combat), and does that also restart the day?

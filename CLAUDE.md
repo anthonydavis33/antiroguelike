@@ -6,10 +6,12 @@ Read this first, every session. Nothing carries over between sessions except wha
 
 A collaborative RPG with a large cast of characters, factions, systems and locations, built by two people sharing one GitHub repo.
 
-- **Game name:** _TBD (working title: AntiRoguelike)_
-- **Pitch:** _TBD — see `Wiki/AntiRoguelike/raw/gdd.md`_
-- **Tone:** _TBD_
-- **Art style:** _TBD_
+Summaries below are compiled from `Wiki/AntiRoguelike/raw/gdd.md`, which is the source of truth and keeps changing.
+
+- **Game name:** Antiroguelike (working title)
+- **Pitch:** A roguelike where the genre's assumptions are inverted. Each day has a fixed number of steps before a catastrophe releases demons and you die and restart. Nothing is procedural: routes and loot are hand-made and identical every loop. You win by learning the world and finding out why time is broken. See [[time-loop]], [[deterministic-world]], [[broken-time]].
+- **Tone:** Fantasy, built around a time mechanic. Proper turn-based roguelike in the style of ADOM or NetHack.
+- **Art style:** Pixel art, probably 64x64.
 
 **Tools**
 
