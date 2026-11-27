@@ -24,7 +24,7 @@ No contradictions found so far. These are gaps that need a decision before the p
 
 ### Non-hostile NPCs and fixed routes  (opened 2026-11-26, partly answered)
 - **Pages:** [[deterministic-world]], [[combat]]
-- **Answered:** enemies that see the player leave their route and come to fight.
+- **Answered:** enemies that see the player leave their route and come to fight. Veronica shows that friendly NPCs react too: she asks what's wrong if Seth skips the morning kiss, and backs away crying if hit (raw/character-pitches/Veronica.md, Seth.md).
 - **Still open:** do friendly NPCs change their routes when the player talks to them, helps them or blocks them? Does a chasing enemy ever give up? Is combat itself deterministic (no hit or damage rolls)?
 - **Source:** raw/gdd.md (One-paragraph pitch, Combat)
 - **Decision:** _pending_
@@ -35,10 +35,19 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Source:** raw/gdd.md (Factions)
 - **Decision:** _pending_
 
-### Names  (opened 2026-11-26)
-- **Pages:** [[town-protagonist]], [[lost-dog-owner]], [[starting-town]]
-- **Question:** The protagonist, the quest NPC, the dog and the town are all unnamed. Page ids will stay as they are; only `name` changes when names are decided.
-- **Source:** raw/gdd.md
+### Names  (opened 2026-11-26, partly answered 2026-11-27)
+- **Pages:** [[town-protagonist]], [[seths-wife]], [[lost-dog-owner]], [[starting-town]]
+- **Answered:** the protagonist is Seth, his wife is Veronica, and the town is Stillbrook.
+- **Still open:** the lost dog owner's name and the dog's name.
+- **Page ids:** the ids stay role-based (`town-protagonist`, `seths-wife`, `starting-town`). Plain ids like `seth` and `veronica` would clash with the pitch files `Seth.md` and `Veronica.md`, because page names must be unique across the vault. If the pitches are renamed to `seth-pitch.md` and `veronica-pitch.md`, Claude can rename the pages to `seth` and `veronica`.
+- **Source:** raw/gdd.md, raw/character-pitches/Seth.md, raw/character-pitches/Veronica.md
+- **Decision:** _pending_
+
+### Is Veronica in the first playable?  (opened 2026-11-27)
+- **Pages:** [[seths-wife]], [[starting-town]], [[lost-dog-quest]]
+- **Version A:** "First playable should be a town with a single NPC that can give a quest to help get their lost dog." Source: raw/gdd.md (Scope for a first playable)
+- **Version B:** Seth's first loop is a scripted scene with Veronica (the good-morning kiss), and she reacts if the kiss is skipped. Source: raw/character-pitches/Seth.md, raw/character-pitches/Veronica.md
+- **Question:** is the first playable now a town with two NPCs (Veronica plus the dog owner), or does Veronica come later?
 - **Decision:** _pending_
 
 ### Art specifics  (opened 2026-11-26, partly answered 2026-11-27)

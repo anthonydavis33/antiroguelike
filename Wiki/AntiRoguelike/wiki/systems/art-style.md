@@ -109,6 +109,8 @@ Lessons:
 - Pixellab ignores "not black" for outlines. Outline colour will need to be recoloured afterwards, or come from the outline shader.
 - v3 at size 64 fills the canvas. To leave headroom, ask for a smaller size or plan a larger canvas.
 
+**Chosen direction (repo owner, 2026-11-27): test A.** Its angle and saturation are right. Use **v3** mode for characters from now on. The black outline is still wrong and has to be fixed by recolouring or by the outline shader. Test A is the style reference until a real cast member is approved.
+
 ## Implementation notes (Godot)
 - Give each sprite a `CanvasTexture` with its diffuse and normal map, and light the scene with `DirectionalLight2D` / `PointLight2D`. That gives the Eastward-like depth.
 - Outlines on layered characters: composite the body and gear layers first, then outline the combined result, so overlapping parts don't get internal lines. Options include rendering each character into a `SubViewport` or using a canvas-group shader. Prototype this before committing to a method.

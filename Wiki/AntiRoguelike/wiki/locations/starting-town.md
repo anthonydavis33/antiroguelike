@@ -1,15 +1,18 @@
 ---
 type: location
 id: starting-town
-name: "Starting Town (unnamed)"
+name: "Stillbrook"
 status: draft
 kind: town
 region: "[[world-map]]"
 factions_present: []
 notable_characters:
   - "[[town-protagonist]]"
+  - "[[seths-wife]]"
   - "[[lost-dog-owner]]"
-points_of_interest: []
+points_of_interest:
+  - name: "Seth and Veronica's house"
+    description: "Small house just off the water; every loop starts in Seth's bed here."
 connections:
   - "[[world-map]]"
 danger_level: ""
@@ -17,30 +20,32 @@ art:
   tileset_description: ""
   pixellab_tileset_id: ""
   asset_paths: []
-sources: [raw/gdd.md]
-last_reviewed: 2026-11-26
+sources: [raw/gdd.md, raw/character-pitches/Seth.md, raw/character-pitches/Veronica.md]
+last_reviewed: 2026-11-27
 ---
 
-# Starting Town (unnamed)
+# Stillbrook
 
 ## Summary
-A small town, home of the [[town-protagonist]] and the player's start point. In the first playable it holds a single NPC, the [[lost-dog-owner]].
+A small town by the water: home of Seth ([[town-protagonist]]) and his wife Veronica ([[seths-wife]]), and the player's start point. The GDD scopes the first playable to a single NPC here, the [[lost-dog-owner]].
 
 ## Geography and layout
-Exits onto the [[world-map]].
+On the water; Seth is a fisherman. Exits onto the [[world-map]].
 
 ## History
 
 ## Factions and people
-- [[town-protagonist]]
+- [[town-protagonist]] (Seth), a fisherman; well liked.
+- [[seths-wife]] (Veronica), likes everyone in town.
 - [[lost-dog-owner]]
 
 ## Points of interest
+- **Seth and Veronica's house:** small, just off the water. Every loop starts with Seth waking in his bed here; Veronica is cooking in the kitchen. She also tends flowers outside.
 
 ## Gameplay role
-Start point for each loop ([[time-loop]]) and where the [[lost-dog-quest]] is given and turned in.
+Start point for each loop, in Seth's bed ([[time-loop]]) and where the [[lost-dog-quest]] is given and turned in.
 
 ## Art notes
 
 ## Open questions
-- Name of the town?
+- Is it on a lake, river or the sea?

@@ -1,6 +1,7 @@
 # Quest pitch: {{title}}
 
 > Copy into `raw/notes/` (or insert with Obsidian's Templates plugin) and answer what you can.
+> Name the file `<name>-pitch.md` (e.g. `seth-pitch.md`) so the wiki page can use the plain name.
 > Skip anything you don't know yet. Claude turns this into a wiki page and asks about gaps.
 
 ## The hook

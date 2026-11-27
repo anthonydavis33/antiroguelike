@@ -5,7 +5,8 @@ Every wiki page, grouped by type, as `- [[page-name]] — one-line summary`. Cla
 See also: [[log]] · [[open-questions]]
 
 ## Characters
-- [[town-protagonist]] — First playable main character; an ordinary guy from a small town, caught in the loop.
+- [[town-protagonist]] — Seth: fisherman from Stillbrook, the first playable main character; caught in the loop.
+- [[seths-wife]] — Veronica: Seth's wife; does chores around the house all loop; doesn't fight.
 - [[lost-dog-owner]] — The single NPC in the first playable; gives the lost dog quest.
 
 ## Factions
@@ -24,7 +25,7 @@ See also: [[log]] · [[open-questions]]
 
 ## Locations
 - [[world-map]] — The overworld tileset; every tile can be entered.
-- [[starting-town]] — Small town; the protagonist's home and the start point of each loop.
+- [[starting-town]] — Stillbrook: small town by the water; Seth's home and the start point of each loop.
 - [[first-cave]] — Cave tile with monsters; where the lost dog is found.
 
 ## Lore

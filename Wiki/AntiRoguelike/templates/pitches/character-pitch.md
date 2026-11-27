@@ -1,6 +1,7 @@
 # Character pitch: {{title}}
 
 > Copy into `raw/character-pitches/` (or insert with Obsidian's Templates plugin) and answer what you can.
+> Name the file `<name>-pitch.md` (e.g. `seth-pitch.md`) so the wiki page can use the plain name.
 > Skip anything you don't know yet. Rough notes are fine. Claude turns this into a wiki page and asks about gaps.
 
 ## Who are they?

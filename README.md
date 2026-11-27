@@ -16,7 +16,7 @@ A collaborative RPG built in **Godot 4.7** with pixel art from **Pixellab**, and
 
 ## How we work
 
-1. Write ideas in `raw/`: `gdd.md`, `notes/`, or `character-pitches/`. Any format is fine. For a new character or quest, start from `templates/pitches/character-pitch.md` or `quest-pitch.md` (in Obsidian: *Insert template*). For the art style, fill in `templates/pitches/art-direction.md` into `raw/notes/` and put reference images in `raw/art-references/`.
+1. Write ideas in `raw/`: `gdd.md`, `notes/`, or `character-pitches/`. Any format is fine. For a new character, quest or location, start from `templates/pitches/character-pitch.md`, `quest-pitch.md` or `location-pitch.md` (in Obsidian: *Insert template*). Name pitch files `<name>-pitch.md` (e.g. `seth-pitch.md`): page names must be unique across the vault, so a pitch called `Seth.md` would block a wiki page called `seth`. For the art style, fill in `templates/pitches/art-direction.md` into `raw/notes/` and put reference images in `raw/art-references/`.
 2. Ask Claude to ingest them (or wait for the scheduled review, once it's set up). Claude updates the wiki, logs what changed in `wiki/log.md`, and adds anything it needs decided to `wiki/open-questions.md`.
 3. Claude works on a branch and opens a PR. The repo owner reviews and merges. Nobody pushes straight to `main`.
 

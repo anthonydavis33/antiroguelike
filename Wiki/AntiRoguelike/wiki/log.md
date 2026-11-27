@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — ingest — Seth and Veronica pitches; style test A chosen; location pitch template
+- **Base commit:** 9eef3a8
+- **Raw sources:** raw/character-pitches/Seth.md, raw/character-pitches/Veronica.md
+- **Pages created:** [[seths-wife]]
+- **Pages updated:** [[town-protagonist]] (now Seth), [[starting-town]] (now Stillbrook), [[art-style]] (test A chosen in chat), [[index]], [[open-questions]]
+- **Schema:** added templates/pitches/location-pitch.md; pitch templates now suggest `<name>-pitch.md` file names.
+- **Lint:** 0 errors, 0 warnings
+- **Open questions:** 2 partly answered (names, non-hostile NPCs), 1 added (Veronica in the first playable) (see [[open-questions]])
+
 ## 2026-11-27 — ingest — art direction
 - **Base commit:** eac9ed3
 - **Raw sources:** raw/notes/art-direction.md (plus its 4 reference images)
