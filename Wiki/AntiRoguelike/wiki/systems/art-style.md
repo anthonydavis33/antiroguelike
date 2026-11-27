@@ -6,7 +6,7 @@ status: draft
 category: art
 summary: "Cozy, saturated 3/4 top-down pixel art: Witchbrook-like character proportions with Eastward-like normal-mapped lighting."
 rules:
-  - "Camera is roughly 3/4 top-down, matching the reference images."
+  - "Camera is a straight 3/4 top-down view (like Eastward), aligned to the up/down/left/right grid; no diagonal or isometric angle."
   - "Main characters use a 64x64 canvas wherever possible, so equipped gear can change their look."
   - "Every character faces only 4 directions: up, down, left, right."
   - "Characters are about 4 heads tall."
@@ -34,7 +34,7 @@ The look combines two references. **Witchbrook** gives the character proportions
 ## Rules
 
 ### Camera and scale
-- Roughly 3/4 top-down, following the reference images.
+- **Straight 3/4 top-down**, like Eastward, lined up with the up/down/left/right grid. Witchbrook's environments are a reference for mood and detail, not for their diagonal camera. (Decided 2026-11-27.)
 - Main characters stay on a **64x64** canvas as much as possible so equipped gear can change their look ([[modular-characters]]).
 - Tile sizes may vary.
 - Every character and creature faces only **up, down, left and right**, matching the movement grid ([[turn-and-step-system]]).
@@ -87,7 +87,8 @@ Every character prompt is **this prefix + the character's `art.visual_descriptio
 > cozy fantasy pixel art, 3/4 top-down view, about 4 heads tall, clear clothing and gear silhouette, readable eyes, dark coloured outline (not black), 2-3 tones per material, warm saturated but cohesive colours, no neon, minimal dithering
 
 Settings to start from (Pixellab's style options are soft hints):
-- `size`: 64. `view`: "low top-down" (the classic ~20° 3/4 RPG camera; see the camera question below).
+- `size`: 64. `view`: "low top-down" (the classic ~20° 3/4 RPG camera).
+- Tilesets: Pixellab's top-down tileset tools (`create_topdown_tileset`, `create_tiles_pro`), not the isometric ones.
 - `outline`: "single color outline", not "single color black outline".
 - `detail`: "medium detail" for characters. Environments go one step lower.
 - **Directions:** `mode: "standard"` with `n_directions: 4` gives the 4 directions directly. `mode: "v3"` draws in more detail but always makes 8 directions from text; we would keep 4 of them.
@@ -101,7 +102,6 @@ These are a starting point. Tune them after the first test sprite.
 - Outlines on layered characters: composite the body and gear layers first, then outline the combined result, so overlapping parts don't get internal lines. Options include rendering each character into a `SubViewport` or using a canvas-group shader. Prototype this before committing to a method.
 
 ## Open questions
-- **Camera angle:** the Witchbrook environment references are angled diagonally (close to isometric). Eastward is a straight 3/4 top-down view, and the game moves on an up/down/left/right grid. Which should the tiles follow? See [[open-questions]].
 - **Proportions:** the note asks for about 4 heads tall, but the Witchbrook character references look closer to 3-3.5 heads. Which one wins? See [[open-questions]].
 - **Outline method:** shader on the combined sprite, or drawn outlines with a fallback?
 - **UI style:** not decided.

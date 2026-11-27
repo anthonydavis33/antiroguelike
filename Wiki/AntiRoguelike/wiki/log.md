@@ -10,7 +10,7 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 - **Pages created:** [[art-style]], [[dusk-lighting]], [[modular-characters]]
 - **Pages updated:** [[index]], [[open-questions]]
 - **Lint:** 0 errors, 0 warnings
-- **Open questions:** 1 partly answered (art specifics), 3 added (camera angle, proportions, layered animation) (see [[open-questions]])
+- **Open questions:** 1 partly answered (art specifics), 3 added (camera angle, proportions, layered animation); camera angle then resolved in chat: straight 3/4 top-down (see [[open-questions]])
 
 ## 2026-11-26 — schema — movement routes move to Godot (Route Editor)
 - **Base commit:** 37d37d1

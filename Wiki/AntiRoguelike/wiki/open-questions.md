@@ -48,13 +48,6 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Source:** raw/gdd.md (Art style), raw/notes/art-direction.md
 - **Decision:** _pending_
 
-### Camera: straight 3/4 or angled like Witchbrook?  (opened 2026-11-27)
-- **Pages:** [[art-style]]
-- **Version A:** the Witchbrook environment reference (the plant shop) is drawn at a diagonal, close to isometric, and is described as "very near" the wanted environment. Source: raw/notes/art-direction.md
-- **Version B:** the game moves on an up/down/left/right grid with 4 facing directions, which fits a straight 3/4 top-down view like the Eastward reference. Source: raw/notes/art-direction.md (Camera and scale)
-- **Why it matters:** it decides which Pixellab tileset tool and camera setting to use (top-down vs isometric) and how the grid is drawn.
-- **Decision:** _pending_
-
 ### Character proportions: 4 heads, or Witchbrook's?  (opened 2026-11-27)
 - **Pages:** [[art-style]]
 - **Version A:** "Characters should be about 4 heads tall." Source: raw/notes/art-direction.md (Character proportions)
@@ -68,6 +61,10 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Decision:** _pending_
 
 ## Resolved
+
+### Camera: straight 3/4 or angled like Witchbrook?  (opened 2026-11-27, resolved 2026-11-27)
+- **Pages:** [[art-style]]
+- **Decision:** straight 3/4 top-down (like Eastward), matching the up/down/left/right grid. Witchbrook's environment is still the reference for mood and detail, not for its diagonal camera. (Decided in chat by the repo owner.)
 
 ### Unclear wording in World overview  (opened 2026-11-26, resolved 2026-11-26)
 - **Pages:** [[world-map-travel]], [[world-map]]
