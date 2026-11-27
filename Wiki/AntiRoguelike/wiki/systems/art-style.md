@@ -81,7 +81,7 @@ The look combines two references. **Witchbrook** gives the character proportions
 - `tones_per_material`: 2-3
 - `tile_size_px`: not decided ("tile sizes can vary")
 
-## Pixellab prompt and settings (draft, untested)
+## Pixellab prompt and settings (draft)
 Every character prompt is **this prefix + the character's `art.visual_description`** (CLAUDE.md §8):
 
 > cozy fantasy pixel art, 3/4 top-down view, about 3 heads tall, clear clothing and gear silhouette, readable eyes, dark coloured outline (not black), 2-3 tones per material, warm saturated but cohesive colours, no neon, minimal dithering
@@ -96,6 +96,18 @@ Settings to start from (Pixellab's style options are soft hints):
 - **Normals:** run `create_normal_map` (OpenGL convention, `kind: "character"`) on each approved sprite and each animation frame.
 
 These are a starting point. Tune them after the first test sprite.
+
+### Style tests (2026-11-27, draft — awaiting approval)
+Both tests used the prefix above and the same villager description: chestnut hair, rust jacket, cream shirt, satchel, olive trousers, boots. They are kept in Pixellab only; nothing has been added to `Game/`.
+
+| Test | Pixellab id | Settings | Result |
+|---|---|---|---|
+| A | `21c7f180-67ed-47e9-be2d-15a4b734acbf` | v3, size 64, single color outline, medium detail (2 generations) | Rich detail and warm colour, about 3 heads tall. The figure fills the whole canvas (~62 px), leaving no room for hats or raised weapons. Mostly one orange-brown hue. Outline is pure black. |
+| B | `af07f643-0342-4714-83be-30357f822184` | standard, 4 directions, size 48, cartoon proportions, medium shading (1 generation) | Cleaner and simpler, closer to Witchbrook's readability, but flatter. ~49 px tall on a 68x68 canvas, not 64. Dropped the jacket. Outline is near-black (#080403). |
+
+Lessons:
+- Pixellab ignores "not black" for outlines. Outline colour will need to be recoloured afterwards, or come from the outline shader.
+- v3 at size 64 fills the canvas. To leave headroom, ask for a smaller size or plan a larger canvas.
 
 ## Implementation notes (Godot)
 - Give each sprite a `CanvasTexture` with its diffuse and normal map, and light the scene with `DirectionalLight2D` / `PointLight2D`. That gives the Eastward-like depth.
