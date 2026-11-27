@@ -18,9 +18,14 @@ Genre is proper roguelike. When you take a turn the world takes a turn right aft
 ## Core loop
 The player will be playing as the main character moving throughout the world trying to uncover why time is broken and potentially fixing it. When they start they day it will be in the players start point (there will be multiple character choices later on). If this is not the first play through they will have learned the movement patterns of the npcs and the dialogue if they've talked to them previously. Everything they do causes a step to occur. Talking, equipping, attacking, moving, etc. After the limited steps are done there is a catastrophic event somewhere in the world which is releasing demons into the world. After some more steps they come and overtake you. You die and start again.
 
+[TODO] The amount of steps is not fully determined at this time as we are still working out the size of the world and the story if you had enough steps. For the beginning, let's start with a low number to test everything.
+
+What carries on between loops is unlocking the npc's walking path, the dialogue that's been said, if they fought the enemy their hit points. IF they found weaknesses, the weakness. and so on. The game unveils itself as you play it.
 
 ## Combat
 Combat is turn based like ADOM. You move or make an attack, then the enemy does. 
+
+There should be a vision the npc has (which could also be added to the things turned on after loop one). If the player is seen, the enemy will then head toward them for combat.
 
 
 ## Progression
@@ -28,11 +33,11 @@ Progression is done through playing and learning the game. You learn the movemen
 
 
 ## World overview
-The world is fairly large, and you can only move so much within it. We should have an overview tileset and every tile should be built so talk through. Each tile may have something that's interesting or some of it could be mostly blank. Walking through the world space tile takes more steps per change but much less steps than walking through it at the player level.
+The world is fairly large, and you can only move so much within it. We should have an overview tileset and every tile should be built to walk through. Each tile may have something that's interesting or some of it could be mostly blank. Walking through the world space tile takes more steps per change but much less steps than walking through it at the player level.
 
 
 ## Factions
-There are factions, towns, bandits, political problems, and diety problems. All of these should be mainly laid out in individual pages over time.
+There are factions, towns, bandits, political problems, and deity problems. All of these should be mainly laid out in individual pages over time.
 
 
 ## Main characters
