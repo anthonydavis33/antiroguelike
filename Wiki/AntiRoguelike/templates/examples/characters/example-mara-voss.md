@@ -14,6 +14,19 @@ stats: {hp: 24, atk: 4, def: 3, spd: 6, stamina: 10}
 personality: "Dry, precise, quietly ashamed of her past."
 arc: "Learns to trust maps drawn by others."
 voice_notes: "Short sentences. Uses surveying jargon as metaphor."
+schedule:
+  - step: 0
+    location: "[[example-greyharbor]]"
+    activity: "sets up her map stall"
+  - step: 40
+    location: "[[example-greyharbor]]"
+    activity: "walks the pier to the lighthouse"
+vision: {range: 4, shape: cone}
+weaknesses: []
+loot: []
+loop_knowledge:
+  - unlock: "walking path"
+    how: "observe her for a full loop"
 art:
   visual_description: "EXAMPLE: 64x64 top-down pixel art, lean woman in a weathered teal coat, brass compass at hip, short black hair, muted coastal palette"
   pixellab_character_id: ""
@@ -34,7 +47,7 @@ A cartographer expelled from the [[example-iron-pact]] who now sells maps in [[e
 ## Personality
 ## Relationships
 ## Abilities and stats
-Fights using [[example-stamina-combat]].
+Fights using [[example-stamina-combat]]. Gives [[example-lost-chart]].
 
 ## Story arc
 ## Dialogue/voice notes

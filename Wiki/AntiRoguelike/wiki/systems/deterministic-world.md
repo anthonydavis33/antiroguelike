@@ -9,6 +9,7 @@ rules:
   - "Nothing in the world is procedurally generated."
   - "Enemies and NPCs follow hand-made trails."
   - "Enemies drop exactly the same loot every loop."
+  - "An enemy that sees the player leaves its route to chase them."
 inputs: ["world turn"]
 outputs: ["NPC and enemy positions per step", "fixed loot drops"]
 dependencies:
@@ -28,6 +29,7 @@ The "anti" in Antiroguelike. Roguelikes are usually random; this world is fully 
 - No procedural generation.
 - NPCs and enemies walk hand-made trails, advancing on each world turn ([[turn-and-step-system]]).
 - Loot drops are fixed per enemy.
+- **Exception:** an enemy that sees the player leaves its route and heads toward them ([[combat]]). The world is identical every loop until the player is seen.
 
 ## Inputs and outputs
 - **In:** each world turn.
@@ -42,5 +44,5 @@ The "anti" in Antiroguelike. Roguelikes are usually random; this world is fully 
 One option: author routes as per-step waypoint lists, so position = route[step]. Not decided.
 
 ## Open questions
-- When the player interferes (fights, blocks a path, talks to someone), do NPCs leave their routes for the rest of that loop?
+- Enemies leave their routes when they see the player. Do non-hostile NPCs also change their routes when the player talks to them, helps them, or blocks their path?
 - Are combat outcomes deterministic too (no damage rolls or hit chance), or only routes and loot?

@@ -27,4 +27,6 @@ See also: [[log]] · [[open-questions]]
 ## Lore
 - [[broken-time]] — The central mystery: why time is broken, and whether it can be fixed.
 - [[the-catastrophe]] — The event that ends each loop and releases demons.
+
+## Quests
 - [[lost-dog-quest]] — The first playable quest: find the dog in the cave, then test death and the second loop.

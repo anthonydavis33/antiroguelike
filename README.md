@@ -8,7 +8,7 @@ A collaborative RPG built in **Godot 4.7** with pixel art from **Pixellab**, and
 |---|---|
 | `Wiki/AntiRoguelike/` | Obsidian vault holding all design Markdown. Open this folder in Obsidian. |
 | `Wiki/AntiRoguelike/raw/` | **Human-written** design notes: the GDD, free-form notes, character pitches. Claude only reads these. |
-| `Wiki/AntiRoguelike/wiki/` | Compiled wiki Claude maintains: one page per character, faction, system, location, lore topic. Start at `index.md`. You can edit it too, and your edits win. |
+| `Wiki/AntiRoguelike/wiki/` | Compiled wiki Claude maintains: one page per character, faction, system, location, quest, lore topic. Start at `index.md`. You can edit it too, and your edits win. |
 | `Wiki/AntiRoguelike/templates/` | Page templates (works with Obsidian's Templates plugin) and example pages. |
 | `Game/anti-roguelike/` | Godot 4.7 project. Open `Game/anti-roguelike/project.godot`. |
 | `tools/` | Scripts, such as the wiki linter. |
@@ -16,7 +16,7 @@ A collaborative RPG built in **Godot 4.7** with pixel art from **Pixellab**, and
 
 ## How we work
 
-1. Write ideas in `raw/`: `gdd.md`, `notes/`, or `character-pitches/`. Any format is fine.
+1. Write ideas in `raw/`: `gdd.md`, `notes/`, or `character-pitches/`. Any format is fine. For a new character or quest, start from `templates/pitches/character-pitch.md` or `quest-pitch.md` (in Obsidian: *Insert template*).
 2. Ask Claude to ingest them (or wait for the scheduled review, once it's set up). Claude updates the wiki, logs what changed in `wiki/log.md`, and adds anything it needs decided to `wiki/open-questions.md`.
 3. Claude works on a branch and opens a PR. The repo owner reviews and merges. Nobody pushes straight to `main`.
 

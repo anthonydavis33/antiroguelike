@@ -1,0 +1,65 @@
+---
+type: quest
+id: lost-dog-quest
+name: "The Lost Dog (first playable quest)"
+status: draft
+quest_type: tutorial
+giver: "[[lost-dog-owner]]"
+locations:
+  - "[[starting-town]]"
+  - "[[world-map]]"
+  - "[[first-cave]]"
+characters_involved:
+  - "[[lost-dog-owner]]"
+  - "[[town-protagonist]]"
+prerequisites: []
+objectives:
+  - "Talk to the NPC in town, who has lost their dog."
+  - "Exit onto the world map and find the cave tile."
+  - "Enter the cave and fight the monsters."
+  - "Find the dog."
+  - "Return the dog to its owner."
+rewards: []
+failure_conditions: []
+step_estimate: ""
+loop_knowledge:
+  - unlock: "the owner's dialogue"
+    how: "talk to them in an earlier loop"
+  - unlock: "the owner's and the monsters' walking paths"
+    how: "observe them in an earlier loop"
+  - unlock: "monster loot"
+    how: "see what they drop in an earlier loop"
+related:
+  - "[[time-loop]]"
+  - "[[knowledge-progression]]"
+sources: [raw/gdd.md]
+last_reviewed: 2026-11-26
+---
+
+# The Lost Dog (first playable quest)
+
+## Summary
+The quest that defines the first playable slice. It exercises town, world map, cave, [[combat]], death, and a second loop with knowledge carried over.
+
+## Objectives
+1. In [[starting-town]], the [[lost-dog-owner]] asks the player to find their lost dog.
+2. The player exits onto the [[world-map]] and finds the cave tile.
+3. The player enters [[first-cave]] and fights monsters.
+4. The player finds the dog and turns it in.
+
+After the quest, the first playable quickly tests the death mechanic ([[time-loop]]). On waking for the second loop, the player can see the earlier conversation, the NPC and monster movement patterns, and what the monsters drop ([[knowledge-progression]]).
+
+The slice should also include melee, ranged and magic combat, an inventory, and equippable items ([[inventory-and-equipment]]).
+
+## Rewards
+Not yet defined.
+
+## Fitting it into one loop
+The step budget is still to be decided; the GDD says to start with a low number for testing.
+
+## Loop knowledge
+See frontmatter `loop_knowledge`.
+
+## Open questions
+- What does the player get for returning the dog?
+- Does it need to fit inside one loop, or is the low test budget meant to force a second attempt?

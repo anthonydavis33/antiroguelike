@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-26 — ingest — GDD answers; quest type; character loop fields
+- **Base commit:** 52b2e94
+- **Raw sources:** raw/gdd.md (step budget, loop carry-over, enemy vision, wording fixes)
+- **Pages created:** none
+- **Pages updated:** [[time-loop]], [[knowledge-progression]], [[combat]], [[deterministic-world]], [[town-protagonist]], [[lost-dog-owner]], [[lost-dog-quest]] (moved lore/ → quests/), [[index]], [[open-questions]]
+- **Schema:** new `quest` type (templates/quest.md, wiki/quests/). Character template gained `schedule`, `vision`, `weaknesses`, `loot`, `loop_knowledge`. Added human pitch templates in templates/pitches/.
+- **Lint:** 0 errors, 0 warnings
+- **Open questions:** 2 resolved, 3 partly answered, 0 added (see [[open-questions]])
+
 ## 2026-11-26 — ingest — initial GDD concepts
 - **Base commit:** 1f87b04
 - **Raw sources:** raw/gdd.md

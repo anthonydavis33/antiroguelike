@@ -31,8 +31,8 @@ Wiki/AntiRoguelike/          # Obsidian vault = all design Markdown
     character-pitches/
   wiki/                      # Claude-maintained compiled wiki
     index.md  log.md  open-questions.md
-    characters/ factions/ systems/ locations/ lore/
-  templates/                 # page templates (+ examples/ for lint testing)
+    characters/ factions/ systems/ locations/ lore/ quests/
+  templates/                 # page templates, pitches/ (human fill-in prompts), examples/ (lint testing)
 Game/anti-roguelike/         # Godot 4.7 project (res://): scenes/ scripts/ data/ art/{characters,tilesets,ui}/
 tools/lint_wiki.py           # wiki lint
 .github/pull_request_template.md
@@ -54,7 +54,7 @@ In this file, `raw/`, `wiki/` and `templates/` mean the folders under `Wiki/Anti
 
 ## 3. Page rules
 
-- **One page per entity:** character, faction, system, location, or lore topic. Each lives in its type folder under `wiki/`.
+- **One page per entity:** character, faction, system, location, quest, or lore topic. Each lives in its type folder under `wiki/`.
 - **File name = page name = `id`.** Lowercase kebab-case (`mara-voss.md`, `id: mara-voss`). Page names are unique across the whole vault, including `raw/` and `templates/`.
 - **Every page uses its template** from `templates/` and starts with YAML frontmatter containing all required fields for its type (the linter enforces this). Leave unknown values empty (`""`, `[]`, `{}`), never invent them.
 - **`status`** is `draft` or `canon`. Only a human promotes a page to `canon` (or a raw file explicitly states it).
@@ -63,6 +63,8 @@ In this file, `raw/`, `wiki/` and `templates/` mean the folders under `Wiki/Anti
 - **`sources`** lists the raw files a page was compiled from (paths relative to the vault, e.g. `raw/character-pitches/mara.md`).
 - **`last_reviewed`** is the ISO date (`YYYY-MM-DD`) of the last ingest/review that touched the page.
 - Special pages `index.md`, `log.md`, `open-questions.md` have no frontmatter requirements.
+- **Loop data:** this game's world is identical every loop, so character pages record `schedule` (route by step), `vision`, `weaknesses`, `loot` and `loop_knowledge` (what the player can unlock, as `{unlock, how}`). Quest pages also record `loop_knowledge` and `step_estimate`.
+- **Pitch templates** in `templates/pitches/` are prompts for humans to copy into `raw/`. They are not wiki pages; don't lint or index them.
 - Example pages live only in `templates/examples/` and are named `example-*`. Never link to them from the real wiki and never list them in `wiki/index.md`.
 
 ## 4. Ingest workflow (raw notes or pitches changed)

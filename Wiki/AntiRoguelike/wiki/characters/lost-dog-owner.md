@@ -12,6 +12,15 @@ stats: {}
 personality: ""
 arc: ""
 voice_notes: ""
+schedule: []
+vision: {}
+weaknesses: []
+loot: []
+loop_knowledge:
+  - unlock: "walking path"
+    how: "observe them during a loop"
+  - unlock: "dialogue already heard"
+    how: "talk to them in an earlier loop"
 art:
   visual_description: ""
   pixellab_character_id: ""
@@ -37,6 +46,9 @@ The single NPC in the first playable's town ([[starting-town]]). Gives the [[los
 Exists to prove out the loop. On the second loop the player should see this NPC's earlier conversation and movement pattern ([[knowledge-progression]]).
 
 ## Dialogue/voice notes
+
+## Daily route and loop knowledge
+Their walking path and anything they've said unlock for the player after they are observed or talked to ([[knowledge-progression]]). The route itself is not yet defined.
 
 ## Art notes
 

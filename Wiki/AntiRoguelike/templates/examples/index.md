@@ -14,3 +14,6 @@
 
 ## Locations
 - [[example-greyharbor]] — Example: a fog-bound port town and the starting hub.
+
+## Quests
+- [[example-lost-chart]] — Example: fetch a chart before the giver leaves her stall.

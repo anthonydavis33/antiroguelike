@@ -10,6 +10,8 @@ rules:
   - "Learned NPC and enemy movement patterns, loot drops, locations and dialogue carry over to later loops."
   - "Narrative is learned and unlocked over time."
   - "The character's view of the world grows as more things are interacted with."
+  - "Knowledge is unlocked in-game: NPC walking paths, dialogue already said, an enemy's hit points once fought, weaknesses once found, and so on."
+  - "Enemy vision may also be revealed after the first loop."
 inputs: ["interactions with NPCs, enemies, places and items"]
 outputs: ["persistent known patterns", "persistent known dialogue", "persistent known loot", "unlocked narrative"]
 dependencies:
@@ -30,6 +32,18 @@ Instead of getting stronger at random, the player gets *wiser*. Because the worl
 - Dialogue already heard is remembered on later loops.
 - Narrative is learned and unlocked as you go.
 - The character's view of the world expands the more things are interacted with.
+- "The game unveils itself as you play it."
+
+### What unlocks across loops
+| Unlock | How |
+|---|---|
+| An NPC's walking path | Observe it |
+| Dialogue already said | Talk to them |
+| An enemy's hit points | Fight it |
+| An enemy's weakness | Find it |
+| An enemy's vision | Possibly shown after loop one ([[combat]]) |
+
+The GDD says "and so on", so this list is open-ended. Each character page records its own unlocks in `loop_knowledge`.
 
 ## Inputs and outputs
 - **In:** interactions with NPCs, enemies, places and items.
@@ -43,5 +57,5 @@ Instead of getting stronger at random, the player gets *wiser*. Because the worl
 ## Implementation notes (Godot)
 
 ## Open questions
-- How is knowledge shown to the player: a journal, overlays of known patrol paths, dialogue marked as already heard?
+- What does unlocked knowledge look like on screen: path overlays, a journal, HP bars on known enemies, dialogue marked as heard?
 - Does "the character's view of the world grows" mean the map or fog of war expands, or something else?

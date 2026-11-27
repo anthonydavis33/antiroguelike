@@ -6,36 +6,27 @@ Entry format: see `CLAUDE.md` §6.
 
 ## Open
 
-No contradictions found in the GDD. These are gaps that need a decision before the pages can firm up. Smaller per-page questions sit in each page's "Open questions" section.
+No contradictions found so far. These are gaps that need a decision before the pages can firm up. Smaller per-page questions sit in each page's "Open questions" section.
 
-### Step budget numbers  (opened 2026-11-26)
+### Step budget numbers  (opened 2026-11-26, partly answered)
 - **Pages:** [[time-loop]], [[turn-and-step-system]], [[world-map-travel]]
-- **Question:** How many steps per loop? How many steps from the catastrophe to the overrun? Does every action cost 1 step? How many steps does one world-map tile cost?
+- **Answered:** the final budget depends on world size and story; start low for testing.
+- **Still open:** how many steps from the catastrophe to the overrun? Does every action cost exactly 1 step, or do some cost more? How many steps does one world-map tile cost?
 - **Source:** raw/gdd.md (Core loop, World overview)
 - **Decision:** _pending_
 
-### What carries over between loops  (opened 2026-11-26)
-- **Pages:** [[time-loop]], [[knowledge-progression]], [[inventory-and-equipment]]
-- **Question:** Only knowledge, or also items, levels or shortcuts? Is knowledge shown in-game (journal, path overlays, dialogue marked as heard)? The first-playable section says the player should *see* past conversations, patterns and drops, which suggests an in-game record.
-- **Source:** raw/gdd.md (Core loop, Progression, Scope for a first playable)
+### Do items carry over between loops?  (opened 2026-11-26, partly answered)
+- **Pages:** [[time-loop]], [[inventory-and-equipment]], [[knowledge-progression]]
+- **Answered:** knowledge carries over and is unlocked in-game: walking paths, dialogue said, enemy HP once fought, weaknesses once found, and so on.
+- **Still open:** do items, equipment or gold reset each loop? How is the unlocked knowledge shown on screen?
+- **Source:** raw/gdd.md (Core loop)
 - **Decision:** _pending_
 
-### Player interference with fixed routes  (opened 2026-11-26)
-- **Pages:** [[deterministic-world]]
-- **Question:** If the player fights, blocks or talks to an NPC, does it leave its hand-made route for the rest of the loop? Is combat itself deterministic (no hit or damage rolls)?
-- **Source:** raw/gdd.md (One-paragraph pitch)
-- **Decision:** _pending_
-
-### Unclear wording in World overview  (opened 2026-11-26)
-- **Pages:** [[world-map-travel]], [[world-map]]
-- **Question:** "every tile should be built so talk through". Compiled as "walk through" (every world-map tile can be entered at player level). Is that right?
-- **Source:** raw/gdd.md (World overview)
-- **Decision:** _pending_
-
-### Quest page type  (opened 2026-11-26)
-- **Pages:** [[lost-dog-quest]]
-- **Question:** Quests have no template, so the lost dog quest is filed under lore. Add a `quest` template (giver, steps, rewards, locations, step cost)?
-- **Source:** raw/gdd.md (Scope for a first playable)
+### Non-hostile NPCs and fixed routes  (opened 2026-11-26, partly answered)
+- **Pages:** [[deterministic-world]], [[combat]]
+- **Answered:** enemies that see the player leave their route and come to fight.
+- **Still open:** do friendly NPCs change their routes when the player talks to them, helps them or blocks them? Does a chasing enemy ever give up? Is combat itself deterministic (no hit or damage rolls)?
+- **Source:** raw/gdd.md (One-paragraph pitch, Combat)
 - **Decision:** _pending_
 
 ### Factions  (opened 2026-11-26)
@@ -58,4 +49,10 @@ No contradictions found in the GDD. These are gaps that need a decision before t
 
 ## Resolved
 
-_None yet._
+### Unclear wording in World overview  (opened 2026-11-26, resolved 2026-11-26)
+- **Pages:** [[world-map-travel]], [[world-map]]
+- **Decision:** "walk through" is correct: every world-map tile can be entered and walked through at player level. (raw/gdd.md updated)
+
+### Quest page type  (opened 2026-11-26, resolved 2026-11-26)
+- **Pages:** [[lost-dog-quest]]
+- **Decision:** Added a `quest` template and a `wiki/quests/` folder; the lost dog quest moved there.

@@ -39,6 +39,7 @@ FOLDER_TYPES = {
     "systems": "system",
     "locations": "location",
     "lore": "lore",
+    "quests": "quest",
 }
 
 S, L, M = "scalar", "list", "map"
@@ -47,6 +48,7 @@ SCHEMA = {
     "character": {
         "role": S, "faction": S, "home_location": S, "relationships": L,
         "abilities": L, "stats": M, "personality": S, "arc": S, "voice_notes": S,
+        "schedule": L, "vision": M, "weaknesses": L, "loot": L, "loop_knowledge": L,
         "art": M,
     },
     "faction": {
@@ -63,6 +65,11 @@ SCHEMA = {
         "points_of_interest": L, "connections": L, "danger_level": S, "art": M,
     },
     "lore": {"category": S, "era": S, "related": L},
+    "quest": {
+        "quest_type": S, "giver": S, "locations": L, "characters_involved": L,
+        "prerequisites": L, "objectives": L, "rewards": L, "failure_conditions": L,
+        "step_estimate": S, "loop_knowledge": L, "related": L,
+    },
 }
 ART_SCHEMA = {
     "character": {"visual_description": S, "pixellab_character_id": S, "asset_paths": L},
@@ -74,6 +81,7 @@ LINK_FIELDS = {
     "faction", "home_location", "leader", "headquarters", "region",
     "members", "territory", "allies", "rivals", "factions_present",
     "notable_characters", "connections", "dependencies", "related",
+    "giver", "locations", "characters_involved",
 }
 STATUSES = {"draft", "canon"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -474,6 +482,17 @@ def lint_page(rep, path: Path, ptype: str, fm) -> None:
             elif not is_empty(rel["character"]) and not contains_link(rel["character"]):
                 rep.warn(path, f"relationships[{n}].character should be a \"[[link]]\"")
 
+    if ptype == "character" and isinstance(fm.get("schedule"), list):
+        for n, entry in enumerate(fm["schedule"], 1):
+            if not isinstance(entry, dict) or "step" not in entry or "location" not in entry:
+                rep.error(path, f"schedule[{n}] must have 'step' and 'location'")
+            elif not isinstance(entry["step"], int):
+                rep.error(path, f"schedule[{n}].step must be a whole number, got {entry['step']!r}")
+    if isinstance(fm.get("loop_knowledge"), list):
+        for n, entry in enumerate(fm["loop_knowledge"], 1):
+            if not isinstance(entry, dict) or "unlock" not in entry or "how" not in entry:
+                rep.error(path, f"loop_knowledge[{n}] must have 'unlock' and 'how'")
+
     for field in LINK_FIELDS & fm.keys():
         val = fm[field]
         items = val if isinstance(val, list) else [val]
@@ -507,7 +526,7 @@ def main(argv=None) -> int:
         texts[path] = path.read_text(encoding="utf-8", errors="replace")
         if len(rel.parts) == 1:
             if path.stem not in SPECIAL_PAGES:
-                rep.error(path, "page is not inside a type folder (characters/, factions/, systems/, locations/, lore/)")
+                rep.error(path, "page is not inside a type folder (" + ", ".join(f + "/" for f in FOLDER_TYPES) + ")")
             continue
         folder = rel.parts[0]
         if folder not in FOLDER_TYPES or len(rel.parts) > 2:

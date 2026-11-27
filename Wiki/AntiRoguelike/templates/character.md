@@ -3,7 +3,7 @@ type: character
 id: "{{title}}"            # = file name, lowercase-kebab-case
 name: ""
 status: draft              # draft | canon (only a human promotes to canon)
-role: ""                   # e.g. protagonist, companion, antagonist, merchant
+role: ""                   # e.g. protagonist, quest giver, merchant, enemy, boss
 faction: ""                # "[[faction-id]]" or ""
 home_location: ""          # "[[location-id]]" or ""
 relationships: []          # - character: "[[other-id]]"
@@ -13,6 +13,17 @@ stats: {}                  # e.g. {hp: 30, atk: 5, def: 3, spd: 4}
 personality: ""
 arc: ""
 voice_notes: ""
+# --- Loop data (the world is identical every loop; see deterministic-world) ---
+schedule: []               # hand-made route through the day, in step order:
+                           # - step: 0
+                           #   location: "[[location-id]]"
+                           #   activity: "opens the shop"
+vision: {}                 # e.g. {range: 5, shape: cone}; seeing the player makes enemies give chase
+weaknesses: []             # e.g. ["fire", "[[some-item]]"]
+loot: []                   # fixed drops, e.g. ["rusty key", "3 coins"]
+loop_knowledge: []         # what the player unlocks about them across loops:
+                           # - unlock: "walking path"
+                           #   how: "observe them for a full loop"
 art:
   visual_description: ""   # canonical Pixellab prompt; reuse verbatim for every generation
   pixellab_character_id: ""
@@ -36,6 +47,8 @@ last_reviewed: ""          # YYYY-MM-DD
 ## Story arc
 
 ## Dialogue/voice notes
+
+## Daily route and loop knowledge
 
 ## Art notes
 

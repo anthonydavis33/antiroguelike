@@ -12,6 +12,7 @@ rules:
   - "After some further steps the demons reach and overrun the player, who dies."
   - "On death the day starts again from the start point."
   - "What the player has learned carries over between runs (see knowledge-progression)."
+  - "For early testing the step budget is set low; the final number depends on world size and story."
 inputs: ["steps spent by the player"]
 outputs: ["catastrophe trigger", "demon overrun", "death and restart"]
 dependencies:
@@ -44,12 +45,13 @@ The central mechanic. The game plays like a roguelike, but each run is the *same
 - [[knowledge-progression]] for what carries over.
 
 ## Tuning parameters
-- `step_budget`: not yet defined.
+- `step_budget`: not final. It depends on the world's size and how much story fits in one loop. **Start with a low number for testing.**
 - `steps_from_catastrophe_to_overrun`: not yet defined.
 
 ## Implementation notes (Godot)
+Keep the budget a single tunable value, since it will change often while the world is built.
 
 ## Open questions
-- What is the step budget, and how many steps pass between the catastrophe and the overrun?
-- Does anything other than knowledge carry over (items, levels, unlocked shortcuts)? See [[open-questions]].
+- How many steps pass between the catastrophe and the overrun?
+- Do items or inventory carry over, or only knowledge? See [[open-questions]].
 - Can the player die before the overrun (e.g. in combat), and does that also restart the day?

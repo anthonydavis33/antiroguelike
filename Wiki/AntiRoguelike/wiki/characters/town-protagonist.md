@@ -12,6 +12,11 @@ stats: {}
 personality: ""
 arc: "Relives the same day, learns why time is broken, and possibly fixes it."
 voice_notes: ""
+schedule: []
+vision: {}
+weaknesses: []
+loot: []
+loop_knowledge: []
 art:
   visual_description: ""
   pixellab_character_id: ""
@@ -39,6 +44,9 @@ Will use the full [[combat]] set (melee, ranged, magic) and [[inventory-and-equi
 Caught in the [[time-loop]]. Across loops he uncovers why time is broken ([[broken-time]]) and may fix it.
 
 ## Dialogue/voice notes
+
+## Daily route and loop knowledge
+Player-controlled, so no fixed route.
 
 ## Art notes
 64x64 pixel art (tentative, per GDD). No visual description yet.
