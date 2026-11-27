@@ -15,7 +15,7 @@ outputs: ["NPC and enemy positions per step", "fixed loot drops"]
 dependencies:
   - "[[turn-and-step-system]]"
 parameters: {}
-godot_notes: ""
+godot_notes: "Routes are RouteData resources drawn with the Route Editor plugin; see Implementation notes."
 sources: [raw/gdd.md]
 last_reviewed: 2026-11-26
 ---
@@ -41,7 +41,7 @@ The "anti" in Antiroguelike. Roguelikes are usually random; this world is fully 
 ## Tuning parameters
 
 ## Implementation notes (Godot)
-One option: author routes as per-step waypoint lists, so position = route[step]. Not decided.
+Routes are drawn in Godot with the **Route Editor** plugin (`Game/anti-roguelike/addons/route_editor/`). Each route is a `RouteData` resource in `Game/anti-roguelike/data/routes/` listing the cell occupied at every step, with a loop mode (stay put, repeat, walk back and forth) and optional per-step notes. A `RouteFollower` node moves the character; the game calls `apply_step(step)` once per world turn. Character pages link to the file in `route_resource`.
 
 ## Open questions
 - Enemies leave their routes when they see the player. Do non-hostile NPCs also change their routes when the player talks to them, helps them, or blocks their path?

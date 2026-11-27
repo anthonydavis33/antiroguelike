@@ -14,7 +14,8 @@ personality: ""
 arc: ""
 voice_notes: ""
 # --- Loop data (the world is identical every loop; see deterministic-world) ---
-schedule: []               # hand-made route through the day, in step order:
+route_resource: ""         # Godot route file, e.g. "res://data/routes/town__baker.tres" (the real route)
+schedule: []               # human summary of the route, in step order:
                            # - step: 0
                            #   location: "[[location-id]]"
                            #   activity: "opens the shop"

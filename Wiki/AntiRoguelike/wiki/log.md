@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-26 — schema — movement routes move to Godot (Route Editor)
+- **Base commit:** 37d37d1
+- **Raw sources:** none (requested in chat: routes are easier to design in Godot than in Markdown)
+- **Pages created:** none
+- **Pages updated:** [[deterministic-world]], [[town-protagonist]], [[lost-dog-owner]]
+- **Schema:** character pages gain `route_resource` (link to a Godot route file). Route files in `Game/anti-roguelike/data/routes/` are the source of truth for movement; `schedule` is a readable summary.
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-11-26 — ingest — GDD answers; quest type; character loop fields
 - **Base commit:** 52b2e94
 - **Raw sources:** raw/gdd.md (step budget, loop carry-over, enemy vision, wording fixes)

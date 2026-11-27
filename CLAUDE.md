@@ -136,6 +136,7 @@ Until resolved, the wiki page keeps the existing text and notes the conflict in 
 
 - Structured data (stats, abilities, faction membership, relationships, system rules/inputs/outputs) lives in **page frontmatter**, so it can later be exported to Godot Resources (`.tres`) or JSON in `Game/anti-roguelike/data/`.
 - Keep frontmatter machine-friendly: consistent keys, plain values, lists for lists, maps for maps.
+- **Movement routes live in Godot, not Markdown.** They are drawn with the Route Editor plugin (`Game/anti-roguelike/addons/route_editor/`, see its README) and saved as `RouteData` files in `Game/anti-roguelike/data/routes/`. Those files are the source of truth for where a character is at each step. A character page links its file in `route_resource`; its `schedule` is only a readable summary (the dock's "Copy summary for wiki" output is a good source). If a page's `schedule` and its route file disagree, the route file wins, but flag it in `open-questions.md`. Don't edit route files unless asked.
 - The exporter does not exist yet. Intent is in `tools/TODO_godot_export.md`. Don't build it until asked.
 
 ## Commands

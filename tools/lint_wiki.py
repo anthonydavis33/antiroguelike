@@ -48,7 +48,7 @@ SCHEMA = {
     "character": {
         "role": S, "faction": S, "home_location": S, "relationships": L,
         "abilities": L, "stats": M, "personality": S, "arc": S, "voice_notes": S,
-        "schedule": L, "vision": M, "weaknesses": L, "loot": L, "loop_knowledge": L,
+        "route_resource": S, "schedule": L, "vision": M, "weaknesses": L, "loot": L, "loop_knowledge": L,
         "art": M,
     },
     "faction": {

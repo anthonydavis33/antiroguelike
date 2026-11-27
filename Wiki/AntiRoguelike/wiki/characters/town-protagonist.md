@@ -12,6 +12,7 @@ stats: {}
 personality: ""
 arc: "Relives the same day, learns why time is broken, and possibly fixes it."
 voice_notes: ""
+route_resource: ""
 schedule: []
 vision: {}
 weaknesses: []

@@ -14,6 +14,7 @@ stats: {hp: 24, atk: 4, def: 3, spd: 6, stamina: 10}
 personality: "Dry, precise, quietly ashamed of her past."
 arc: "Learns to trust maps drawn by others."
 voice_notes: "Short sentences. Uses surveying jargon as metaphor."
+route_resource: ""
 schedule:
   - step: 0
     location: "[[example-greyharbor]]"

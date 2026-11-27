@@ -12,6 +12,7 @@ stats: {}
 personality: ""
 arc: ""
 voice_notes: ""
+route_resource: ""
 schedule: []
 vision: {}
 weaknesses: []
