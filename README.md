@@ -38,3 +38,16 @@ It checks frontmatter and required fields, broken `[[links]]`, pages missing fro
 ## Secrets
 
 The Pixellab API token goes in an environment variable (`PIXELLAB_API_TOKEN`), a local `.env` file (gitignored), or a GitHub Actions secret. Never commit it.
+
+### Connecting Pixellab to Claude (each person does this once)
+
+`.mcp.json` in the repo root tells Claude Code about Pixellab's MCP server. It contains no key: it reads `${PIXELLAB_API_TOKEN}` from your own machine, so each person uses their own Pixellab account.
+
+1. Copy your API token from your Pixellab account.
+2. In PowerShell, run (paste your token between the quotes):
+   ```powershell
+   [Environment]::SetEnvironmentVariable("PIXELLAB_API_TOKEN", "paste-token-here", "User")
+   ```
+3. Fully quit and reopen the Claude app (environment variables are only read at startup).
+4. Open a session in this repo. When Claude Code asks whether to use the `pixellab` server from `.mcp.json`, approve it.
+5. Ask Claude "are the Pixellab tools available?" to check.
