@@ -81,6 +81,7 @@ Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + 
 - **Walk (draft — awaiting approval):** Pixellab animation group `31076e1d-bbb9-4a08-a12f-a0c6fe128953` (`walking-4-frames` in skeleton-v3 mode, 12 generations), 4 frames × 4 directions in `walk_<dir>_<i>.png`. It keeps the satchel and strap in every frame. Pixellab returned 96x96 frames; they were cropped to 64x64, aligned to the idle sprite (offset about 16,16). The first try (`468f79a4-6511-415d-b24a-904fa06dbad6`, template mode) lost the strap in some frames and was replaced. Frame data for Godot: `sprites.json` (built by `tools/build_sprite_data.py`).
 - Still to do: other animations, normal maps (on hold), and the outline colour fix.
 - The rejected v3 test was `5d5c7311-3641-4306-848d-8f19275c9efd`.
+- **Polish list:** the repo owner tracks art polish in `raw/notes/polish-pass.md` (e.g. one eye half-closes in a frame of the down walk).
 
 ## Open questions
 - Are his starting shirt and trousers equipped items that can be swapped out ([[inventory-and-equipment]])?

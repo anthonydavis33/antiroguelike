@@ -6,7 +6,9 @@ status: draft
 kind: dungeon
 region: "[[world-map]]"
 factions_present: []
-notable_characters: []
+notable_characters:
+  - "[[trinas-dog]]"
+  - "[[skeleton]]"
 points_of_interest: []
 connections:
   - "[[world-map]]"
@@ -15,8 +17,8 @@ art:
   tileset_description: ""
   pixellab_tileset_id: ""
   asset_paths: []
-sources: [raw/gdd.md]
-last_reviewed: 2026-11-26
+sources: [raw/gdd.md, raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
+last_reviewed: 2026-11-27
 ---
 
 # The Cave (first playable)
@@ -29,10 +31,10 @@ A cave tile on the [[world-map]]. The player finds the tile, enters the cave at 
 ## History
 
 ## Factions and people
-Monsters (not yet defined). Their routes and drops are fixed ([[deterministic-world]]).
+Melee [[skeleton]]s, the first enemy built. Their routes and drops are fixed ([[deterministic-world]]).
 
 ## Points of interest
-- The lost dog.
+- [[trinas-dog]], the lost dog.
 
 ## Gameplay role
 First [[combat]] space. Shows off learnable enemy patterns and fixed loot on the second loop.
@@ -40,4 +42,4 @@ First [[combat]] space. Shows off learnable enemy patterns and fixed loot on the
 ## Art notes
 
 ## Open questions
-- What monsters live here, and how many?
+- How many skeletons, and where?

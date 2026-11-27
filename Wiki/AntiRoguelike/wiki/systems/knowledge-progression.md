@@ -12,14 +12,18 @@ rules:
   - "The character's view of the world grows as more things are interacted with."
   - "Knowledge is unlocked in-game: NPC walking paths, dialogue already said, an enemy's hit points once fought, weaknesses once found, and so on."
   - "Enemy vision may also be revealed after the first loop."
+  - "From loop 2, the tiles an NPC will walk next are highlighted, up to about 10 steps ahead, fading out with distance, with an arrow by the NPC showing its direction."
+  - "Dialogue already chosen can be re-read without spending steps; unknown choices and rewards stay hidden, perhaps marked with a question mark."
+  - "The player can inspect people, monsters and most things for a description; stats, vulnerabilities and immunities show once learned."
+  - "Everything except knowledge resets each loop."
 inputs: ["interactions with NPCs, enemies, places and items"]
 outputs: ["persistent known patterns", "persistent known dialogue", "persistent known loot", "unlocked narrative"]
 dependencies:
   - "[[deterministic-world]]"
-parameters: {}
+parameters: {path_preview_steps: 10}
 godot_notes: ""
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-27
 ---
 
 # Knowledge Progression
@@ -44,7 +48,12 @@ Instead of getting stronger at random, the player gets *wiser*. Because the worl
 | An enemy's vision | Possibly shown after loop one ([[combat]]) |
 | The step meter itself | Shown from the second loop on ([[time-loop]]) |
 
-The GDD says "and so on", so this list is open-ended. Each character page records its own unlocks in `loop_knowledge`.
+The GDD says "and so on", so this list is open-ended. Each character page records its own unlocks in `loop_knowledge`. Items, gold and equipment do **not** carry over.
+
+### How knowledge is shown (from loop 2)
+- **Paths:** the tiles a known NPC will walk are highlighted about **10 steps ahead**, fading with distance so the 11th tile is invisible. An arrow next to the NPC shows its direction. As the NPC moves, the highlight moves with it and reveals the next tile.
+- **Dialogue:** choices already made with an NPC can be read again **without spending steps**. Choices whose answer or reward isn't known yet stay hidden; the dialogue UI might show a question mark for them.
+- **Inspect:** the player can inspect people, monsters and most things for a description. Stats, vulnerabilities and immunities appear as they are learned ([[combat]]).
 
 ## Inputs and outputs
 - **In:** interactions with NPCs, enemies, places and items.
@@ -58,5 +67,6 @@ The GDD says "and so on", so this list is open-ended. Each character page record
 ## Implementation notes (Godot)
 
 ## Open questions
-- What does unlocked knowledge look like on screen: path overlays, a journal, HP bars on known enemies, dialogue marked as heard?
+- Does inspecting cost steps?
+- Is a path known after seeing the NPC walk any of it, or only the parts actually seen?
 - Does "the character's view of the world grows" mean the map or fog of war expands, or something else?

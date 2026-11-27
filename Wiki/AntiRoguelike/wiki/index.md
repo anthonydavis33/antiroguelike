@@ -8,16 +8,18 @@ See also: [[log]] · [[open-questions]]
 - [[seth]] — Seth: fisherman from Stillbrook, the first playable main character; caught in the loop.
 - [[veronica]] — Veronica: Seth's wife; does chores around the house all loop; doesn't fight.
 - [[trina]] — 10-year-old girl who lost her dog; wanders Stillbrook; gives the lost dog quest.
+- [[trinas-dog]] — Trina's happy black dog, lost in the cave; follows Seth once found.
+- [[skeleton]] — Basic enemy; melee version first, for the cave; weak to bludgeoning.
 
 ## Factions
 
 ## Systems
-- [[time-loop]] — Fixed step budget per day; then the catastrophe, the demon overrun, death and restart.
+- [[time-loop]] — 100-step budget per day (for now); then the catastrophe, the demon overrun, death and restart.
 - [[turn-and-step-system]] — Player acts, then the world acts; every action costs steps.
 - [[knowledge-progression]] — Progress by learning: patterns, loot, places and dialogue persist across loops.
 - [[deterministic-world]] — No procedural generation; hand-made NPC and enemy routes, fixed loot.
-- [[combat]] — ADOM-style turn-based combat with melee, ranged and magic.
-- [[inventory-and-equipment]] — Inventory and equippable items; equipping costs steps.
+- [[combat]] — ADOM-style turn-based combat: HP, defence, dodge, crits, damage types, vision cones; melee first.
+- [[inventory-and-equipment]] — Inventory and 11 equipment slots (5 shown on the sprite); everything resets each loop.
 - [[world-map-travel]] — Overworld tiles that can be entered; cheaper long-distance travel.
 - [[art-style]] — Style guide: Witchbrook-like proportions, Eastward-like lighting; 64x64, 4 directions; Pixellab prompt prefix.
 - [[dusk-lighting]] — Normal-mapped light that shifts toward dusk as steps run out.
@@ -33,4 +35,4 @@ See also: [[log]] · [[open-questions]]
 - [[the-catastrophe]] — The event that ends each loop and releases demons.
 
 ## Quests
-- [[lost-dog-quest]] — The first playable quest: find the dog in the cave, then test death and the second loop.
+- [[lost-dog-quest]] — Side quest and first playable: find Trina's dog in the cave and lead it home.

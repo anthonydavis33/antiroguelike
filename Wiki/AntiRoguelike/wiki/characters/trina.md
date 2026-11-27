@@ -68,7 +68,7 @@ Young and cute, but sad. Dialogue about the lost dog is not written yet.
 Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + `visual_description`. She is a child, so she is shorter than the adult cast. No art generated yet.
 
 ## Open questions
-- The dog's name, breed and look?
+- The dog's name? (Its look is on [[trinas-dog]].)
 - What is the reward for saving the dog?
 - Her parents: names, looks, and how they fight when they come after the player. Do they get their own pages?
 - Once her parents are chasing the player, do they keep chasing until the loop ends?

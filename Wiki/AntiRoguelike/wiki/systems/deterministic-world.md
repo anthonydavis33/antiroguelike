@@ -45,4 +45,4 @@ Routes are drawn in Godot with the **Route Editor** plugin (`Game/anti-roguelike
 
 ## Open questions
 - Enemies leave their routes when they see the player. Do non-hostile NPCs also change their routes when the player talks to them, helps them, or blocks their path?
-- Are combat outcomes deterministic too (no damage rolls or hit chance), or only routes and loot?
+- Combat now has dodge and crit chances ([[combat]]). Do they roll the same every loop (fixed seed), or are they truly random? See [[open-questions]].

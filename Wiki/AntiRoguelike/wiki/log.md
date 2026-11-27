@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — ingest — GDD stats, equipment, loop rules; dog, skeleton, lost dog quest pitch
+- **Base commit:** 86d7b01
+- **Raw sources:** raw/gdd.md (Stats, Equipment, Ranged and Magic, Enemy Vision, Steps, The Loop, first-playable scope), raw/notes/lost-dog.md, raw/notes/polish-pass.md, raw/quest-pitches/qp-trina-dog.md, raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md
+- **Pages created:** [[skeleton]], [[trinas-dog]]
+- **Pages updated:** [[combat]], [[inventory-and-equipment]], [[time-loop]], [[knowledge-progression]], [[deterministic-world]], [[lost-dog-quest]], [[first-cave]], [[seth]], [[trina]], [[index]], [[open-questions]]
+- **Not ingested:** raw/notes/godot-editor-tools.md (on hold at the repo owner's request)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 1 (are dodge and crit rolls the same every loop?); 2 resolved (items reset; GDD scope now has two NPCs)
+
 ## 2026-11-27 — fix — gloves dropping off in Seth's up-facing walk
 - **Base commit:** 870e78c
 - **Raw sources:** none (reported in chat)

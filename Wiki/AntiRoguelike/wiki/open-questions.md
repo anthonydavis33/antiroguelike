@@ -10,24 +10,23 @@ No contradictions found so far. These are gaps that need a decision before the p
 
 ### Step budget numbers  (opened 2026-11-26, partly answered)
 - **Pages:** [[time-loop]], [[turn-and-step-system]], [[world-map-travel]]
-- **Answered:** the final budget depends on world size and story; start low for testing.
+- **Answered:** the final budget depends on world size and story. Start with **100** (raw/gdd.md, Steps).
 - **Still open:** how many steps from the catastrophe to the overrun? Does every action cost exactly 1 step, or do some cost more? How many steps does one world-map tile cost?
 - **Source:** raw/gdd.md (Core loop, World overview)
-- **Decision:** _pending_
-
-### Do items carry over between loops?  (opened 2026-11-26, partly answered)
-- **Pages:** [[time-loop]], [[inventory-and-equipment]], [[knowledge-progression]]
-- **Answered:** knowledge carries over and is unlocked in-game: walking paths, dialogue said, enemy HP once fought, weaknesses once found, and so on.
-- **Still open:** do items, equipment or gold reset each loop? How is the unlocked knowledge shown on screen?
-- **Source:** raw/gdd.md (Core loop)
 - **Decision:** _pending_
 
 ### Non-hostile NPCs and fixed routes  (opened 2026-11-26, partly answered)
 - **Pages:** [[deterministic-world]], [[combat]]
 - **Answered:** enemies that see the player leave their route and come to fight. Friendly NPCs react too. Veronica asks what's wrong if Seth skips the morning kiss. If hit, she cowers in a corner and stops her chores, and is gone from the house after Seth leaves town and returns. Trina runs to her parents if hurt, and they come after the player. (raw/character-pitches/Pitch-Veronica.md, Pitch-Trina.md; chat 2026-11-27)
-- **Still open:** do friendly NPCs change their routes when the player talks to them, helps them or blocks them? Does a chasing enemy ever give up? Is combat itself deterministic (no hit or damage rolls)?
+- **Still open:** do friendly NPCs change their routes when the player talks to them, helps them or blocks them? Does a chasing enemy ever give up?
 - **Source:** raw/gdd.md (One-paragraph pitch, Combat)
 - **Decision:** _pending_
+
+### Are dodge and crit rolls the same every loop?  (opened 2026-11-27)
+- **Pages:** [[combat]], [[deterministic-world]]
+- **Question:** the GDD adds a dodge chance and critical hits, but the world is meant to be identical every loop and stats exist so the player knows what will happen. Should rolls come from a fixed seed (the same fight replays the same way if the player acts the same), or be truly random?
+- **Source:** raw/gdd.md (Stats, Pitch)
+- **Decision:** _pending_ (the core prototype has no combat yet)
 
 ### Factions  (opened 2026-11-26)
 - **Pages:** none yet
@@ -41,11 +40,6 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Still open:** the dog's name. (`starting-town` keeps its id; its name is Stillbrook.)
 - **Source:** raw/character-pitches/Pitch-Seth.md, Pitch-Veronica.md, Pitch-Trina.md
 - **Decision:** _pending_
-
-### The GDD's first-playable scope says one NPC  (opened 2026-11-27)
-- **Pages:** [[starting-town]], [[lost-dog-quest]]
-- **Note:** decided in chat that Veronica is in the first playable, so it now has two NPCs (Veronica and Trina). raw/gdd.md still says "a town with a single NPC". Update the GDD when convenient; the wiki follows the chat decision.
-- **Decision:** _pending GDD update_
 
 ### Art specifics  (opened 2026-11-26, partly answered 2026-11-27)
 - **Pages:** [[art-style]]
@@ -61,6 +55,12 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Decision:** _pending_
 
 ## Resolved
+
+### Do items carry over between loops?  (opened 2026-11-26, resolved 2026-11-27)
+- **Decision:** no. Items, gold and equipment all reset; only unlocked knowledge remains. Loop 2 shows NPC paths about 10 steps ahead, re-readable dialogue and inspectable stats (raw/gdd.md, The Loop).
+
+### The GDD's first-playable scope says one NPC  (opened 2026-11-27, resolved 2026-11-27)
+- **Decision:** the GDD now says multiple NPCs (Veronica and Trina).
 
 ### Is Veronica in the first playable?  (opened 2026-11-27, resolved 2026-11-27)
 - **Pages:** [[veronica]], [[starting-town]], [[lost-dog-quest]]

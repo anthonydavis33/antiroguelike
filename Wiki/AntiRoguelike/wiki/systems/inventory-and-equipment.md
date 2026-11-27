@@ -9,14 +9,19 @@ rules:
   - "The player has an inventory."
   - "Some items can be equipped."
   - "Equipping an item costs steps."
+  - "Everything in the inventory resets each loop: items, gold and equipment."
+  - "Visible slots: head, chest, hands, legs, feet. Hidden slots: necklace, left and right earring, left and right ring, waist."
+  - "Make as little unique equipment as possible; vary items by tinting."
 inputs: ["loot", "player equip actions"]
 outputs: ["equipped items used by combat"]
 dependencies:
   - "[[turn-and-step-system]]"
-parameters: {}
-godot_notes: ""
+parameters:
+  visible_slots: [head, chest, hands, legs, feet]
+  hidden_slots: [necklace, earring_left, earring_right, ring_left, ring_right, waist]
+godot_notes: "Visible slots use the gear layers in modular-characters."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-27
 ---
 
 # Inventory and Equipment
@@ -27,6 +32,14 @@ Required for the first playable. Items come from fixed loot ([[deterministic-wor
 ## Rules
 - An inventory holds items.
 - Some items are equippable. Equipping costs steps ([[turn-and-step-system]]).
+- **Everything resets each loop:** items, gold, equipment. Only knowledge carries over ([[time-loop]]).
+
+### Slots
+- **Shown on the sprite:** head, chest (some chest items show arm skin, others cover the arms), hands, legs, feet ([[modular-characters]]).
+- **Not shown:** necklace, left earring, right earring, left ring, right ring, waist. If any of these can be shown after all, show it; players love seeing their customisation.
+
+### Fewer unique items
+Make as little unique equipment as possible and vary it by tinting. More may come later.
 
 ## Inputs and outputs
 - **In:** loot, equip actions.
@@ -40,5 +53,4 @@ Required for the first playable. Items come from fixed loot ([[deterministic-wor
 ## Implementation notes (Godot)
 
 ## Open questions
-- Which equipment slots are there? Is there an inventory size limit?
-- Does the inventory reset each loop?
+- Is there an inventory size limit?

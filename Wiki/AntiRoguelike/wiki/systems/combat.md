@@ -11,16 +11,32 @@ rules:
   - "Melee, ranged and magic are all planned combat options."
   - "Enemies have vision. If an enemy sees the player, it heads toward them to fight."
   - "Enemy vision may be shown to the player after the first loop."
+  - "Stats: hit points, defence (flat damage reduction, can reach 0), dodge (percent chance to evade), critical hit (double damage), immunities and vulnerabilities by damage type."
+  - "Character stats: strength, agility, intelligence, luck. They affect combat and dialogue checks; potions and magic items can buff them for a while."
+  - "Damage types: physical (bludgeoning, slashing, piercing) and magic (fire, ice, lightning, acid)."
+  - "Ranged and magic range depends on the weapon or spell and never goes past the screen; before shooting, the player sees the path and whether it will hit."
+  - "Vision is usually a cone blocked by sight-blocking objects; creatures with tremorsense see in a circle. Hearing and sneaking may come later."
+  - "An enemy's stats are unknown on the first fight and are revealed by fighting it."
 inputs: ["player action", "equipped items", "enemy vision"]
 outputs: ["damage", "enemy deaths", "loot drops"]
 dependencies:
   - "[[turn-and-step-system]]"
   - "[[inventory-and-equipment]]"
   - "[[deterministic-world]]"
-parameters: {}
+parameters:
+  stats: [hp, defense, dodge, crit, immunities, vulnerabilities]
+  character_stats:
+    strength: "adds damage to non-finesse melee weapons; raises HP"
+    agility: "adds damage to ranged and finesse melee weapons; raises dodge"
+    intelligence: "adds damage to spells; raises max mana"
+    luck: "slightly raises crit chance and dodge; may reveal knowledge early (hidden traps, chests that unlock themselves)"
+  damage_types:
+    physical: [bludgeoning, slashing, piercing]
+    magic: [fire, ice, lightning, acid]
+  mvp: "melee only first"
 godot_notes: ""
-sources: [raw/gdd.md]
-last_reviewed: 2026-11-26
+sources: [raw/gdd.md, raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
+last_reviewed: 2026-11-27
 ---
 
 # Combat
@@ -36,6 +52,32 @@ Turn-based like ADOM: you move or attack, then the enemy does. Every attack is a
 - **Vision:** each enemy can see a certain area. If it sees the player, it leaves its route and heads toward them to fight. Vision can be one of the things unlocked after loop one ([[knowledge-progression]]), so experienced players can sneak past.
 - Once fought, an enemy's hit points are known on later loops. Weaknesses are known once found.
 
+### Stats
+The point of stats is that the player knows exactly what will happen once they have the data. On a first fight the data is hidden; fighting reveals it.
+- **Hit points.** Base numbers get tuned once items exist.
+- **Defence:** flat reduction of damage taken. Weak weapons can deal 0 damage.
+- **Dodge:** percent chance to evade a hit entirely. Dodge exists because pure defence isn't fun.
+- **Critical hit:** doubles damage.
+- **Immunity / vulnerability** to a damage type.
+- **Character stats** (also used in dialogue: a quest that needs something heavy moved may not open if Seth isn't strong enough). Potions and magic items can buff them temporarily.
+  - **Strength:** damage with non-finesse melee weapons; more HP.
+  - **Agility:** damage with ranged and finesse melee weapons; more dodge.
+  - **Intelligence:** spell damage; more max mana.
+  - **Luck:** a little crit chance and dodge; may reveal knowledge early, e.g. hidden traps, or chests that unlock themselves.
+
+### Damage types
+- **Physical:** bludgeoning (mace, hammer, thrown rock), slashing (swords), piercing (rapier, dagger, arrow).
+- **Magic:** fire, ice, lightning, acid.
+
+### Ranged and magic
+Range depends on the bow or spell (a light crossbow reaches less far than a bow; a low-level magic missile is short). No range goes past the edge of the screen, so camera distance must be fixed before range values are set. When aiming, the player sees the path and whether it will hit.
+
+### Vision
+Usually a **cone**, blocked by sight-blocking objects. Creatures with **tremorsense** have a circle instead. **Hearing** (and sneaking to stay quiet) may be added later.
+
+### First playable
+Melee first. The first enemy is the melee [[skeleton]].
+
 ## Inputs and outputs
 - **In:** the player's action and equipped items.
 - **Out:** damage, enemy deaths, loot drops.
@@ -44,13 +86,13 @@ Turn-based like ADOM: you move or attack, then the enemy does. Every attack is a
 - [[turn-and-step-system]], [[inventory-and-equipment]], [[deterministic-world]]
 
 ## Tuning parameters
-No stats are defined yet.
+See the stat list in `parameters`. No numbers yet.
 
 ## Implementation notes (Godot)
 
 ## Open questions
-- Which stats exist (HP, attack, defence, mana, ammo)?
-- How do ranged and magic work on a grid: range, line of sight, resources?
-- Is there hit chance or other randomness, given the deterministic world?
-- Vision shape and range: a cone in the facing direction, or a radius? Do walls block it?
+- **Dodge and crits are chance rolls.** Are they the same every loop (a fixed seed, so a fight replays identically), or truly random? See [[open-questions]].
+- Is there an attack stat or hit chance, or only damage from the weapon plus character stats?
+- What do ranged and magic use up (ammo, mana)? How many tiles wide is the screen?
+- Vision cone width and range per enemy.
 - Once an enemy gives chase, does it ever give up and return to its route?

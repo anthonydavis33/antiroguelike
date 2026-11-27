@@ -13,15 +13,17 @@ rules:
   - "On death the day starts again from the start point."
   - "What the player has learned carries over between runs (see knowledge-progression)."
   - "For early testing the step budget is set low; the final number depends on world size and story."
+  - "Starting budget: 100 steps, enough to get the lost dog quest, reach the cave, fight, find the dog and return it."
+  - "On a new loop everything resets (items, gold, equipment) except unlocked knowledge."
 inputs: ["steps spent by the player"]
 outputs: ["catastrophe trigger", "demon overrun", "death and restart"]
 dependencies:
   - "[[turn-and-step-system]]"
   - "[[knowledge-progression]]"
-parameters: {step_budget: "", steps_from_catastrophe_to_overrun: ""}
+parameters: {step_budget: 100, steps_from_catastrophe_to_overrun: ""}
 godot_notes: ""
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-27
 ---
 
 # Time Loop
@@ -34,7 +36,7 @@ The central mechanic. The game plays like a roguelike, but each run is the *same
 2. Every action spends steps: moving, talking, equipping, attacking and so on ([[turn-and-step-system]]).
 3. When the step budget runs out, [[the-catastrophe]] happens somewhere in the world and releases demons.
 4. After a further number of steps the demons reach the player. The player dies.
-5. The day restarts. The world is reset, but knowledge persists ([[knowledge-progression]]).
+5. The day restarts. The world is reset, and so are all items, gold and equipment. Only unlocked knowledge persists ([[knowledge-progression]]).
 
 ## Inputs and outputs
 - **In:** steps spent by the player.
@@ -45,7 +47,7 @@ The central mechanic. The game plays like a roguelike, but each run is the *same
 - [[knowledge-progression]] for what carries over.
 
 ## Tuning parameters
-- `step_budget`: not final. It depends on the world's size and how much story fits in one loop. **Start with a low number for testing.**
+- `step_budget`: **100 to start** (marked TODO in the GDD: change it once more of the game exists). That should cover getting the [[lost-dog-quest]], reaching the cave, fighting, finding the dog and returning it. The final number depends on the world's size and how much story fits in one loop.
 - `steps_from_catastrophe_to_overrun`: not yet defined.
 
 ## Implementation notes (Godot)
@@ -56,5 +58,4 @@ The step meter UI is hidden during the first loop. Steps still count from the mo
 
 ## Open questions
 - How many steps pass between the catastrophe and the overrun?
-- Do items or inventory carry over, or only knowledge? See [[open-questions]].
 - Can the player die before the overrun (e.g. in combat), and does that also restart the day?
