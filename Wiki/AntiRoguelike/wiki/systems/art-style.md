@@ -111,6 +111,15 @@ Lessons:
 
 **Chosen direction (repo owner, 2026-11-27): test A.** Its angle and saturation are right. Use **v3** mode for characters from now on. The black outline is still wrong and has to be fixed by recolouring or by the outline shader. Test A is the style reference until a real cast member is approved.
 
+**Seth tests (2026-11-27, draft — awaiting approval).** Same prompt prefix + [[seth]]'s `visual_description`:
+
+| Test | Pixellab id | Settings | Result |
+|---|---|---|---|
+| Seth V | `5d5c7311-3641-4306-848d-8f19275c9efd` | v3, size 64, same settings as A (2 generations) | Drifted from A: more realistic and lanky, smaller head (closer to 3.5 heads), stern face, darker plaid with navy outlines. Same settings do **not** reliably give the same style. |
+| Seth P | `ea79bb31-9503-444e-8501-107977b5be84` | pro, size 64, `style_character_id` = test A (10 generations) | Closely matches A: proportions, shading, warmth. Correct beard, blue eyes, green plaid, khaki. It also copied A's satchel and boots, which aren't in the description. Fills the canvas (~61 px). Almost no pure black (3 px); outlines are near-black. |
+
+Lesson: to keep the cast consistent, generate in **pro mode with `style_character_id`** pointing at the approved style reference. v3 alone drifts between characters.
+
 ## Implementation notes (Godot)
 - Give each sprite a `CanvasTexture` with its diffuse and normal map, and light the scene with `DirectionalLight2D` / `PointLight2D`. That gives the Eastward-like depth.
 - Outlines on layered characters: composite the body and gear layers first, then outline the combined result, so overlapping parts don't get internal lines. Options include rendering each character into a `SubViewport` or using a canvas-group shader. Prototype this before committing to a method.

@@ -63,7 +63,9 @@ Player-controlled, so there is no fixed route.
 - Every loop starts in his bed at home ([[time-loop]] start point).
 
 ## Art notes
-Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + `visual_description`. Needs a second look for the wake-up state: **heart-print boxers**, no shirt or trousers. That could be a Pixellab character state or a gear layer ([[modular-characters]]), since his starting clothes are equipment. No art generated yet.
+Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + `visual_description`. Needs a second look for the wake-up state: **heart-print boxers**, no shirt or trousers. That could be a Pixellab character state or a gear layer ([[modular-characters]]), since his starting clothes are equipment.
+
+Style tests (draft — awaiting approval; kept in Pixellab, not in `Game/`): `5d5c7311-3641-4306-848d-8f19275c9efd` (v3) and `ea79bb31-9503-444e-8501-107977b5be84` (pro, styled on test A). The pro version matches the chosen style best but added a satchel. See [[art-style]]. `pixellab_character_id` stays empty until one is approved.
 
 ## Open questions
 - Are his starting shirt and trousers equipped items that can be swapped out ([[inventory-and-equipment]])?
