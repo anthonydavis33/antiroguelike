@@ -18,6 +18,9 @@ See also: [[log]] · [[open-questions]]
 - [[combat]] — ADOM-style turn-based combat with melee, ranged and magic.
 - [[inventory-and-equipment]] — Inventory and equippable items; equipping costs steps.
 - [[world-map-travel]] — Overworld tiles that can be entered; cheaper long-distance travel.
+- [[art-style]] — Style guide: Witchbrook-like proportions, Eastward-like lighting; 64x64, 4 directions; Pixellab prompt prefix.
+- [[dusk-lighting]] — Normal-mapped light that shifts toward dusk as steps run out.
+- [[modular-characters]] — Characters built from a body plus gear layers; NPC builder.
 
 ## Locations
 - [[world-map]] — The overworld tileset; every tile can be entered.

@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — ingest — art direction
+- **Base commit:** eac9ed3
+- **Raw sources:** raw/notes/art-direction.md (plus its 4 reference images)
+- **Pages created:** [[art-style]], [[dusk-lighting]], [[modular-characters]]
+- **Pages updated:** [[index]], [[open-questions]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions:** 1 partly answered (art specifics), 3 added (camera angle, proportions, layered animation) (see [[open-questions]])
+
 ## 2026-11-26 — schema — movement routes move to Godot (Route Editor)
 - **Base commit:** 37d37d1
 - **Raw sources:** none (requested in chat: routes are easier to design in Godot than in Markdown)

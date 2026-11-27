@@ -41,10 +41,30 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Source:** raw/gdd.md
 - **Decision:** _pending_
 
-### Art specifics  (opened 2026-11-26)
-- **Pages:** all
-- **Question:** "Probably 64x64": is that confirmed for characters, and also for tiles? Perspective (top-down or 3/4)? 4 or 8 directions?
-- **Source:** raw/gdd.md (Art style)
+### Art specifics  (opened 2026-11-26, partly answered 2026-11-27)
+- **Pages:** [[art-style]]
+- **Answered:** main characters use 64x64; the view is roughly 3/4 top-down; there are 4 directions (up/down/left/right).
+- **Still open:** tile size ("can vary"), UI style.
+- **Source:** raw/gdd.md (Art style), raw/notes/art-direction.md
+- **Decision:** _pending_
+
+### Camera: straight 3/4 or angled like Witchbrook?  (opened 2026-11-27)
+- **Pages:** [[art-style]]
+- **Version A:** the Witchbrook environment reference (the plant shop) is drawn at a diagonal, close to isometric, and is described as "very near" the wanted environment. Source: raw/notes/art-direction.md
+- **Version B:** the game moves on an up/down/left/right grid with 4 facing directions, which fits a straight 3/4 top-down view like the Eastward reference. Source: raw/notes/art-direction.md (Camera and scale)
+- **Why it matters:** it decides which Pixellab tileset tool and camera setting to use (top-down vs isometric) and how the grid is drawn.
+- **Decision:** _pending_
+
+### Character proportions: 4 heads, or Witchbrook's?  (opened 2026-11-27)
+- **Pages:** [[art-style]]
+- **Version A:** "Characters should be about 4 heads tall." Source: raw/notes/art-direction.md (Character proportions)
+- **Version B:** the Witchbrook references, praised for their proportions, look nearer 3-3.5 heads tall. Source: raw/notes/art-direction.md (Reference images)
+- **Decision:** _pending_
+
+### Animating layered characters  (opened 2026-11-27)
+- **Pages:** [[modular-characters]], [[art-style]]
+- **Question:** with separate gear layers and many characters, which animations does each character need (idle, walk, attack, hurt, death...)? Is every gear piece drawn for every frame? How do creatures work? The note leaves this for discussion.
+- **Source:** raw/notes/art-direction.md (Directions and animation)
 - **Decision:** _pending_
 
 ## Resolved

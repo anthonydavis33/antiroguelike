@@ -1,0 +1,108 @@
+---
+type: system
+id: art-style
+name: "Art Style Guide"
+status: draft
+category: art
+summary: "Cozy, saturated 3/4 top-down pixel art: Witchbrook-like character proportions with Eastward-like normal-mapped lighting."
+rules:
+  - "Camera is roughly 3/4 top-down, matching the reference images."
+  - "Main characters use a 64x64 canvas wherever possible, so equipped gear can change their look."
+  - "Every character faces only 4 directions: up, down, left, right."
+  - "Characters are about 4 heads tall."
+  - "Readability order: gear and clothing silhouette first, then the eyes."
+  - "2-3 tones per material."
+  - "Mood is cozy with some saturation; the palette is not limited, but must stay cohesive."
+  - "Environments carry a little less detail than characters but stay readable."
+  - "No pure-black outlines, no neon colours, no heavy dithering."
+inputs: ["reference images", "character visual_description fields"]
+outputs: ["Pixellab prompt prefix and settings", "art review criteria"]
+dependencies:
+  - "[[dusk-lighting]]"
+  - "[[modular-characters]]"
+parameters: {character_canvas_px: 64, figure_height_heads: 4, directions: 4, tones_per_material: "2-3", tile_size_px: ""}
+godot_notes: "Sprites get normal maps (Pixellab create_normal_map, OpenGL convention) through CanvasTexture so 2D lights can shade them; see Implementation notes."
+sources: [raw/notes/art-direction.md, raw/gdd.md]
+last_reviewed: 2026-11-27
+---
+
+# Art Style Guide
+
+## Summary
+The look combines two references. **Witchbrook** gives the character proportions, which make customisation easy, and the cozy environments. **Eastward** gives the lighting, saturation, colour choices and depth: normals packed into the sprites make the 2D world feel 3D. The reference images and notes are in `raw/notes/art-direction.md`.
+
+## Rules
+
+### Camera and scale
+- Roughly 3/4 top-down, following the reference images.
+- Main characters stay on a **64x64** canvas as much as possible so equipped gear can change their look ([[modular-characters]]).
+- Tile sizes may vary.
+- Every character and creature faces only **up, down, left and right**, matching the movement grid ([[turn-and-step-system]]).
+
+### Characters
+- About **4 heads tall**.
+- Readability first comes from the **gear and clothing silhouette**. Second come the **eyes**, when the face is visible; they are the most expressive feature and can be animated.
+
+### Outlines
+- No pure-black outlines.
+- Outlines will probably come from a **shader**, not be drawn into each sprite. Gear is drawn separately from the body and animated, so silhouettes will overlap often. To be worked out (see Open questions).
+- If the shader outline works, it also helps characters stand out from the environment.
+
+### Shading and light
+- 2-3 tones per material.
+- Light comes from **normal maps** and the engine's lights, not only from shading painted into the sprite. The light direction shifts slowly as steps are used ([[dusk-lighting]]).
+- Dithering: light use could be a nice touch, but no heavy dithering.
+
+### Colour
+- Cozy, with some saturation (Eastward's saturation and colour choices).
+- No fixed palette, but everything must feel cohesive.
+- No neon colours.
+
+### Environment
+- A little less detail than characters, but still readable.
+- Depth comes from normal maps and engine shadows.
+- No full day cycle; the world leans toward dusk as the loop runs out ([[dusk-lighting]]).
+
+### UI
+- Not decided yet.
+
+## Inputs and outputs
+- **In:** the reference images, and each character page's `art.visual_description`.
+- **Out:** the shared Pixellab prompt prefix and settings below, and the checklist for reviewing generated art.
+
+## Dependencies
+- [[dusk-lighting]] for the lighting model.
+- [[modular-characters]] for how characters are assembled from parts.
+
+## Tuning parameters
+- `character_canvas_px`: 64
+- `figure_height_heads`: 4
+- `directions`: 4
+- `tones_per_material`: 2-3
+- `tile_size_px`: not decided ("tile sizes can vary")
+
+## Pixellab prompt and settings (draft, untested)
+Every character prompt is **this prefix + the character's `art.visual_description`** (CLAUDE.md §8):
+
+> cozy fantasy pixel art, 3/4 top-down view, about 4 heads tall, clear clothing and gear silhouette, readable eyes, dark coloured outline (not black), 2-3 tones per material, warm saturated but cohesive colours, no neon, minimal dithering
+
+Settings to start from (Pixellab's style options are soft hints):
+- `size`: 64. `view`: "low top-down" (the classic ~20° 3/4 RPG camera; see the camera question below).
+- `outline`: "single color outline", not "single color black outline".
+- `detail`: "medium detail" for characters. Environments go one step lower.
+- **Directions:** `mode: "standard"` with `n_directions: 4` gives the 4 directions directly. `mode: "v3"` draws in more detail but always makes 8 directions from text; we would keep 4 of them.
+- **Style anchor:** once one sprite is approved, pass it as the style reference (`style_image`) for later characters, so the whole cast matches.
+- **Normals:** run `create_normal_map` (OpenGL convention, `kind: "character"`) on each approved sprite and each animation frame.
+
+These are a starting point. Tune them after the first test sprite.
+
+## Implementation notes (Godot)
+- Give each sprite a `CanvasTexture` with its diffuse and normal map, and light the scene with `DirectionalLight2D` / `PointLight2D`. That gives the Eastward-like depth.
+- Outlines on layered characters: composite the body and gear layers first, then outline the combined result, so overlapping parts don't get internal lines. Options include rendering each character into a `SubViewport` or using a canvas-group shader. Prototype this before committing to a method.
+
+## Open questions
+- **Camera angle:** the Witchbrook environment references are angled diagonally (close to isometric). Eastward is a straight 3/4 top-down view, and the game moves on an up/down/left/right grid. Which should the tiles follow? See [[open-questions]].
+- **Proportions:** the note asks for about 4 heads tall, but the Witchbrook character references look closer to 3-3.5 heads. Which one wins? See [[open-questions]].
+- **Outline method:** shader on the combined sprite, or drawn outlines with a fallback?
+- **UI style:** not decided.
+- **Tile size:** not decided.

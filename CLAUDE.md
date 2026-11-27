@@ -11,7 +11,7 @@ Summaries below are compiled from `Wiki/AntiRoguelike/raw/gdd.md`, which is the 
 - **Game name:** Antiroguelike (working title)
 - **Pitch:** A roguelike where the genre's assumptions are inverted. Each day has a fixed number of steps before a catastrophe releases demons and you die and restart. Nothing is procedural: routes and loot are hand-made and identical every loop. You win by learning the world and finding out why time is broken. See [[time-loop]], [[deterministic-world]], [[broken-time]].
 - **Tone:** Fantasy, built around a time mechanic. Proper turn-based roguelike in the style of ADOM or NetHack.
-- **Art style:** Pixel art, probably 64x64.
+- **Art style:** Cozy, saturated pixel art, roughly 3/4 top-down. Witchbrook-like proportions with Eastward-like normal-mapped lighting. 64x64 main characters, 4 directions. Full guide: [[art-style]].
 
 **Tools**
 
@@ -127,7 +127,7 @@ Until resolved, the wiki page keeps the existing text and notes the conflict in 
 ## 8. Pixellab rules
 
 - The Pixellab API token lives in an environment variable (`PIXELLAB_API_TOKEN`) or a GitHub secret. **Never** in the repo, in a committed config file, or in chat.
-- Every character page stores a canonical visual description in `art.visual_description`. **Reuse it verbatim** as the art prompt for every generation of that character (only append pose/animation specifics) so the cast stays visually consistent. Change it only when a human asks.
+- Every character page stores a canonical visual description in `art.visual_description`. **Reuse it verbatim** as the art prompt for every generation of that character, after the shared style prefix and with the settings from `wiki/systems/art-style.md` (only append pose/animation specifics) so the cast stays visually consistent. Change it only when a human asks.
 - After generating, record `art.pixellab_character_id` and add paths to `art.asset_paths` (files under `Game/anti-roguelike/art/characters/<id>/`, `.../art/tilesets/`, `.../art/ui/`; store paths repo-relative).
 - **Generated art is a draft until the repo owner approves it.** Note "draft — awaiting approval" in the page's Art notes, and mention new art in the PR.
 - Locations may also carry an `art` block (tileset prompt, IDs, paths) under the same rules.
