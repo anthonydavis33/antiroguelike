@@ -4,11 +4,19 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — ingest — Trina pitch; page renames; answers on steps and Veronica
+- **Base commit:** c0999be
+- **Raw sources:** raw/character-pitches/Pitch-Trina.md (Pitch-Seth.md and Pitch-Veronica.md renamed only); answers given in chat
+- **Pages created:** none (lost-dog-owner renamed to [[trina]] and filled in)
+- **Pages updated:** renamed town-protagonist → [[seth]], seths-wife → [[veronica]], lost-dog-owner → [[trina]] (links updated everywhere, including older log entries); [[time-loop]], [[knowledge-progression]], [[starting-town]], [[lost-dog-quest]], [[index]], [[open-questions]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions:** 2 resolved (Veronica in first playable, scripted opening steps), 1 added (GDD scope says one NPC), names mostly answered (see [[open-questions]])
+
 ## 2026-11-27 — ingest — Seth and Veronica pitches; style test A chosen; location pitch template
 - **Base commit:** 9eef3a8
-- **Raw sources:** raw/character-pitches/Seth.md, raw/character-pitches/Veronica.md
-- **Pages created:** [[seths-wife]]
-- **Pages updated:** [[town-protagonist]] (now Seth), [[starting-town]] (now Stillbrook), [[art-style]] (test A chosen in chat), [[index]], [[open-questions]]
+- **Raw sources:** raw/character-pitches/Pitch-Seth.md, raw/character-pitches/Pitch-Veronica.md
+- **Pages created:** [[veronica]]
+- **Pages updated:** [[seth]] (now Seth), [[starting-town]] (now Stillbrook), [[art-style]] (test A chosen in chat), [[index]], [[open-questions]]
 - **Schema:** added templates/pitches/location-pitch.md; pitch templates now suggest `<name>-pitch.md` file names.
 - **Lint:** 0 errors, 0 warnings
 - **Open questions:** 2 partly answered (names, non-hostile NPCs), 1 added (Veronica in the first playable) (see [[open-questions]])
@@ -25,7 +33,7 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 - **Base commit:** 37d37d1
 - **Raw sources:** none (requested in chat: routes are easier to design in Godot than in Markdown)
 - **Pages created:** none
-- **Pages updated:** [[deterministic-world]], [[town-protagonist]], [[lost-dog-owner]]
+- **Pages updated:** [[deterministic-world]], [[seth]], [[trina]]
 - **Schema:** character pages gain `route_resource` (link to a Godot route file). Route files in `Game/anti-roguelike/data/routes/` are the source of truth for movement; `schedule` is a readable summary.
 - **Lint:** 0 errors, 0 warnings
 - **Open questions added:** 0
@@ -34,7 +42,7 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 - **Base commit:** 52b2e94
 - **Raw sources:** raw/gdd.md (step budget, loop carry-over, enemy vision, wording fixes)
 - **Pages created:** none
-- **Pages updated:** [[time-loop]], [[knowledge-progression]], [[combat]], [[deterministic-world]], [[town-protagonist]], [[lost-dog-owner]], [[lost-dog-quest]] (moved lore/ → quests/), [[index]], [[open-questions]]
+- **Pages updated:** [[time-loop]], [[knowledge-progression]], [[combat]], [[deterministic-world]], [[seth]], [[trina]], [[lost-dog-quest]] (moved lore/ → quests/), [[index]], [[open-questions]]
 - **Schema:** new `quest` type (templates/quest.md, wiki/quests/). Character template gained `schedule`, `vision`, `weaknesses`, `loot`, `loop_knowledge`. Added human pitch templates in templates/pitches/.
 - **Lint:** 0 errors, 0 warnings
 - **Open questions:** 2 resolved, 3 partly answered, 0 added (see [[open-questions]])
@@ -42,7 +50,7 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 ## 2026-11-26 — ingest — initial GDD concepts
 - **Base commit:** 1f87b04
 - **Raw sources:** raw/gdd.md
-- **Pages created:** [[time-loop]], [[turn-and-step-system]], [[knowledge-progression]], [[deterministic-world]], [[combat]], [[inventory-and-equipment]], [[world-map-travel]], [[town-protagonist]], [[lost-dog-owner]], [[world-map]], [[starting-town]], [[first-cave]], [[broken-time]], [[the-catastrophe]], [[lost-dog-quest]]
+- **Pages created:** [[time-loop]], [[turn-and-step-system]], [[knowledge-progression]], [[deterministic-world]], [[combat]], [[inventory-and-equipment]], [[world-map-travel]], [[seth]], [[trina]], [[world-map]], [[starting-town]], [[first-cave]], [[broken-time]], [[the-catastrophe]], [[lost-dog-quest]]
 - **Pages updated:** [[index]]
 - **Lint:** 0 errors, 0 warnings
 - **Open questions added:** 8 (see [[open-questions]])

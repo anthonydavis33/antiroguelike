@@ -5,9 +5,9 @@ Every wiki page, grouped by type, as `- [[page-name]] — one-line summary`. Cla
 See also: [[log]] · [[open-questions]]
 
 ## Characters
-- [[town-protagonist]] — Seth: fisherman from Stillbrook, the first playable main character; caught in the loop.
-- [[seths-wife]] — Veronica: Seth's wife; does chores around the house all loop; doesn't fight.
-- [[lost-dog-owner]] — The single NPC in the first playable; gives the lost dog quest.
+- [[seth]] — Seth: fisherman from Stillbrook, the first playable main character; caught in the loop.
+- [[veronica]] — Veronica: Seth's wife; does chores around the house all loop; doesn't fight.
+- [[trina]] — 10-year-old girl who lost her dog; wanders Stillbrook; gives the lost dog quest.
 
 ## Factions
 

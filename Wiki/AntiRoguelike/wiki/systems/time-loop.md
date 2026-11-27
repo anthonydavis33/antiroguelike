@@ -51,6 +51,9 @@ The central mechanic. The game plays like a roguelike, but each run is the *same
 ## Implementation notes (Godot)
 Keep the budget a single tunable value, since it will change often while the world is built.
 
+## Step meter
+The step meter UI is hidden during the first loop. Steps still count from the moment Seth wakes, including the scripted opening ([[seth]]). The meter first appears at the start of the second loop, once the player has died and woken again.
+
 ## Open questions
 - How many steps pass between the catastrophe and the overrun?
 - Do items or inventory carry over, or only knowledge? See [[open-questions]].

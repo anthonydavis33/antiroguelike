@@ -8,7 +8,7 @@ era: ""
 related:
   - "[[time-loop]]"
   - "[[the-catastrophe]]"
-  - "[[town-protagonist]]"
+  - "[[seth]]"
 sources: [raw/gdd.md]
 last_reviewed: 2026-11-26
 ---
@@ -23,7 +23,7 @@ No cause is defined yet. The GDD mentions towns, bandits, political problems and
 
 ## Connections
 - [[the-catastrophe]] ends each loop.
-- [[town-protagonist]] is the first character caught in it.
+- [[seth]] is the first character caught in it.
 
 ## Open questions
 - Why is time broken? Who or what broke it?

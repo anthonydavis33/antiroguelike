@@ -42,6 +42,7 @@ Instead of getting stronger at random, the player gets *wiser*. Because the worl
 | An enemy's hit points | Fight it |
 | An enemy's weakness | Find it |
 | An enemy's vision | Possibly shown after loop one ([[combat]]) |
+| The step meter itself | Shown from the second loop on ([[time-loop]]) |
 
 The GDD says "and so on", so this list is open-ended. Each character page records its own unlocks in `loop_knowledge`.
 

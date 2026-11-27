@@ -24,7 +24,7 @@ No contradictions found so far. These are gaps that need a decision before the p
 
 ### Non-hostile NPCs and fixed routes  (opened 2026-11-26, partly answered)
 - **Pages:** [[deterministic-world]], [[combat]]
-- **Answered:** enemies that see the player leave their route and come to fight. Veronica shows that friendly NPCs react too: she asks what's wrong if Seth skips the morning kiss, and backs away crying if hit (raw/character-pitches/Veronica.md, Seth.md).
+- **Answered:** enemies that see the player leave their route and come to fight. Friendly NPCs react too. Veronica asks what's wrong if Seth skips the morning kiss. If hit, she cowers in a corner and stops her chores, and is gone from the house after Seth leaves town and returns. Trina runs to her parents if hurt, and they come after the player. (raw/character-pitches/Pitch-Veronica.md, Pitch-Trina.md; chat 2026-11-27)
 - **Still open:** do friendly NPCs change their routes when the player talks to them, helps them or blocks them? Does a chasing enemy ever give up? Is combat itself deterministic (no hit or damage rolls)?
 - **Source:** raw/gdd.md (One-paragraph pitch, Combat)
 - **Decision:** _pending_
@@ -35,20 +35,17 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Source:** raw/gdd.md (Factions)
 - **Decision:** _pending_
 
-### Names  (opened 2026-11-26, partly answered 2026-11-27)
-- **Pages:** [[town-protagonist]], [[seths-wife]], [[lost-dog-owner]], [[starting-town]]
-- **Answered:** the protagonist is Seth, his wife is Veronica, and the town is Stillbrook.
-- **Still open:** the lost dog owner's name and the dog's name.
-- **Page ids:** the ids stay role-based (`town-protagonist`, `seths-wife`, `starting-town`). Plain ids like `seth` and `veronica` would clash with the pitch files `Seth.md` and `Veronica.md`, because page names must be unique across the vault. If the pitches are renamed to `seth-pitch.md` and `veronica-pitch.md`, Claude can rename the pages to `seth` and `veronica`.
-- **Source:** raw/gdd.md, raw/character-pitches/Seth.md, raw/character-pitches/Veronica.md
+### Names  (opened 2026-11-26, mostly answered 2026-11-27)
+- **Pages:** [[seth]], [[veronica]], [[trina]], [[starting-town]]
+- **Answered:** the protagonist is Seth, his wife is Veronica, the dog owner is Trina, and the town is Stillbrook. Pages renamed to `seth`, `veronica`, `trina` after the pitches were renamed `Pitch-*.md`.
+- **Still open:** the dog's name. (`starting-town` keeps its id; its name is Stillbrook.)
+- **Source:** raw/character-pitches/Pitch-Seth.md, Pitch-Veronica.md, Pitch-Trina.md
 - **Decision:** _pending_
 
-### Is Veronica in the first playable?  (opened 2026-11-27)
-- **Pages:** [[seths-wife]], [[starting-town]], [[lost-dog-quest]]
-- **Version A:** "First playable should be a town with a single NPC that can give a quest to help get their lost dog." Source: raw/gdd.md (Scope for a first playable)
-- **Version B:** Seth's first loop is a scripted scene with Veronica (the good-morning kiss), and she reacts if the kiss is skipped. Source: raw/character-pitches/Seth.md, raw/character-pitches/Veronica.md
-- **Question:** is the first playable now a town with two NPCs (Veronica plus the dog owner), or does Veronica come later?
-- **Decision:** _pending_
+### The GDD's first-playable scope says one NPC  (opened 2026-11-27)
+- **Pages:** [[starting-town]], [[lost-dog-quest]]
+- **Note:** decided in chat that Veronica is in the first playable, so it now has two NPCs (Veronica and Trina). raw/gdd.md still says "a town with a single NPC". Update the GDD when convenient; the wiki follows the chat decision.
+- **Decision:** _pending GDD update_
 
 ### Art specifics  (opened 2026-11-26, partly answered 2026-11-27)
 - **Pages:** [[art-style]]
@@ -64,6 +61,14 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Decision:** _pending_
 
 ## Resolved
+
+### Is Veronica in the first playable?  (opened 2026-11-27, resolved 2026-11-27)
+- **Pages:** [[veronica]], [[starting-town]], [[lost-dog-quest]]
+- **Decision:** yes. The first playable has Veronica plus Trina, the lost dog quest giver. (Decided in chat by the repo owner.)
+
+### Does the scripted first-loop opening use steps?  (opened 2026-11-27, resolved 2026-11-27)
+- **Pages:** [[seth]], [[time-loop]]
+- **Decision:** yes. The step meter UI is hidden until the start of the second loop, so the player doesn't know yet. (Decided in chat by the repo owner.)
 
 ### Character proportions: 4 heads, or Witchbrook's?  (opened 2026-11-27, resolved 2026-11-27)
 - **Pages:** [[art-style]]
