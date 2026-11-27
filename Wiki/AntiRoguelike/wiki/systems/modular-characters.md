@@ -61,6 +61,7 @@ Rotating or bending bones (Godot `Skeleton2D` / `Bone2D`) smears small pixel spr
 Findings:
 - Pixellab's plain template walk drifted from the approved idle: the satchel and strap vanished in some frames. **skeleton-v3 mode fixed it** (3 generations per direction instead of 1). Its frames come back on a 96x96 canvas, so they have to be cropped to 64x64 aligned to the idle sprite. Use skeleton-v3 for character animations.
 - In side views the far hand swings in and out of sight, so the torch jumps between in front of and behind the body. That's realistic but busy; a held-item pose could fix it.
+- A hand can be cut into pieces (e.g. by the satchel) or be tiny in a frame, and then gloves drop off for that frame. The script now joins skin pieces up to 2 px apart and accepts hands from 8 px (fixed 2026-11-27 for Seth's up-facing walk).
 - Hand finding uses skin colour below the neck, so it would also catch a bare chest (the boxers look). That needs another rule, e.g. drawing hands in reserved colours.
 
 ## Open questions

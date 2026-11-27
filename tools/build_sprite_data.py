@@ -26,7 +26,8 @@ from PIL import Image
 
 DIRS = ("south", "east", "north", "west")
 NECK_Y = 24          # hand blobs start below this row (64px sprites); the face/neck blob starts above it
-MIN_BLOB = 12        # smaller skin blobs are noise (highlights, belt buckles...)
+MIN_BLOB = 8         # smaller skin blobs are noise (highlights, belt buckles...)
+JOIN_GAP = 2         # skin pieces this close count as one hand (e.g. a hand split by a satchel strap)
 
 
 def _hsv(p):
@@ -43,7 +44,8 @@ def is_skin_shadow(p):
     return p[3] > 0 and h <= 0.1 and 0.2 <= s <= 0.85 and v >= 0.3 and p[0] > p[1] >= p[2]
 
 
-def blobs(points):
+def blobs(points, reach=1):
+    """Group points into blobs; points up to `reach` pixels apart join the same blob."""
     points = set(points)
     out = []
     while points:
@@ -52,8 +54,8 @@ def blobs(points):
         while stack:
             x, y = stack.pop()
             blob.append((x, y))
-            for dx in (-1, 0, 1):
-                for dy in (-1, 0, 1):
+            for dx in range(-reach, reach + 1):
+                for dy in range(-reach, reach + 1):
                     q = (x + dx, y + dy)
                     if q in points:
                         points.remove(q)
@@ -67,7 +69,7 @@ def find_hands(im):
     px = im.load()
     skin = [(x, y) for y in range(h) for x in range(w) if is_skin(px[x, y])]
     hands = []
-    for b in blobs(skin):
+    for b in blobs(skin, JOIN_GAP):
         if len(b) >= MIN_BLOB and min(y for _, y in b) >= NECK_Y:
             grown = set(b)
             for x, y in b:  # grow once into the darker skin shading at the edges

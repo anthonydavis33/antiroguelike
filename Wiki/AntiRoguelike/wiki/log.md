@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — fix — gloves dropping off in Seth's up-facing walk
+- **Base commit:** 870e78c
+- **Raw sources:** none (reported in chat)
+- **Pages created:** none
+- **Pages updated:** [[modular-characters]] (hand-finding finding)
+- **Assets changed:** Seth hand masks and sprites.json rebuilt; tools/build_sprite_data.py joins split hand pieces and accepts smaller hands
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-11-27 — art — Seth walk re-rolled in skeleton-v3 mode
 - **Base commit:** 3afc449
 - **Raw sources:** none (requested in chat)
