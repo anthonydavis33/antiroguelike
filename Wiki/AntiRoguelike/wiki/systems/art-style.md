@@ -109,7 +109,7 @@ Lessons:
 - Pixellab ignores "not black" for outlines. Outline colour will need to be recoloured afterwards, or come from the outline shader.
 - v3 at size 64 fills the canvas. To leave headroom, ask for a smaller size or plan a larger canvas.
 
-**Chosen direction (repo owner, 2026-11-27): test A.** Its angle and saturation are right. Use **v3** mode for characters from now on. The black outline is still wrong and has to be fixed by recolouring or by the outline shader. Test A is the style reference until a real cast member is approved.
+**Chosen direction (repo owner, 2026-11-27): test A.** Its angle and saturation are right. (Superseded below: use pro mode styled on the approved reference.) The black outline is still wrong and has to be fixed by recolouring or by the outline shader. Test A is the style reference until a real cast member is approved.
 
 **Seth tests (2026-11-27, draft — awaiting approval).** Same prompt prefix + [[seth]]'s `visual_description`:
 
@@ -119,6 +119,8 @@ Lessons:
 | Seth P | `ea79bb31-9503-444e-8501-107977b5be84` | pro, size 64, `style_character_id` = test A (10 generations) | Closely matches A: proportions, shading, warmth. Correct beard, blue eyes, green plaid, khaki. It also copied A's satchel and boots, which aren't in the description. Fills the canvas (~61 px). Almost no pure black (3 px); outlines are near-black. |
 
 Lesson: to keep the cast consistent, generate in **pro mode with `style_character_id`** pointing at the approved style reference. v3 alone drifts between characters.
+
+**Approved style reference (2026-11-27): Seth P** (`ea79bb31-9503-444e-8501-107977b5be84`, [[seth]]). Every new character uses `mode: "pro"`, `size: 64`, `view: "low top-down"`, `style_character_id: "ea79bb31-9503-444e-8501-107977b5be84"`, with the prompt prefix + the character's `visual_description`. Pro costs 10 generations per character. The outline colour fix is still to do.
 
 ## Implementation notes (Godot)
 - Give each sprite a `CanvasTexture` with its diffuse and normal map, and light the scene with `DirectionalLight2D` / `PointLight2D`. That gives the Eastward-like depth.

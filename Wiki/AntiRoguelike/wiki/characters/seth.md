@@ -25,8 +25,12 @@ loot: []
 loop_knowledge: []
 art:
   visual_description: "man in his late 30s, average build, medium-length dirty-blonde hair, neatly trimmed dirty-blonde beard, bright blue eyes, green plaid shirt, khaki trousers"
-  pixellab_character_id: ""
-  asset_paths: []
+  pixellab_character_id: "ea79bb31-9503-444e-8501-107977b5be84"
+  asset_paths:
+    - Game/anti-roguelike/art/characters/seth/idle_south.png
+    - Game/anti-roguelike/art/characters/seth/idle_east.png
+    - Game/anti-roguelike/art/characters/seth/idle_north.png
+    - Game/anti-roguelike/art/characters/seth/idle_west.png
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Seth.md]
 last_reviewed: 2026-11-27
 ---
@@ -65,7 +69,12 @@ Player-controlled, so there is no fixed route.
 ## Art notes
 Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + `visual_description`. Needs a second look for the wake-up state: **heart-print boxers**, no shirt or trousers. That could be a Pixellab character state or a gear layer ([[modular-characters]]), since his starting clothes are equipment.
 
-Style tests (draft — awaiting approval; kept in Pixellab, not in `Game/`): `5d5c7311-3641-4306-848d-8f19275c9efd` (v3) and `ea79bb31-9503-444e-8501-107977b5be84` (pro, styled on test A). The pro version matches the chosen style best but added a satchel. See [[art-style]]. `pixellab_character_id` stays empty until one is approved.
+**Approved 2026-11-27 by the repo owner:** Pixellab character `ea79bb31-9503-444e-8501-107977b5be84`, made in pro mode styled on test A. Idle sprites for 4 directions are in `Game/anti-roguelike/art/characters/seth/`. **Seth is now the style reference for the whole cast** ([[art-style]]).
+
+- The approved sprite also has a leather satchel and brown boots, which came from the style reference and aren't in `visual_description`. The description is left unchanged until a human decides.
+- Still to do: normal maps, the wake-up (boxers) look, animations, and the outline colour fix.
+- The rejected v3 test was `5d5c7311-3641-4306-848d-8f19275c9efd`.
 
 ## Open questions
+- Should the satchel and boots be added to `visual_description`, since the approved sprite has them?
 - Are his starting shirt and trousers equipped items that can be swapped out ([[inventory-and-equipment]])?

@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — art — Seth sprite approved as style reference
+- **Base commit:** f8d35e9
+- **Raw sources:** none (approval given in chat)
+- **Pages created:** none
+- **Pages updated:** [[seth]] (pixellab_character_id, asset_paths), [[art-style]] (approved style reference and generation settings)
+- **Assets added:** Game/anti-roguelike/art/characters/seth/idle_{south,east,north,west}.png
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 1 on [[seth]] (add satchel and boots to the description?)
+
 ## 2026-11-27 — ingest — Trina pitch; page renames; answers on steps and Veronica
 - **Base commit:** c0999be
 - **Raw sources:** raw/character-pitches/Pitch-Trina.md (Pitch-Seth.md and Pitch-Veronica.md renamed only); answers given in chat
