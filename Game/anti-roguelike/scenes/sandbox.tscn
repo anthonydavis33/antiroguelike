@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/debug/grid_floor.gd" id="1_floor"]
+[ext_resource type="PackedScene" path="res://scenes/characters/seth.tscn" id="2_seth"]
+
+[node name="Sandbox" type="Node2D"]
+
+[node name="GridFloor" type="Node2D" parent="."]
+script = ExtResource("1_floor")
+size_in_cells = Vector2i(16, 10)
+
+[node name="Seth" parent="." instance=ExtResource("2_seth")]
+start_cell = Vector2i(7, 4)
+bounds = Rect2i(0, 0, 16, 10)

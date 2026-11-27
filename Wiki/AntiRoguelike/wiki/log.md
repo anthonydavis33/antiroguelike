@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — art — Seth's boxers look; Seth playable in Godot
+- **Base commit:** 7388e43
+- **Raw sources:** none (requested in chat)
+- **Pages created:** none
+- **Pages updated:** [[seth]] (satchel and boots added to visual_description; boxers state; Godot scene)
+- **Assets added:** Game/anti-roguelike/art/characters/seth/boxers_{south,east,north,west}.png (draft); Godot player scene, sandbox scene and movement test
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-11-27 — art — Seth sprite approved as style reference
 - **Base commit:** f8d35e9
 - **Raw sources:** none (approval given in chat)

@@ -20,6 +20,10 @@ A collaborative RPG built in **Godot 4.7** with pixel art from **Pixellab**, and
 2. Ask Claude to ingest them (or wait for the scheduled review, once it's set up). Claude updates the wiki, logs what changed in `wiki/log.md`, and adds anything it needs decided to `wiki/open-questions.md`.
 3. Claude works on a branch and opens a PR. The repo owner reviews and merges. Nobody pushes straight to `main`.
 
+## Playing the sandbox (Godot)
+
+Press **F5** in the Godot editor (or the play button) to run `scenes/sandbox.tscn`: walk Seth around a placeholder grid with **WASD** or the **arrow keys**. Each key press moves one cell. Headless test: `Godot_v4.7.2-stable_win64_console.exe --headless --path Game/anti-roguelike -s res://tests/test_grid_player.gd`.
+
 ## Route Editor (Godot)
 
 Movement routes are drawn in the Godot editor, not written in Markdown. Select a character with a `RouteFollower` child, turn on **Draw** in the Route Editor dock, and click cells. Routes are saved to `Game/anti-roguelike/data/routes/`. Full instructions are in [the plugin README](Game/anti-roguelike/addons/route_editor/README.md).

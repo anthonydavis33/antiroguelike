@@ -1,0 +1,18 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/grid_player.gd" id="1_player"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/idle_south.png" id="2_down"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/idle_north.png" id="3_up"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/idle_west.png" id="4_left"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/idle_east.png" id="5_right"]
+
+[node name="Seth" type="Sprite2D"]
+texture = ExtResource("2_down")
+script = ExtResource("1_player")
+texture_down = ExtResource("2_down")
+texture_up = ExtResource("3_up")
+texture_left = ExtResource("4_left")
+texture_right = ExtResource("5_right")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(2, 2)

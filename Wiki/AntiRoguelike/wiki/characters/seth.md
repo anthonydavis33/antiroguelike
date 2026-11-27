@@ -24,13 +24,17 @@ weaknesses: []
 loot: []
 loop_knowledge: []
 art:
-  visual_description: "man in his late 30s, average build, medium-length dirty-blonde hair, neatly trimmed dirty-blonde beard, bright blue eyes, green plaid shirt, khaki trousers"
+  visual_description: "man in his late 30s, average build, medium-length dirty-blonde hair, neatly trimmed dirty-blonde beard, bright blue eyes, green plaid shirt, khaki trousers, leather satchel on a strap across the chest, brown leather boots"
   pixellab_character_id: "ea79bb31-9503-444e-8501-107977b5be84"
   asset_paths:
     - Game/anti-roguelike/art/characters/seth/idle_south.png
     - Game/anti-roguelike/art/characters/seth/idle_east.png
     - Game/anti-roguelike/art/characters/seth/idle_north.png
     - Game/anti-roguelike/art/characters/seth/idle_west.png
+    - Game/anti-roguelike/art/characters/seth/boxers_south.png
+    - Game/anti-roguelike/art/characters/seth/boxers_east.png
+    - Game/anti-roguelike/art/characters/seth/boxers_north.png
+    - Game/anti-roguelike/art/characters/seth/boxers_west.png
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Seth.md]
 last_reviewed: 2026-11-27
 ---
@@ -71,10 +75,11 @@ Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + 
 
 **Approved 2026-11-27 by the repo owner:** Pixellab character `ea79bb31-9503-444e-8501-107977b5be84`, made in pro mode styled on test A. Idle sprites for 4 directions are in `Game/anti-roguelike/art/characters/seth/`. **Seth is now the style reference for the whole cast** ([[art-style]]).
 
-- The approved sprite also has a leather satchel and brown boots, which came from the style reference and aren't in `visual_description`. The description is left unchanged until a human decides.
-- Still to do: normal maps, the wake-up (boxers) look, animations, and the outline colour fix.
+- The approved sprite also has a leather satchel and brown boots. They were added to `visual_description` at the repo owner's request (2026-11-27).
+- **Wake-up look (draft — awaiting approval):** Pixellab state "Boxers" `d028b5ad-c362-44ab-bff3-68e93627f8ed`, in the same group as the idle look. Shirtless and barefoot in white boxers with a red heart print, messy hair. Sprites: `boxers_{south,east,north,west}.png`.
+- **In Godot:** `scenes/characters/seth.tscn` (a `GridPlayer`) walks one cell per key press with WASD or the arrow keys, and swaps to the sprite for the direction he faces. No animation yet. Try it in `scenes/sandbox.tscn`, the project's main scene.
+- Still to do: animations, normal maps (on hold), and the outline colour fix.
 - The rejected v3 test was `5d5c7311-3641-4306-848d-8f19275c9efd`.
 
 ## Open questions
-- Should the satchel and boots be added to `visual_description`, since the approved sprite has them?
 - Are his starting shirt and trousers equipped items that can be swapped out ([[inventory-and-equipment]])?
