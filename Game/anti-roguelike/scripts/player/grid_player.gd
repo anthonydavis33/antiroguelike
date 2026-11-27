@@ -1,15 +1,17 @@
 class_name GridPlayer
 extends Sprite2D
-## A player-controlled character that moves one grid cell per key press
-## (up/down/left/right only) and shows the sprite for the direction it faces.
-## No animation yet: the facing sprite just swaps.
+## A player-controlled character that moves one grid cell per step (up/down/left/right
+## only). Each step slides to the next cell while playing the walk cycle for the
+## facing direction; standing still shows the idle frame.
 ##
-## Controls: WASD or the arrow keys. Holding a key repeats at the OS key-repeat rate.
+## Controls: WASD or the arrow keys. Hold a key to keep walking.
 
 ## Emitted after every move. In the full game each move costs one step (see the wiki's turn-and-step-system).
 signal stepped(steps_taken: int, cell: Vector2i)
 ## Emitted whenever the facing direction changes.
 signal facing_changed(direction: Vector2i)
+## Emitted whenever a new sprite frame is shown (CharacterGear follows this).
+signal frame_shown(anim: String, direction: Vector2i, index: int)
 
 ## Input actions and their default keys. Created at runtime if the project's
 ## Input Map doesn't define them, so they can later be rebound in Project Settings.
@@ -26,50 +28,78 @@ const ACTION_DIRECTIONS := {
 	&"move_right": Vector2i.RIGHT,
 }
 
+## JSON written by tools/build_sprite_data.py (frames, hand masks, hand points).
+@export_file("*.json") var sprite_data_path := ""
 @export var cell_size := Vector2i(64, 64)
 ## Cell the character starts on.
 @export var start_cell := Vector2i.ZERO
 ## Cells the character may enter. A zero-size rect means no limit.
 @export var bounds := Rect2i()
+## Seconds one step takes, walk cycle included. 0 = jump instantly, no walk frames.
+@export var move_time := 0.32
 
-@export_group("Facing sprites")
-@export var texture_down: Texture2D
-@export var texture_up: Texture2D
-@export var texture_left: Texture2D
-@export var texture_right: Texture2D
-
+var sprites: CharacterSprites
 var cell := Vector2i.ZERO
 var facing := Vector2i.DOWN
 var steps_taken := 0
+var moving := false
+var current_anim := "idle"
+var current_frame := 0
+
+var _tween: Tween
 
 
 func _ready() -> void:
 	ensure_input_actions()
 	centered = true
+	sprites = CharacterSprites.load_from(sprite_data_path) if sprite_data_path else CharacterSprites.new()
 	cell = start_cell
 	position = cell_to_position(cell)
-	_apply_facing_texture()
+	show_frame("idle", 0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	for action: StringName in ACTION_DIRECTIONS:
-		if event.is_action_pressed(action, true):
+		if event.is_action_pressed(action):
 			try_move(ACTION_DIRECTIONS[action])
 			get_viewport().set_input_as_handled()
+			return
+
+
+func _process(_delta: float) -> void:
+	# Keep walking while a direction key is held.
+	if moving:
+		return
+	for action: StringName in ACTION_DIRECTIONS:
+		if Input.is_action_pressed(action):
+			try_move(ACTION_DIRECTIONS[action])
 			return
 
 
 ## Turn to face [param direction] and step one cell that way if the cell is allowed.
 ## Returns true if the character moved.
 func try_move(direction: Vector2i) -> bool:
+	if moving:
+		return false
 	face(direction)
 	var target := cell + direction
 	if not can_enter(target):
 		return false
 	cell = target
-	position = cell_to_position(cell)
 	steps_taken += 1
 	stepped.emit(steps_taken, cell)
+	var walk_frames := sprites.frame_count("walk", facing)
+	if move_time <= 0.0 or walk_frames == 0:
+		position = cell_to_position(cell)
+		show_frame("idle", 0)
+		return true
+	moving = true
+	show_frame("walk", 0)
+	_tween = create_tween()
+	_tween.tween_property(self, "position", cell_to_position(cell), move_time)
+	_tween.parallel().tween_method(
+		func(t: float) -> void: _show_walk_frame(t, walk_frames), 0.0, float(walk_frames), move_time)
+	_tween.finished.connect(_on_step_finished)
 	return true
 
 
@@ -77,7 +107,8 @@ func face(direction: Vector2i) -> void:
 	if direction == facing:
 		return
 	facing = direction
-	_apply_facing_texture()
+	if not moving:
+		show_frame("idle", 0)
 	facing_changed.emit(facing)
 
 
@@ -92,22 +123,31 @@ func cell_to_position(c: Vector2i) -> Vector2:
 	return Vector2(c * cell_size) + Vector2(cell_size) / 2.0
 
 
+## The idle sprite for a facing.
 func texture_for(direction: Vector2i) -> Texture2D:
-	match direction:
-		Vector2i.UP:
-			return texture_up
-		Vector2i.LEFT:
-			return texture_left
-		Vector2i.RIGHT:
-			return texture_right
-		_:
-			return texture_down
+	var frames: Array = sprites.strip("idle", direction).get("frames", [])
+	return frames[0] if frames.size() > 0 else null
 
 
-func _apply_facing_texture() -> void:
-	var tex := texture_for(facing)
-	if tex:
-		texture = tex
+func show_frame(anim: String, index: int) -> void:
+	var frames: Array = sprites.strip(anim, facing).get("frames", [])
+	if frames.is_empty():
+		return
+	current_anim = anim
+	current_frame = clampi(index, 0, frames.size() - 1)
+	texture = frames[current_frame]
+	frame_shown.emit(current_anim, facing, current_frame)
+
+
+func _show_walk_frame(t: float, count: int) -> void:
+	var i := mini(int(t), count - 1)
+	if current_anim != "walk" or i != current_frame:
+		show_frame("walk", i)
+
+
+func _on_step_finished() -> void:
+	moving = false
+	show_frame("idle", 0)
 
 
 static func ensure_input_actions() -> void:

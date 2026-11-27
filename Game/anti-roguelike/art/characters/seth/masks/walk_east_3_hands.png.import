@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpdpnluuq5dur"
-path="res://.godot/imported/hands_north.png-9b57b400c63b5550642216d26f1eb8d1.ctex"
+uid="uid://0g6fvgquug4s"
+path="res://.godot/imported/walk_east_3_hands.png-fbfdbd106f7dc4b818fd07f95cf4cf81.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/characters/seth/masks/hands_north.png"
-dest_files=["res://.godot/imported/hands_north.png-9b57b400c63b5550642216d26f1eb8d1.ctex"]
+source_file="res://art/characters/seth/masks/walk_east_3_hands.png"
+dest_files=["res://.godot/imported/walk_east_3_hands.png-fbfdbd106f7dc4b818fd07f95cf4cf81.ctex"]
 
 [params]
 

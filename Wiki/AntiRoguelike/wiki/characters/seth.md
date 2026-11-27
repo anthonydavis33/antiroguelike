@@ -78,7 +78,8 @@ Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + 
 - The approved sprite also has a leather satchel and brown boots. They were added to `visual_description` at the repo owner's request (2026-11-27).
 - **Wake-up look (draft — awaiting approval):** Pixellab state "Boxers v2" `6d55e938-c3ee-4d3f-8dc2-1e77ed1a3e77`, in the same group as the idle look. Shirtless and barefoot in white boxers with large, readable red hearts, messy hair. It replaced the first try (`d028b5ad-c362-44ab-bff3-68e93627f8ed`), whose hearts were too small to read. Sprites: `boxers_{south,east,north,west}.png`.
 - **In Godot:** `scenes/characters/seth.tscn` (a `GridPlayer`) walks one cell per key press with WASD or the arrow keys, and swaps to the sprite for the direction he faces. No animation yet. Try it in `scenes/sandbox.tscn`, the project's main scene.
-- Still to do: animations, normal maps (on hold), and the outline colour fix.
+- **Walk (draft — awaiting approval):** Pixellab animation group `468f79a4-6511-415d-b24a-904fa06dbad6` (template `walking-4-frames`), 4 frames × 4 directions in `walk_<dir>_<i>.png`. Some frames lose the satchel strap. Frame data for Godot: `sprites.json` (built by `tools/build_sprite_data.py`).
+- Still to do: other animations, normal maps (on hold), and the outline colour fix.
 - The rejected v3 test was `5d5c7311-3641-4306-848d-8f19275c9efd`.
 
 ## Open questions

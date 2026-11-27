@@ -1,0 +1,224 @@
+{
+ "strips": {
+  "idle_south": {
+   "frames": [
+    "idle_south.png"
+   ],
+   "hand_masks": [
+    "masks/idle_south_hands.png"
+   ],
+   "hand_r_masks": [
+    "masks/idle_south_hand_r.png"
+   ],
+   "hand_points": [
+    [
+     -17,
+     10
+    ]
+   ]
+  },
+  "walk_south": {
+   "frames": [
+    "walk_south_0.png",
+    "walk_south_1.png",
+    "walk_south_2.png",
+    "walk_south_3.png"
+   ],
+   "hand_masks": [
+    "masks/walk_south_0_hands.png",
+    "masks/walk_south_1_hands.png",
+    "masks/walk_south_2_hands.png",
+    "masks/walk_south_3_hands.png"
+   ],
+   "hand_r_masks": [
+    "masks/walk_south_0_hand_r.png",
+    "masks/walk_south_1_hand_r.png",
+    "masks/walk_south_2_hand_r.png",
+    "masks/walk_south_3_hand_r.png"
+   ],
+   "hand_points": [
+    [
+     -16,
+     8
+    ],
+    [
+     -15,
+     8
+    ],
+    [
+     -16,
+     8
+    ],
+    [
+     -15,
+     8
+    ]
+   ]
+  },
+  "idle_east": {
+   "frames": [
+    "idle_east.png"
+   ],
+   "hand_masks": [
+    "masks/idle_east_hands.png"
+   ],
+   "hand_r_masks": [
+    "masks/idle_east_hand_r.png"
+   ],
+   "hand_points": [
+    [
+     -2,
+     14
+    ]
+   ]
+  },
+  "walk_east": {
+   "frames": [
+    "walk_east_0.png",
+    "walk_east_1.png",
+    "walk_east_2.png",
+    "walk_east_3.png"
+   ],
+   "hand_masks": [
+    "masks/walk_east_0_hands.png",
+    "masks/walk_east_1_hands.png",
+    "masks/walk_east_2_hands.png",
+    "masks/walk_east_3_hands.png"
+   ],
+   "hand_r_masks": [
+    "masks/walk_east_0_hand_r.png",
+    "masks/walk_east_1_hand_r.png",
+    "masks/walk_east_2_hand_r.png",
+    "masks/walk_east_3_hand_r.png"
+   ],
+   "hand_points": [
+    [
+     2,
+     13
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     -8,
+     14
+    ]
+   ]
+  },
+  "idle_north": {
+   "frames": [
+    "idle_north.png"
+   ],
+   "hand_masks": [
+    "masks/idle_north_hands.png"
+   ],
+   "hand_r_masks": [
+    "masks/idle_north_hand_r.png"
+   ],
+   "hand_points": [
+    [
+     16,
+     10
+    ]
+   ]
+  },
+  "walk_north": {
+   "frames": [
+    "walk_north_0.png",
+    "walk_north_1.png",
+    "walk_north_2.png",
+    "walk_north_3.png"
+   ],
+   "hand_masks": [
+    "masks/walk_north_0_hands.png",
+    "masks/walk_north_1_hands.png",
+    "masks/walk_north_2_hands.png",
+    "masks/walk_north_3_hands.png"
+   ],
+   "hand_r_masks": [
+    null,
+    null,
+    "masks/walk_north_2_hand_r.png",
+    "masks/walk_north_3_hand_r.png"
+   ],
+   "hand_points": [
+    [
+     16,
+     8
+    ],
+    [
+     15,
+     8
+    ],
+    [
+     16,
+     10
+    ],
+    [
+     15,
+     11
+    ]
+   ]
+  },
+  "idle_west": {
+   "frames": [
+    "idle_west.png"
+   ],
+   "hand_masks": [
+    "masks/idle_west_hands.png"
+   ],
+   "hand_r_masks": [
+    null
+   ],
+   "hand_points": [
+    [
+     2,
+     14
+    ]
+   ]
+  },
+  "walk_west": {
+   "frames": [
+    "walk_west_0.png",
+    "walk_west_1.png",
+    "walk_west_2.png",
+    "walk_west_3.png"
+   ],
+   "hand_masks": [
+    "masks/walk_west_0_hands.png",
+    "masks/walk_west_1_hands.png",
+    "masks/walk_west_2_hands.png",
+    "masks/walk_west_3_hands.png"
+   ],
+   "hand_r_masks": [
+    null,
+    "masks/walk_west_1_hand_r.png",
+    null,
+    "masks/walk_west_3_hand_r.png"
+   ],
+   "hand_points": [
+    [
+     -2,
+     13
+    ],
+    [
+     -8,
+     4
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     10,
+     4
+    ]
+   ]
+  }
+ }
+}

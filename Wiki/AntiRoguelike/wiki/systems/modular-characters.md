@@ -54,7 +54,14 @@ Rotating or bending bones (Godot `Skeleton2D` / `Bone2D`) smears small pixel spr
 3. **Attachment points for held and worn items.** A `Marker2D` (e.g. `HandR`) moves to the hand's position for each facing, and later each animation frame. The item is one sprite that only moves, so pixels stay crisp. When facing up or left, the marker draws behind the body. When facing down or right, a **hand overlay** redraws just the holding hand on top of the handle so it looks gripped.
 4. **New frames only for big silhouette changes** (robes, plate armour), e.g. via Pixellab outfit transfer.
 
-**Prototype in Godot:** `scripts/player/character_gear.gd`, `shaders/gear_recolor.gdshader`, Seth's masks in `art/characters/seth/masks/`, and a placeholder torch in `art/items/torch.png`. In `scenes/sandbox.tscn`, G cycles gloves and H toggles the torch. It covers idle sprites only; it hasn't been tried with animation frames yet.
+**Prototype in Godot:** `scripts/player/character_gear.gd`, `shaders/gear_recolor.gdshader`, and a placeholder torch in `art/items/torch.png`. In `scenes/sandbox.tscn`, G cycles gloves and H toggles the torch.
+
+**Walk test (2026-11-27):** the approach works with animation. Seth has a 4-frame Pixellab walk (template `walking-4-frames`, 4 generations). `tools/build_sprite_data.py` finds the hands in every frame and writes per-frame hand masks plus a right-hand point to `art/characters/seth/sprites.json`. When a hand is hidden, it borrows the mirrored point from the opposite view. In Godot, each step slides one cell while playing the 4 frames. Gloves and the torch follow every frame, with no extra art.
+
+Findings:
+- Pixellab's template walk drifts a little from the approved idle: the satchel and strap vanish in some side and back frames. Re-rolling, or skeleton-v3 mode (said to hold colours closer), may help.
+- In side views the far hand swings in and out of sight, so the torch jumps between in front of and behind the body. That's realistic but busy; a held-item pose could fix it.
+- Hand finding uses skin colour below the neck, so it would also catch a bare chest (the boxers look). That needs another rule, e.g. drawing hands in reserved colours.
 
 ## Open questions
 - **Animation with layered gear:** does the approach above (frame-by-frame body, colour swaps, attachment points) work for us? It still needs testing with a real walk animation. How many animations does each character need, and how do creatures work? The note leaves this for discussion. See [[open-questions]].

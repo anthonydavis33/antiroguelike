@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — prototype — Seth walk cycle with gear following each frame
+- **Base commit:** 7ef9adf
+- **Raw sources:** none (requested in chat)
+- **Pages created:** none
+- **Pages updated:** [[modular-characters]] (walk test results), [[seth]] (walk animation)
+- **Assets added:** Seth walk frames (4 × 4, draft); per-frame hand masks and sprites.json; tools/build_sprite_data.py
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-11-27 — prototype — gear without per-part animation
 - **Base commit:** 1f34054
 - **Raw sources:** none (requested in chat)

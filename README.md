@@ -22,7 +22,7 @@ A collaborative RPG built in **Godot 4.7** with pixel art from **Pixellab**, and
 
 ## Playing the sandbox (Godot)
 
-Press **F5** in the Godot editor (or the play button) to run `scenes/sandbox.tscn`: walk Seth around a placeholder grid with **WASD** or the **arrow keys**. Each key press moves one cell. **G** cycles gloves and **H** toggles a torch (gear prototype). Headless test: `Godot_v4.7.2-stable_win64_console.exe --headless --path Game/anti-roguelike -s res://tests/test_grid_player.gd`.
+Press **F5** in the Godot editor (or the play button) to run `scenes/sandbox.tscn`: walk Seth around a placeholder grid with **WASD** or the **arrow keys**. Each key press walks one cell (hold to keep walking). **G** cycles gloves and **H** toggles a torch (gear prototype). After adding or changing a character's frames, rebuild its hand data with `python tools/build_sprite_data.py Game/anti-roguelike/art/characters/<name>` (needs Pillow). Headless test: `Godot_v4.7.2-stable_win64_console.exe --headless --path Game/anti-roguelike -s res://tests/test_grid_player.gd`.
 
 ## Route Editor (Godot)
 
