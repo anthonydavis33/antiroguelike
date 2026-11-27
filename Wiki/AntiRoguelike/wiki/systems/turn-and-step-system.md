@@ -13,9 +13,9 @@ inputs: ["player action"]
 outputs: ["steps spent", "world turn (NPC and enemy actions)"]
 dependencies: []
 parameters: {steps_per_move: "", steps_per_talk: "", steps_per_equip: "", steps_per_attack: "", steps_per_world_tile: ""}
-godot_notes: ""
+godot_notes: "TurnManager (scripts/core/turn_manager.gd): GridPlayer.stepped -> advance(1) -> every RouteNPC.take_turn(step)."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-27
 ---
 
 # Turns and Steps
@@ -39,6 +39,12 @@ None. This is the base clock that other systems read.
 Step cost per action type is not yet defined.
 
 ## Implementation notes (Godot)
+Built 2026-11-27 (core prototype, `scripts/core/turn_manager.gd`):
+- The player acts (a move or a wait, **1 step each for now**), then `TurnManager.advance()` runs one world turn per step: every `RouteNPC` (group `route_npcs`) moves to its route's cell for that step.
+- Step 0 is waking up; after the first action it is step 1.
+- Turning to face a blocked cell costs nothing.
+- **Placeholder rules, not from the GDD:** the player can't walk into an NPC. An NPC whose next cell holds the player waits a turn, then catches up with its route. See [[open-questions]].
+- Debug: K spends 10 steps.
 
 ## Open questions
 - Does every action cost exactly one step, or do costs vary by action?

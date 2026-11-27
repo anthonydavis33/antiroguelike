@@ -1,32 +1,107 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/debug/grid_floor.gd" id="1_floor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/seth.tscn" id="2_seth"]
 [ext_resource type="Script" path="res://scripts/debug/sandbox_hud.gd" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/core/turn_manager.gd" id="4_turns"]
+[ext_resource type="Script" path="res://scripts/world/route_npc.gd" id="5_npc"]
+[ext_resource type="Script" path="res://addons/route_editor/route_follower.gd" id="6_follower"]
+[ext_resource type="Resource" path="res://data/routes/sandbox__veronica.tres" id="7_route_v"]
+[ext_resource type="Resource" path="res://data/routes/sandbox__trina.tres" id="8_route_t"]
+[ext_resource type="Script" path="res://scripts/world/path_preview.gd" id="9_preview"]
+[ext_resource type="Script" path="res://scripts/ui/loop_hud.gd" id="10_loophud"]
 
 [node name="Sandbox" type="Node2D"]
+
+[node name="WorldTint" type="CanvasModulate" parent="."]
 
 [node name="GridFloor" type="Node2D" parent="."]
 script = ExtResource("1_floor")
 size_in_cells = Vector2i(16, 10)
 
-[node name="Seth" parent="." instance=ExtResource("2_seth")]
+[node name="PathPreview" type="Node2D" parent="." node_paths=PackedStringArray("turn_manager")]
+script = ExtResource("9_preview")
+turn_manager = NodePath("../TurnManager")
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Seth" parent="Actors" instance=ExtResource("2_seth")]
 start_cell = Vector2i(7, 4)
 bounds = Rect2i(0, 0, 16, 10)
 
+[node name="Veronica" type="Node2D" parent="Actors"]
+script = ExtResource("5_npc")
+npc_id = &"veronica"
+display_name = "Veronica"
+color = Color(0.78, 0.42, 0.32, 1)
+
+[node name="RouteFollower" type="Node" parent="Actors/Veronica"]
+script = ExtResource("6_follower")
+route = ExtResource("7_route_v")
+
+[node name="Trina" type="Node2D" parent="Actors"]
+script = ExtResource("5_npc")
+npc_id = &"trina"
+display_name = "Trina"
+color = Color(0.95, 0.62, 0.8, 1)
+
+[node name="RouteFollower" type="Node" parent="Actors/Trina"]
+script = ExtResource("6_follower")
+route = ExtResource("8_route_t")
+
+[node name="TurnManager" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("4_turns")
+player = NodePath("../Actors/Seth")
+
 [node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("gear")]
 script = ExtResource("3_hud")
-gear = NodePath("../Seth/Gear")
+gear = NodePath("../Actors/Seth/Gear")
 
 [node name="Help" type="Label" parent="HUD"]
 offset_left = 12.0
 offset_top = 8.0
-offset_right = 600.0
-offset_bottom = 60.0
-text = "WASD / arrows: move    G: gloves    H: torch"
+offset_right = 700.0
+offset_bottom = 34.0
+text = "WASD / arrows: move    Space: wait    G: gloves    H: torch    K: skip 10 steps (debug)"
 
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 12.0
 offset_top = 34.0
 offset_right = 600.0
 offset_bottom = 60.0
+
+[node name="LoopHud" type="CanvasLayer" parent="." node_paths=PackedStringArray("turn_manager", "world_tint")]
+layer = 2
+script = ExtResource("10_loophud")
+turn_manager = NodePath("../TurnManager")
+world_tint = NodePath("../WorldTint")
+
+[node name="StepMeter" type="Label" parent="LoopHud"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 34.0
+grow_horizontal = 0
+horizontal_alignment = 2
+
+[node name="Message" type="Label" parent="LoopHud"]
+anchors_preset = 10
+anchor_top = 0.75
+anchor_right = 1.0
+anchor_bottom = 0.75
+offset_bottom = 30.0
+grow_horizontal = 2
+horizontal_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="LoopHud"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

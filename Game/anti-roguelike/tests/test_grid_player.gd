@@ -28,7 +28,7 @@ func _initialize() -> void:
 	var sandbox: Node = load("res://scenes/sandbox.tscn").instantiate()
 	root.add_child(sandbox)
 	await process_frame
-	var seth: GridPlayer = sandbox.get_node("Seth")
+	var seth: GridPlayer = sandbox.get_node("Actors/Seth")
 	var walk_time := seth.move_time
 	seth.move_time = 0.0  # instant steps for the logic checks
 

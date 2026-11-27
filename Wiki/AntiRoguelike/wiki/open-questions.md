@@ -28,6 +28,16 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Source:** raw/gdd.md (Stats, Pitch)
 - **Decision:** _pending_ (the core prototype has no combat yet)
 
+### Placeholder rules in the turn core  (opened 2026-11-27)
+- **Pages:** [[turn-and-step-system]], [[time-loop]], [[knowledge-progression]], [[deterministic-world]]
+- **Question:** the core prototype needed rules the GDD doesn't give yet. Keep or change them?
+  1. Every action costs 1 step; turning to face a wall is free.
+  2. The player can't walk through NPCs. An NPC whose next cell holds the player waits a turn, then catches up with its route.
+  3. 10 steps from the catastrophe to the overrun.
+  4. An NPC is "seen" when it comes within about a screen of the player. Seeing it once teaches its whole path for later loops.
+- **Source:** chat 2026-11-27 (build the core)
+- **Decision:** _pending_
+
 ### Factions  (opened 2026-11-26)
 - **Pages:** none yet
 - **Question:** The GDD lists towns, bandits, political problems and deity problems, with no specifics, so no faction pages exist. Are the demons a faction?

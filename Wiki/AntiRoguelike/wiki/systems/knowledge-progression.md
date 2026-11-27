@@ -21,7 +21,7 @@ outputs: ["persistent known patterns", "persistent known dialogue", "persistent 
 dependencies:
   - "[[deterministic-world]]"
 parameters: {path_preview_steps: 10}
-godot_notes: ""
+godot_notes: "LoopState.known_paths; PathPreview (scripts/world/path_preview.gd) draws known NPC paths."
 sources: [raw/gdd.md]
 last_reviewed: 2026-11-27
 ---
@@ -65,6 +65,10 @@ The GDD says "and so on", so this list is open-ended. Each character page record
 ## Tuning parameters
 
 ## Implementation notes (Godot)
+Built 2026-11-27 (core prototype):
+- An NPC counts as **seen** when it is within the player's sight (for now a box about the camera's size: 5 cells either side and 3 above and below). At the end of the loop, every NPC seen becomes **known**, and its whole path is shown from the next loop on.
+- `PathPreview` highlights the cells a known NPC will stand on over the next 10 steps. Wait cells appear once. The highlight fades to nothing at the 11th step. An arrow by the NPC shows its next direction.
+- Not built yet: dialogue log, inspect, enemy stats.
 
 ## Open questions
 - Does inspecting cost steps?

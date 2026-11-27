@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RouteData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/route_editor/route_data.gd" id="1_route"]
+
+[resource]
+script = ExtResource("1_route")
+cells = Array[Vector2i]([Vector2i(10, 3), Vector2i(10, 3), Vector2i(10, 3), Vector2i(11, 3), Vector2i(12, 3), Vector2i(13, 3), Vector2i(13, 4), Vector2i(13, 5), Vector2i(13, 6), Vector2i(13, 7), Vector2i(13, 7), Vector2i(12, 7), Vector2i(11, 7), Vector2i(10, 7), Vector2i(10, 6), Vector2i(10, 5), Vector2i(10, 4)])
+loop_mode = 1
+allow_diagonal = false
+notes = {0: "placeholder: wanders town looking for her dog"}

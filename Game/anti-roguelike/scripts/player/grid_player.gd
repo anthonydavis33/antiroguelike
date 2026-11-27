@@ -4,9 +4,10 @@ extends Sprite2D
 ## only). Each step slides to the next cell while playing the walk cycle for the
 ## facing direction; standing still shows the idle frame.
 ##
-## Controls: WASD or the arrow keys. Hold a key to keep walking.
+## Controls: WASD or the arrow keys (hold to keep walking); Space waits one step.
 
-## Emitted after every move. In the full game each move costs one step (see the wiki's turn-and-step-system).
+## Emitted after every action that costs a step (a move or a wait). The TurnManager
+## listens to this to run the world's turn (see the wiki's turn-and-step-system).
 signal stepped(steps_taken: int, cell: Vector2i)
 ## Emitted whenever the facing direction changes.
 signal facing_changed(direction: Vector2i)
@@ -20,6 +21,7 @@ const DEFAULT_KEYS := {
 	&"move_down": [KEY_S, KEY_DOWN],
 	&"move_left": [KEY_A, KEY_LEFT],
 	&"move_right": [KEY_D, KEY_RIGHT],
+	&"wait": [KEY_SPACE],
 }
 const ACTION_DIRECTIONS := {
 	&"move_up": Vector2i.UP,
@@ -45,6 +47,10 @@ var steps_taken := 0
 var moving := false
 var current_anim := "idle"
 var current_frame := 0
+## False while the player can't act (e.g. dead at the end of a loop).
+var input_enabled := true
+## Optional extra rule for blocked cells, e.g. TurnManager.is_cell_occupied (NPCs).
+var is_blocked: Callable
 
 var _tween: Tween
 
@@ -59,6 +65,12 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not input_enabled:
+		return
+	if event.is_action_pressed(&"wait"):
+		try_wait()
+		get_viewport().set_input_as_handled()
+		return
 	for action: StringName in ACTION_DIRECTIONS:
 		if event.is_action_pressed(action):
 			try_move(ACTION_DIRECTIONS[action])
@@ -68,7 +80,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	# Keep walking while a direction key is held.
-	if moving:
+	if moving or not input_enabled:
 		return
 	for action: StringName in ACTION_DIRECTIONS:
 		if Input.is_action_pressed(action):
@@ -106,6 +118,20 @@ func try_move(direction: Vector2i) -> bool:
 	return true
 
 
+## Spend one step standing still. Takes as long as a move, so the world's turn can play out.
+func try_wait() -> bool:
+	if moving:
+		return false
+	steps_taken += 1
+	stepped.emit(steps_taken, cell)
+	if move_time > 0.0:
+		moving = true
+		_tween = create_tween()
+		_tween.tween_interval(move_time)
+		_tween.finished.connect(func() -> void: moving = false)
+	return true
+
+
 func face(direction: Vector2i) -> void:
 	if direction == facing:
 		return
@@ -115,11 +141,13 @@ func face(direction: Vector2i) -> void:
 	facing_changed.emit(facing)
 
 
-## Override or extend later for walls, NPCs and doors.
+## Override or extend later for walls and doors.
 func can_enter(target: Vector2i) -> bool:
-	if bounds.size == Vector2i.ZERO:
-		return true
-	return bounds.has_point(target)
+	if bounds.size != Vector2i.ZERO and not bounds.has_point(target):
+		return false
+	if is_blocked.is_valid() and is_blocked.call(target):
+		return false
+	return true
 
 
 func cell_to_position(c: Vector2i) -> Vector2:

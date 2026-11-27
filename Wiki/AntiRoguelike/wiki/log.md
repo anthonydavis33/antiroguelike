@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — prototype — turn, step and loop core
+- **Base commit:** 1680337
+- **Raw sources:** raw/gdd.md (Steps, The Loop), via the previous ingest
+- **Pages created:** none
+- **Pages updated:** [[turn-and-step-system]], [[time-loop]], [[knowledge-progression]] (implementation notes), [[open-questions]]
+- **Code:** TurnManager, LoopState, RouteNPC, PathPreview, LoopHud; GridPlayer gets wait and NPC blocking; placeholder routes for Veronica and Trina in data/routes/sandbox__*.tres; tests/test_turn_loop.gd
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 1 (placeholder rules in the turn core)
+
 ## 2026-11-27 — ingest — GDD stats, equipment, loop rules; dog, skeleton, lost dog quest pitch
 - **Base commit:** 86d7b01
 - **Raw sources:** raw/gdd.md (Stats, Equipment, Ranged and Magic, Enemy Vision, Steps, The Loop, first-playable scope), raw/notes/lost-dog.md, raw/notes/polish-pass.md, raw/quest-pitches/qp-trina-dog.md, raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md

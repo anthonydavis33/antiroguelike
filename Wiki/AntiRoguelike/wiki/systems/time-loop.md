@@ -21,7 +21,7 @@ dependencies:
   - "[[turn-and-step-system]]"
   - "[[knowledge-progression]]"
 parameters: {step_budget: 100, steps_from_catastrophe_to_overrun: ""}
-godot_notes: ""
+godot_notes: "TurnManager has step_budget (100) and steps_to_overrun (10, placeholder); LoopState (static) keeps the loop number and knowledge across scene reloads."
 sources: [raw/gdd.md]
 last_reviewed: 2026-11-27
 ---
@@ -52,6 +52,12 @@ The central mechanic. The game plays like a roguelike, but each run is the *same
 
 ## Implementation notes (Godot)
 Keep the budget a single tunable value, since it will change often while the world is built.
+
+Built 2026-11-27 (core prototype):
+- `TurnManager.step_budget` = 100. When it runs out, `catastrophe_started` fires; the sandbox tints red and shows a placeholder message.
+- `steps_to_overrun` = **10, a placeholder** until the GDD gives a number. Then `overrun` fires, the player can't act, the screen fades, and the scene reloads.
+- `LoopState` (`scripts/core/loop_state.gd`) is static, so it survives the reload. It holds the loop number and learned knowledge. Nothing is saved to disk yet.
+- The step meter (`scripts/ui/loop_hud.gd`) is hidden on loop 1 and shown from loop 2. After the catastrophe it counts down to the overrun.
 
 ## Step meter
 The step meter UI is hidden during the first loop. Steps still count from the moment Seth wakes, including the scripted opening ([[seth]]). The meter first appears at the start of the second loop, once the player has died and woken again.
