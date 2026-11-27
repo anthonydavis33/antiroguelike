@@ -48,12 +48,6 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Source:** raw/gdd.md (Art style), raw/notes/art-direction.md
 - **Decision:** _pending_
 
-### Character proportions: 4 heads, or Witchbrook's?  (opened 2026-11-27)
-- **Pages:** [[art-style]]
-- **Version A:** "Characters should be about 4 heads tall." Source: raw/notes/art-direction.md (Character proportions)
-- **Version B:** the Witchbrook references, praised for their proportions, look nearer 3-3.5 heads tall. Source: raw/notes/art-direction.md (Reference images)
-- **Decision:** _pending_
-
 ### Animating layered characters  (opened 2026-11-27)
 - **Pages:** [[modular-characters]], [[art-style]]
 - **Question:** with separate gear layers and many characters, which animations does each character need (idle, walk, attack, hurt, death...)? Is every gear piece drawn for every frame? How do creatures work? The note leaves this for discussion.
@@ -61,6 +55,10 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Decision:** _pending_
 
 ## Resolved
+
+### Character proportions: 4 heads, or Witchbrook's?  (opened 2026-11-27, resolved 2026-11-27)
+- **Pages:** [[art-style]]
+- **Decision:** about 3 heads tall, close to the Witchbrook references. (Decided in chat by the repo owner; raw/notes/art-direction.md still says 4.)
 
 ### Camera: straight 3/4 or angled like Witchbrook?  (opened 2026-11-27, resolved 2026-11-27)
 - **Pages:** [[art-style]]

@@ -9,7 +9,7 @@ rules:
   - "Camera is a straight 3/4 top-down view (like Eastward), aligned to the up/down/left/right grid; no diagonal or isometric angle."
   - "Main characters use a 64x64 canvas wherever possible, so equipped gear can change their look."
   - "Every character faces only 4 directions: up, down, left, right."
-  - "Characters are about 4 heads tall."
+  - "Characters are about 3 heads tall."
   - "Readability order: gear and clothing silhouette first, then the eyes."
   - "2-3 tones per material."
   - "Mood is cozy with some saturation; the palette is not limited, but must stay cohesive."
@@ -20,7 +20,7 @@ outputs: ["Pixellab prompt prefix and settings", "art review criteria"]
 dependencies:
   - "[[dusk-lighting]]"
   - "[[modular-characters]]"
-parameters: {character_canvas_px: 64, figure_height_heads: 4, directions: 4, tones_per_material: "2-3", tile_size_px: ""}
+parameters: {character_canvas_px: 64, figure_height_heads: 3, directions: 4, tones_per_material: "2-3", tile_size_px: ""}
 godot_notes: "Sprites get normal maps (Pixellab create_normal_map, OpenGL convention) through CanvasTexture so 2D lights can shade them; see Implementation notes."
 sources: [raw/notes/art-direction.md, raw/gdd.md]
 last_reviewed: 2026-11-27
@@ -40,7 +40,7 @@ The look combines two references. **Witchbrook** gives the character proportions
 - Every character and creature faces only **up, down, left and right**, matching the movement grid ([[turn-and-step-system]]).
 
 ### Characters
-- About **4 heads tall**.
+- About **3 heads tall**, close to the Witchbrook references. (Decided 2026-11-27; the note first said 4.)
 - Readability first comes from the **gear and clothing silhouette**. Second come the **eyes**, when the face is visible; they are the most expressive feature and can be animated.
 
 ### Outlines
@@ -76,7 +76,7 @@ The look combines two references. **Witchbrook** gives the character proportions
 
 ## Tuning parameters
 - `character_canvas_px`: 64
-- `figure_height_heads`: 4
+- `figure_height_heads`: 3
 - `directions`: 4
 - `tones_per_material`: 2-3
 - `tile_size_px`: not decided ("tile sizes can vary")
@@ -84,7 +84,7 @@ The look combines two references. **Witchbrook** gives the character proportions
 ## Pixellab prompt and settings (draft, untested)
 Every character prompt is **this prefix + the character's `art.visual_description`** (CLAUDE.md §8):
 
-> cozy fantasy pixel art, 3/4 top-down view, about 4 heads tall, clear clothing and gear silhouette, readable eyes, dark coloured outline (not black), 2-3 tones per material, warm saturated but cohesive colours, no neon, minimal dithering
+> cozy fantasy pixel art, 3/4 top-down view, about 3 heads tall, clear clothing and gear silhouette, readable eyes, dark coloured outline (not black), 2-3 tones per material, warm saturated but cohesive colours, no neon, minimal dithering
 
 Settings to start from (Pixellab's style options are soft hints):
 - `size`: 64. `view`: "low top-down" (the classic ~20° 3/4 RPG camera).
@@ -102,7 +102,6 @@ These are a starting point. Tune them after the first test sprite.
 - Outlines on layered characters: composite the body and gear layers first, then outline the combined result, so overlapping parts don't get internal lines. Options include rendering each character into a `SubViewport` or using a canvas-group shader. Prototype this before committing to a method.
 
 ## Open questions
-- **Proportions:** the note asks for about 4 heads tall, but the Witchbrook character references look closer to 3-3.5 heads. Which one wins? See [[open-questions]].
 - **Outline method:** shader on the combined sprite, or drawn outlines with a fallback?
 - **UI style:** not decided.
 - **Tile size:** not decided.
