@@ -47,7 +47,16 @@ Witchbrook-style proportions make it easy to swap parts. Characters are built fr
 - Outline after compositing (see [[art-style]]), so overlapping parts don't get internal outlines.
 - **Pixellab:** `transfer_outfit` re-skins whole animation frames rather than producing separate gear layers. Pixellab's Equipment creator returns an item drawn on each frame you give it, which suits separate layers. Both need checking against our 4-direction 64x64 setup.
 
+### Proposed approach: avoid animating every part (prototype 2026-11-27, not decided)
+Rotating or bending bones (Godot `Skeleton2D` / `Bone2D`) smears small pixel sprites, so it doesn't suit this style. The proposal is a mix:
+1. **The body is animated frame by frame,** with base clothes. These are the only full frames.
+2. **Colour swaps for gear that sits on the body.** A mask marks a region (e.g. hands), and the `gear_recolor` shader repaints it with a 3-tone ramp that keeps the light and shadow. Bare hands, leather gloves and iron gauntlets are one set of frames. Masks can be made by script from each frame (the prototype finds hand pixels by skin colour below the neck).
+3. **Attachment points for held and worn items.** A `Marker2D` (e.g. `HandR`) moves to the hand's position for each facing, and later each animation frame. The item is one sprite that only moves, so pixels stay crisp. When facing up or left, the marker draws behind the body. When facing down or right, a **hand overlay** redraws just the holding hand on top of the handle so it looks gripped.
+4. **New frames only for big silhouette changes** (robes, plate armour), e.g. via Pixellab outfit transfer.
+
+**Prototype in Godot:** `scripts/player/character_gear.gd`, `shaders/gear_recolor.gdshader`, Seth's masks in `art/characters/seth/masks/`, and a placeholder torch in `art/items/torch.png`. In `scenes/sandbox.tscn`, G cycles gloves and H toggles the torch. It covers idle sprites only; it hasn't been tried with animation frames yet.
+
 ## Open questions
-- **Animation with layered gear:** every gear piece needs a frame for every animation and direction. How many animations does each character need, and how do creatures work? The note leaves this for discussion. See [[open-questions]].
+- **Animation with layered gear:** does the approach above (frame-by-frame body, colour swaps, attachment points) work for us? It still needs testing with a real walk animation. How many animations does each character need, and how do creatures work? The note leaves this for discussion. See [[open-questions]].
 - Which parts are swappable (hair, face, hat, top, bottom, shoes, held item)?
 - Do major story characters use the builder too, or get hand-made art?

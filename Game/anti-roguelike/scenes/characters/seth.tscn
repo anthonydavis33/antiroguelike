@@ -1,18 +1,61 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/grid_player.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://art/characters/seth/idle_south.png" id="2_down"]
 [ext_resource type="Texture2D" path="res://art/characters/seth/idle_north.png" id="3_up"]
 [ext_resource type="Texture2D" path="res://art/characters/seth/idle_west.png" id="4_left"]
 [ext_resource type="Texture2D" path="res://art/characters/seth/idle_east.png" id="5_right"]
+[ext_resource type="Shader" path="res://shaders/gear_recolor.gdshader" id="6_shader"]
+[ext_resource type="Script" path="res://scripts/player/character_gear.gd" id="7_gear"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/masks/hands_south.png" id="8_mdown"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/masks/hands_north.png" id="9_mup"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/masks/hands_west.png" id="10_mleft"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/masks/hands_east.png" id="11_mright"]
+[ext_resource type="Texture2D" path="res://art/items/torch.png" id="12_torch"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/masks/hand_r_south.png" id="13_rdown"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/masks/hand_r_east.png" id="14_rright"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gear"]
+resource_local_to_scene = true
+shader = ExtResource("6_shader")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hand"]
+resource_local_to_scene = true
+shader = ExtResource("6_shader")
+shader_parameter/mask_only = true
 
 [node name="Seth" type="Sprite2D"]
+material = SubResource("ShaderMaterial_gear")
 texture = ExtResource("2_down")
 script = ExtResource("1_player")
 texture_down = ExtResource("2_down")
 texture_up = ExtResource("3_up")
 texture_left = ExtResource("4_left")
 texture_right = ExtResource("5_right")
+
+[node name="HandR" type="Marker2D" parent="."]
+position = Vector2(-18, 10)
+
+[node name="HeldItem" type="Sprite2D" parent="HandR"]
+texture = ExtResource("12_torch")
+centered = false
+offset = Vector2(-3, -15)
+
+[node name="HandOverlay" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_hand")
+texture = ExtResource("2_down")
+
+[node name="Gear" type="Node" parent="." node_paths=PackedStringArray("hand_point", "held_item", "hand_overlay")]
+script = ExtResource("7_gear")
+mask_down = ExtResource("8_mdown")
+mask_up = ExtResource("9_mup")
+mask_left = ExtResource("10_mleft")
+mask_right = ExtResource("11_mright")
+hand_point = NodePath("../HandR")
+held_item = NodePath("../HandR/HeldItem")
+hand_overlay = NodePath("../HandOverlay")
+hand_r_mask_down = ExtResource("13_rdown")
+hand_r_mask_right = ExtResource("14_rright")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(2, 2)
