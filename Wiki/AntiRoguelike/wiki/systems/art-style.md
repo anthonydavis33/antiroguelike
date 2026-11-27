@@ -122,6 +122,8 @@ Lesson: to keep the cast consistent, generate in **pro mode with `style_characte
 
 **Approved style reference (2026-11-27): Seth P** (`ea79bb31-9503-444e-8501-107977b5be84`, [[seth]]). Every new character uses `mode: "pro"`, `size: 64`, `view: "low top-down"`, `style_character_id: "ea79bb31-9503-444e-8501-107977b5be84"`, with the prompt prefix + the character's `visual_description`. Pro costs 10 generations per character. The outline colour fix is still to do.
 
+**Animations:** use `animate_character` in **skeleton-v3** mode with a template clip (e.g. `walking-4-frames`), 3 generations per direction. It keeps the character's details, where plain template mode dropped the satchel. Frames come back 96x96; crop them to 64x64 aligned to the idle sprite.
+
 ## Implementation notes (Godot)
 - Give each sprite a `CanvasTexture` with its diffuse and normal map, and light the scene with `DirectionalLight2D` / `PointLight2D`. That gives the Eastward-like depth.
 - Outlines on layered characters: composite the body and gear layers first, then outline the combined result, so overlapping parts don't get internal lines. Options include rendering each character into a `SubViewport` or using a canvas-group shader. Prototype this before committing to a method.

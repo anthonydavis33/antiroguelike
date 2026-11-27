@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — art — Seth walk re-rolled in skeleton-v3 mode
+- **Base commit:** 3afc449
+- **Raw sources:** none (requested in chat)
+- **Pages created:** none
+- **Pages updated:** [[seth]], [[modular-characters]], [[art-style]] (use skeleton-v3 for animations)
+- **Assets changed:** Seth walk frames replaced (keeps the satchel); hand data rebuilt
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-11-27 — prototype — Seth walk cycle with gear following each frame
 - **Base commit:** 7ef9adf
 - **Raw sources:** none (requested in chat)

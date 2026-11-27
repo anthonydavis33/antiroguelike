@@ -59,7 +59,7 @@ Rotating or bending bones (Godot `Skeleton2D` / `Bone2D`) smears small pixel spr
 **Walk test (2026-11-27):** the approach works with animation. Seth has a 4-frame Pixellab walk (template `walking-4-frames`, 4 generations). `tools/build_sprite_data.py` finds the hands in every frame and writes per-frame hand masks plus a right-hand point to `art/characters/seth/sprites.json`. When a hand is hidden, it borrows the mirrored point from the opposite view. In Godot, each step slides one cell while playing the 4 frames. Gloves and the torch follow every frame, with no extra art.
 
 Findings:
-- Pixellab's template walk drifts a little from the approved idle: the satchel and strap vanish in some side and back frames. Re-rolling, or skeleton-v3 mode (said to hold colours closer), may help.
+- Pixellab's plain template walk drifted from the approved idle: the satchel and strap vanished in some frames. **skeleton-v3 mode fixed it** (3 generations per direction instead of 1). Its frames come back on a 96x96 canvas, so they have to be cropped to 64x64 aligned to the idle sprite. Use skeleton-v3 for character animations.
 - In side views the far hand swings in and out of sight, so the torch jumps between in front of and behind the body. That's realistic but busy; a held-item pose could fix it.
 - Hand finding uses skin colour below the neck, so it would also catch a bare chest (the boxers look). That needs another rule, e.g. drawing hands in reserved colours.
 

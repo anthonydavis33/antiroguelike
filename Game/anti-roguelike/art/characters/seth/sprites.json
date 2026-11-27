@@ -39,7 +39,7 @@
    "hand_points": [
     [
      -16,
-     8
+     10
     ],
     [
      -15,
@@ -47,10 +47,10 @@
     ],
     [
      -16,
-     8
+     9
     ],
     [
-     -15,
+     -16,
      8
     ]
    ]
@@ -94,10 +94,10 @@
    "hand_points": [
     [
      2,
-     13
+     12
     ],
     [
-     6,
+     7,
      12
     ],
     [
@@ -105,7 +105,7 @@
      14
     ],
     [
-     -8,
+     -6,
      14
     ]
    ]
@@ -141,14 +141,14 @@
     "masks/walk_north_3_hands.png"
    ],
    "hand_r_masks": [
-    null,
+    "masks/walk_north_0_hand_r.png",
     null,
     "masks/walk_north_2_hand_r.png",
     "masks/walk_north_3_hand_r.png"
    ],
    "hand_points": [
     [
-     16,
+     15,
      8
     ],
     [
@@ -160,8 +160,8 @@
      10
     ],
     [
-     15,
-     11
+     14,
+     12
     ]
    ]
   },
@@ -197,26 +197,26 @@
    ],
    "hand_r_masks": [
     null,
-    "masks/walk_west_1_hand_r.png",
     null,
-    "masks/walk_west_3_hand_r.png"
+    null,
+    null
    ],
    "hand_points": [
     [
      -2,
-     13
+     12
     ],
     [
-     -8,
-     4
+     -7,
+     12
     ],
     [
      0,
      14
     ],
     [
-     10,
-     4
+     6,
+     14
     ]
    ]
   }

@@ -97,9 +97,12 @@ func try_move(direction: Vector2i) -> bool:
 	show_frame("walk", 0)
 	_tween = create_tween()
 	_tween.tween_property(self, "position", cell_to_position(cell), move_time)
-	_tween.parallel().tween_method(
-		func(t: float) -> void: _show_walk_frame(t, walk_frames), 0.0, float(walk_frames), move_time)
 	_tween.finished.connect(_on_step_finished)
+	# Frame changes as callbacks: they all fire in order even if a slow frame skips past them.
+	var frames_tween := create_tween()
+	for i in range(1, walk_frames):
+		frames_tween.tween_interval(move_time / walk_frames)
+		frames_tween.tween_callback(show_frame.bind("walk", i))
 	return true
 
 
@@ -137,12 +140,6 @@ func show_frame(anim: String, index: int) -> void:
 	current_frame = clampi(index, 0, frames.size() - 1)
 	texture = frames[current_frame]
 	frame_shown.emit(current_anim, facing, current_frame)
-
-
-func _show_walk_frame(t: float, count: int) -> void:
-	var i := mini(int(t), count - 1)
-	if current_anim != "walk" or i != current_frame:
-		show_frame("walk", i)
 
 
 func _on_step_finished() -> void:
