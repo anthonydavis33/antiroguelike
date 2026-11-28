@@ -10,6 +10,7 @@ rules:
   - "Enemies and NPCs follow hand-made trails."
   - "Enemies drop exactly the same loot every loop."
   - "An enemy that sees the player leaves its route to chase them."
+  - "Combat rolls (dodge, crit) are random, not fixed per loop."
 inputs: ["world turn"]
 outputs: ["NPC and enemy positions per step", "fixed loot drops"]
 dependencies:
@@ -17,7 +18,7 @@ dependencies:
 parameters: {}
 godot_notes: "Routes are RouteData resources drawn with the Route Editor plugin; see Implementation notes."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-27
 ---
 
 # Deterministic World
@@ -30,6 +31,7 @@ The "anti" in Antiroguelike. Roguelikes are usually random; this world is fully 
 - NPCs and enemies walk hand-made trails, advancing on each world turn ([[turn-and-step-system]]).
 - Loot drops are fixed per enemy.
 - **Exception:** an enemy that sees the player leaves its route and heads toward them ([[combat]]). The world is identical every loop until the player is seen.
+- **Exception:** dodge and crit are random rolls on every hit ([[combat]]), so a fight can play out differently each loop. Routes and loot stay fixed. (Decided in chat 2026-11-27.)
 
 ## Inputs and outputs
 - **In:** each world turn.
@@ -45,4 +47,3 @@ Routes are drawn in Godot with the **Route Editor** plugin (`Game/anti-roguelike
 
 ## Open questions
 - Enemies leave their routes when they see the player. Do non-hostile NPCs also change their routes when the player talks to them, helps them, or blocks their path?
-- Combat now has dodge and crit chances ([[combat]]). Do they roll the same every loop (fixed seed), or are they truly random? See [[open-questions]].

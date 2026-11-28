@@ -17,6 +17,8 @@ rules:
   - "Ranged and magic range depends on the weapon or spell and never goes past the screen; before shooting, the player sees the path and whether it will hit."
   - "Vision is usually a cone blocked by sight-blocking objects; creatures with tremorsense see in a circle. Hearing and sneaking may come later."
   - "An enemy's stats are unknown on the first fight and are revealed by fighting it."
+  - "Dodge and crit are rolled at random on every hit; they are not the same every loop."
+  - "Attacks have no miss chance. A hit always lands unless the target dodges, and dodge stays fairly low."
 inputs: ["player action", "equipped items", "enemy vision"]
 outputs: ["damage", "enemy deaths", "loot drops"]
 dependencies:
@@ -33,6 +35,8 @@ parameters:
   damage_types:
     physical: [bludgeoning, slashing, piercing]
     magic: [fire, ice, lightning, acid]
+  miss_chance: none
+  dodge: "percent per hit, kept fairly low"
   mvp: "melee only first"
 godot_notes: ""
 sources: [raw/gdd.md, raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
@@ -56,8 +60,10 @@ Turn-based like ADOM: you move or attack, then the enemy does. Every attack is a
 The point of stats is that the player knows exactly what will happen once they have the data. On a first fight the data is hidden; fighting reveals it.
 - **Hit points.** Base numbers get tuned once items exist.
 - **Defence:** flat reduction of damage taken. Weak weapons can deal 0 damage.
-- **Dodge:** percent chance to evade a hit entirely. Dodge exists because pure defence isn't fun.
+- **Dodge:** percent chance to evade a hit entirely. Dodge exists because pure defence isn't fun. Keep it **fairly low**.
+- **No miss chance.** Attacks always land unless the target dodges.
 - **Critical hit:** doubles damage.
+- **Rolls are random.** Dodge and crit are a fresh percentage roll on every hit, so the same fight can go differently each loop. (Decided in chat 2026-11-27.)
 - **Immunity / vulnerability** to a damage type.
 - **Character stats** (also used in dialogue: a quest that needs something heavy moved may not open if Seth isn't strong enough). Potions and magic items can buff them temporarily.
   - **Strength:** damage with non-finesse melee weapons; more HP.
@@ -91,8 +97,8 @@ See the stat list in `parameters`. No numbers yet.
 ## Implementation notes (Godot)
 
 ## Open questions
-- **Dodge and crits are chance rolls.** Are they the same every loop (a fixed seed, so a fight replays identically), or truly random? See [[open-questions]].
-- Is there an attack stat or hit chance, or only damage from the weapon plus character stats?
+- Is there an attack stat, or only damage from the weapon plus character stats? (There is no hit chance.)
+- What are the dodge and crit numbers, and how much do agility and luck add?
 - What do ranged and magic use up (ammo, mana)? How many tiles wide is the screen?
 - Vision cone width and range per enemy.
 - Once an enemy gives chase, does it ever give up and return to its route?

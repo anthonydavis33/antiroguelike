@@ -22,17 +22,11 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Source:** raw/gdd.md (One-paragraph pitch, Combat)
 - **Decision:** _pending_
 
-### Are dodge and crit rolls the same every loop?  (opened 2026-11-27)
-- **Pages:** [[combat]], [[deterministic-world]]
-- **Question:** the GDD adds a dodge chance and critical hits, but the world is meant to be identical every loop and stats exist so the player knows what will happen. Should rolls come from a fixed seed (the same fight replays the same way if the player acts the same), or be truly random?
-- **Source:** raw/gdd.md (Stats, Pitch)
-- **Decision:** _pending_ (the core prototype has no combat yet)
-
 ### Placeholder rules in the turn core  (opened 2026-11-27)
 - **Pages:** [[turn-and-step-system]], [[time-loop]], [[knowledge-progression]], [[deterministic-world]]
 - **Question:** the core prototype needed rules the GDD doesn't give yet. Keep or change them?
-  1. Every action costs 1 step; turning to face a wall is free.
-  2. The player can't walk through NPCs. An NPC whose next cell holds the player waits a turn, then catches up with its route.
+  1. Every action costs 1 step. (The GDD now says turning in place is free.)
+  2. Once an NPC is no longer blocked, it catches up with its route instead of falling behind. (The GDD now says blocking stops the NPC.)
   3. 10 steps from the catastrophe to the overrun.
   4. An NPC is "seen" when it comes within about a screen of the player. Seeing it once teaches its whole path for later loops.
 - **Source:** chat 2026-11-27 (build the core)
@@ -65,6 +59,10 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Decision:** _pending_
 
 ## Resolved
+
+### Are dodge and crit rolls the same every loop?  (opened 2026-11-27, resolved 2026-11-27)
+- **Pages:** [[combat]], [[deterministic-world]]
+- **Decision:** no. Dodge and crit are a random percentage roll on every hit and can differ between loops. Attacks have no miss chance, only the target's dodge, which stays fairly low. (Decided in chat by the repo owner.)
 
 ### Do items carry over between loops?  (opened 2026-11-26, resolved 2026-11-27)
 - **Decision:** no. Items, gold and equipment all reset; only unlocked knowledge remains. Loop 2 shows NPC paths about 10 steps ahead, re-readable dialogue and inspectable stats (raw/gdd.md, The Loop).

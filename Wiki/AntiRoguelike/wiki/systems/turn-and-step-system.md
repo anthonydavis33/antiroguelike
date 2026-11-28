@@ -8,6 +8,9 @@ summary: "Classic roguelike turns: the player acts, then the world acts; every p
 rules:
   - "The player takes a turn, then the world takes a turn (as in ADOM or NetHack)."
   - "Every action costs steps: moving, talking, equipping, attacking, and so on."
+  - "Turning in place costs 0 steps."
+  - "Stepping into an NPC's path stops it: the NPC is blocked."
+  - "Later: in some cases an NPC can push Seth out of the way, or force a conversation when blocked (for example because it's angry)."
   - "Moving across a world-map tile costs more steps than a single move at player level, but far fewer than walking the same area at player level."
 inputs: ["player action"]
 outputs: ["steps spent", "world turn (NPC and enemy actions)"]
@@ -26,6 +29,8 @@ Turn-based like ADOM or NetHack: each player turn is followed by a world turn. E
 ## Rules
 - Player acts, then the world acts. NPCs walk their fixed routes and enemies act ([[deterministic-world]]).
 - All actions cost steps, not just movement: talking, equipping, attacking, moving and the rest.
+- **Turning in place is free** (0 steps).
+- **Blocking:** stepping into an NPC's path stops it. Keep room for exceptions: some NPCs may push Seth out of the way, and a blocked NPC may force a conversation, for example if it's angry.
 - Overworld travel costs more steps per tile but saves steps overall ([[world-map-travel]]).
 
 ## Inputs and outputs
@@ -42,10 +47,13 @@ Step cost per action type is not yet defined.
 Built 2026-11-27 (core prototype, `scripts/core/turn_manager.gd`):
 - The player acts (a move or a wait, **1 step each for now**), then `TurnManager.advance()` runs one world turn per step: every `RouteNPC` (group `route_npcs`) moves to its route's cell for that step.
 - Step 0 is waking up; after the first action it is step 1.
-- Turning to face a blocked cell costs nothing.
-- **Placeholder rules, not from the GDD:** the player can't walk into an NPC. An NPC whose next cell holds the player waits a turn, then catches up with its route. See [[open-questions]].
+- Turning to face a blocked cell costs nothing, as the GDD says.
+- The player can't walk into an NPC, and an NPC whose next cell holds the player waits (GDD: blocking stops it).
+- **Placeholder, not from the GDD:** once unblocked, the NPC catches up with its route (it doesn't fall behind). Pushing and forced conversations aren't built. See [[open-questions]].
 - Debug: K spends 10 steps.
 
 ## Open questions
 - Does every action cost exactly one step, or do costs vary by action?
 - Does a multi-line conversation cost one step, or one step per line?
+- After being blocked, does an NPC fall behind its schedule, or catch up?
+- Which NPCs can push Seth aside, and which force a conversation when blocked?

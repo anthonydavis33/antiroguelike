@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — ingest — GDD steps rules; combat rolls decision
+- **Base commit:** f184b4c
+- **Raw sources:** raw/gdd.md (Steps); chat 2026-11-27 (dodge and crit)
+- **Pages created:** none
+- **Pages updated:** [[combat]], [[deterministic-world]], [[turn-and-step-system]], [[open-questions]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0; 1 resolved (dodge and crit are random per hit, no miss chance); placeholder turn rules narrowed
+
 ## 2026-11-27 — prototype — turn, step and loop core
 - **Base commit:** 1680337
 - **Raw sources:** raw/gdd.md (Steps, The Loop), via the previous ingest
