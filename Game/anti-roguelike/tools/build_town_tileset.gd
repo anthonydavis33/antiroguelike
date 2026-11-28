@@ -6,6 +6,9 @@ extends SceneTree
 ##   tile's corner terrains to pick tiles; don't paint this one by hand.
 ## - stillbrook_terrain_paint.tres: four plain squares, one per terrain (atlas x =
 ##   terrain id). This is the one you paint maps with.
+## - stillbrook_building_paint.tres: 64px squares (one movement cell each) for
+##   painting buildings: atlas x 0 = floor, 1 = floor with a door. BuildingBuilder
+##   turns them into walls, doors and roofs.
 ##
 ## Run again after re-generating a sheet:
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path Game/anti-roguelike -s res://tools/build_town_tileset.gd
@@ -13,6 +16,12 @@ extends SceneTree
 const DIR := "res://art/tilesets/stillbrook/ground/"
 const OUT := "res://art/tilesets/stillbrook/stillbrook_ground.tres"
 const PAINT_OUT := "res://art/tilesets/stillbrook/stillbrook_terrain_paint.tres"
+const BUILDING_PAINT_OUT := "res://art/tilesets/stillbrook/stillbrook_building_paint.tres"
+## Building paint squares: [name, colour]
+const BUILDING_PAINT := [
+	["floor", Color(0.85, 0.65, 0.35)],
+	["door", Color(0.8, 0.25, 0.2)],
+]
 const TILE := 32
 
 ## Terrain index -> [name, editor colour]
@@ -75,23 +84,30 @@ func _initialize() -> void:
 	print("saved ", OUT, " (", error_string(err), ")")
 	var err2 := ResourceSaver.save(_paint_tileset(), PAINT_OUT)
 	print("saved ", PAINT_OUT, " (", error_string(err2), ")")
-	quit(0 if err == OK and err2 == OK else 1)
+	var err3 := ResourceSaver.save(_squares_tileset(BUILDING_PAINT, TILE * 2), BUILDING_PAINT_OUT)
+	print("saved ", BUILDING_PAINT_OUT, " (", error_string(err3), ")")
+	quit(0 if err == OK and err2 == OK and err3 == OK else 1)
 
 
 ## Four flat squares in each terrain's editor colour, with a darker rim so painted
 ## cells are easy to count.
 func _paint_tileset() -> TileSet:
-	var img := Image.create(TILE * TERRAINS.size(), TILE, false, Image.FORMAT_RGBA8)
-	for i in TERRAINS.size():
-		var c: Color = TERRAINS[i][1]
-		img.fill_rect(Rect2i(i * TILE, 0, TILE, TILE), c.darkened(0.35))
-		img.fill_rect(Rect2i(i * TILE + 1, 1, TILE - 2, TILE - 2), c)
+	return _squares_tileset(TERRAINS, TILE)
+
+
+## One flat square per entry ([name, colour]) of [param size] px, atlas x = index.
+func _squares_tileset(entries: Array, size: int) -> TileSet:
+	var img := Image.create(size * entries.size(), size, false, Image.FORMAT_RGBA8)
+	for i in entries.size():
+		var c: Color = entries[i][1]
+		img.fill_rect(Rect2i(i * size, 0, size, size), c.darkened(0.35))
+		img.fill_rect(Rect2i(i * size + 1, 1, size - 2, size - 2), c)
 	var src := TileSetAtlasSource.new()
 	src.texture = ImageTexture.create_from_image(img)
-	src.texture_region_size = Vector2i(TILE, TILE)
-	for i in TERRAINS.size():
+	src.texture_region_size = Vector2i(size, size)
+	for i in entries.size():
 		src.create_tile(Vector2i(i, 0))
 	var ts := TileSet.new()
-	ts.tile_size = Vector2i(TILE, TILE)
+	ts.tile_size = Vector2i(size, size)
 	ts.add_source(src)
 	return ts

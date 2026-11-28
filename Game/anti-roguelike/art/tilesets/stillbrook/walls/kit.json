@@ -1,0 +1,84 @@
+{
+  "pixellab_id": "6e521e70-ee69-43a3-993a-20eae08128e8",
+  "tile_size": 32,
+  "canvas": [
+    52,
+    124
+  ],
+  "floor_origin": [
+    10,
+    82
+  ],
+  "wall_height_px": 72,
+  "file": "wall_%02d.png",
+  "floor": 0,
+  "sides": {
+    "N": 1,
+    "E": 2,
+    "S": 3,
+    "W": 4
+  },
+  "corners": {
+    "NE": 5,
+    "SE": 6,
+    "SW": 7,
+    "NW": 8
+  },
+  "outer_corners": {
+    "NE": 9,
+    "SE": 10,
+    "SW": 11,
+    "NW": 12
+  },
+  "outer_multi": {
+    "NES": 49,
+    "NEW": 50,
+    "NSW": 51,
+    "ESW": 52,
+    "NESW": 53,
+    "NS": 54,
+    "EW": 55
+  },
+  "doors": {
+    "Na": 32,
+    "Nb": 33,
+    "Ea": 34,
+    "Eb": 35,
+    "Sa": 36,
+    "Sb": 37,
+    "Wa": 38,
+    "Wb": 39
+  },
+  "roof": {
+    "eaves": {
+      "N": 60,
+      "E": 61,
+      "S": 62,
+      "W": 63
+    },
+    "hips": {
+      "NE": 64,
+      "SE": 65,
+      "SW": 66,
+      "NW": 67
+    },
+    "valleys": {
+      "NE": 68,
+      "SE": 69,
+      "SW": 70,
+      "NW": 71
+    },
+    "ridges": {
+      "EW": 72,
+      "NS": 73
+    },
+    "ends": {
+      "E": 74,
+      "W": 75,
+      "N": 76,
+      "S": 77
+    },
+    "pyramid": 78,
+    "interior": 79
+  }
+}

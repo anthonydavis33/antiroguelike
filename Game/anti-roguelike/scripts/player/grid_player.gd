@@ -51,6 +51,9 @@ var current_frame := 0
 var input_enabled := true
 ## Optional extra rule for blocked cells, e.g. TurnManager.is_cell_occupied (NPCs).
 var is_blocked: Callable
+## Optional rule for walls between cells: (from, to) -> true if blocked,
+## e.g. BuildingBuilder.is_move_blocked.
+var is_move_blocked: Callable
 
 var _tween: Tween
 
@@ -141,9 +144,11 @@ func face(direction: Vector2i) -> void:
 	facing_changed.emit(facing)
 
 
-## Override or extend later for walls and doors.
+## True if the character may step from its cell onto [param target].
 func can_enter(target: Vector2i) -> bool:
 	if bounds.size != Vector2i.ZERO and not bounds.has_point(target):
+		return false
+	if is_move_blocked.is_valid() and is_move_blocked.call(cell, target):
 		return false
 	if is_blocked.is_valid() and is_blocked.call(target):
 		return false

@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — art — Stillbrook houses: shingle roof, walls wired into Godot
+- **Base commit:** fef8273
+- **Raw sources:** chat 2026-11-27 (starting art is good enough; shingle roofs; hide walls when inside; wire up the walls)
+- **Pages created:** none
+- **Pages updated:** [[starting-town]] (new building kit, shingle roof decided, ground/objects approved), [[art-style]] (building kit settings, BuildingBuilder)
+- **Code:** BuildingBuilder (paint floors/doors -> walls, doors, roofs; roof fade and see-through front wall when inside; walls block movement), GridPlayer.is_move_blocked, building paint tile set, scenes/areas/building_test.tscn example
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0 (roof material resolved)
+
 ## 2026-11-27 — art — Stillbrook ground tiles, props and walls (draft)
 - **Base commit:** f396ee7
 - **Raw sources:** chat 2026-11-27 (mountain town next to a small flowing river; well, walls, grass, dirt, cobblestone, trees, stones, water)

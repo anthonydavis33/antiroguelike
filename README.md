@@ -31,6 +31,12 @@ Press **F5** in the Godot editor (or the play button) to run `scenes/sandbox.tsc
 4. Water joins only grass, so leave grass between water and dirt or stone.
 5. Drag props from `scenes/props/` (well, trees, boulders, pebbles) into a `Node2D` with Y Sort enabled. Each prop's origin is at its base.
 
+**Buildings.** Open `scenes/areas/building_test.tscn` as an example.
+1. Add a `TileMapLayer` named `BuildingPaint` with the tile set `art/tilesets/stillbrook/stillbrook_building_paint.tres`. Its squares are 64px, one per movement cell.
+2. Add a `Node2D` named `Buildings` with the script `scripts/world/building_builder.gd`, below `Ground` and above your Y-sorted world node in the tree. Set `paint_layer` to `BuildingPaint`, `wall_parent` to the Y-sorted node, and `watch` to the player.
+3. Paint the inside of each house with the tan square (floor). Paint a red square (door) on a floor cell at the edge to put a doorway in its outside wall; put doors on straight walls, not corners. Every connected patch becomes one house, with stone walls around it and a shingle roof on top.
+4. In game, walls block movement except through doors. When the player walks in, the roof fades out and the front wall turns see-through. Untick `show_roofs_in_editor` to see the rooms while you paint.
+
 Ground tiles are 32px, so one 64px movement cell is 2x2 tiles. After re-generating a sheet in `art/tilesets/stillbrook/ground/`, rebuild the tile sets with `Godot_v4.7.2-stable_win64_console.exe --headless --path Game/anti-roguelike -s res://tools/build_town_tileset.gd`.
 
 ## Route Editor (Godot)
