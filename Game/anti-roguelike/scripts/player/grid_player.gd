@@ -51,9 +51,9 @@ var current_frame := 0
 var input_enabled := true
 ## Optional extra rule for blocked cells, e.g. TurnManager.is_cell_occupied (NPCs).
 var is_blocked: Callable
-## Optional rule for walls between cells: (from, to) -> true if blocked,
-## e.g. BuildingBuilder.is_move_blocked.
-var is_move_blocked: Callable
+## Rules for walls and terrain between cells: each is (from, to) -> true if blocked,
+## e.g. BuildingBuilder.is_move_blocked or GroundAutotiler.is_move_blocked.
+var move_rules: Array[Callable] = []
 
 var _tween: Tween
 
@@ -148,8 +148,9 @@ func face(direction: Vector2i) -> void:
 func can_enter(target: Vector2i) -> bool:
 	if bounds.size != Vector2i.ZERO and not bounds.has_point(target):
 		return false
-	if is_move_blocked.is_valid() and is_move_blocked.call(cell, target):
-		return false
+	for rule in move_rules:
+		if rule.is_valid() and rule.call(cell, target):
+			return false
 	if is_blocked.is_valid() and is_blocked.call(target):
 		return false
 	return true

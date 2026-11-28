@@ -37,7 +37,11 @@ Press **F5** in the Godot editor (or the play button) to run `scenes/sandbox.tsc
 3. Paint the inside of each house with the tan square (floor). Paint a red square (door) on a floor cell at the edge to put a doorway in its outside wall; put doors on straight walls, not corners. Every connected patch becomes one house, with stone walls around it and a shingle roof on top.
 4. In game, walls block movement except through doors. When the player walks in, the roof fades out and the front wall turns see-through. Untick `show_roofs_in_editor` to see the rooms while you paint.
 
-Ground tiles are 32px, so one 64px movement cell is 2x2 tiles. After re-generating a sheet in `art/tilesets/stillbrook/ground/`, rebuild the tile sets with `Godot_v4.7.2-stable_win64_console.exe --headless --path Game/anti-roguelike -s res://tools/build_town_tileset.gd`.
+**The cave.** `scenes/areas/first_cave.tscn` is the first cave (draft): paint 0 = floor, 1 = rock on `TerrainPaint`; rock blocks movement (`Ground` > `blocked_terrains`). Props in the `solid` group (well, trees, boulders, stalagmites, torches) block their cell. Three skeletons walk placeholder routes and Trina's dog waits in the back room; redraw their routes with the Route Editor. Run the scene with F6 to walk around it.
+
+**New characters.** Download a Pixellab character (`/mcp/characters/<id>/download`), unzip it, then run `python tools/import_pixellab_character.py <unzipped folder> Game/anti-roguelike/art/characters/<id>` (add `--canvas 96` for wide animals). Point a `RouteNPC`'s `sprite_data_path` at the `sprites.json` it writes.
+
+Ground tiles are 32px, so one 64px movement cell is 2x2 tiles. After re-generating a sheet in `art/tilesets/stillbrook/ground/`, rebuild the tile sets with `Godot_v4.7.2-stable_win64_console.exe --headless --path Game/anti-roguelike -s res://tools/build_tilesets.gd`.
 
 ## Route Editor (Godot)
 

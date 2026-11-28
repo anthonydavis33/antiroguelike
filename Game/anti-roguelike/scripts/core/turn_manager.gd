@@ -56,10 +56,18 @@ func steps_left() -> int:
 	return maxi(0, step_budget - step)
 
 
-## True if an NPC is standing on [param cell].
+## Props in this group block the cell their origin (base) stands on.
+const SOLID_GROUP := &"solid"
+
+
+## True if an NPC or a solid prop (group "solid") is on [param cell].
 func is_cell_occupied(cell: Vector2i) -> bool:
 	for npc in npcs():
 		if npc.cell == cell:
+			return true
+	for n in get_tree().get_nodes_in_group(SOLID_GROUP):
+		var p := n as Node2D
+		if p and Vector2i((p.global_position / Vector2(player.cell_size)).floor()) == cell:
 			return true
 	return false
 

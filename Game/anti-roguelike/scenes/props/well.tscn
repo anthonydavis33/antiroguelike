@@ -2,6 +2,6 @@
 
 [ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/objects/well.png" id="1_tex"]
 
-[node name="Well" type="Sprite2D"]
+[node name="Well" type="Sprite2D" groups=["solid"]]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -40)

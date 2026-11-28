@@ -25,11 +25,12 @@ loop_knowledge:
   - unlock: "HP, attack and defence"
     how: "fight it"
 art:
-  visual_description: ""
-  pixellab_character_id: ""
-  asset_paths: []
+  visual_description: "skeleton, weathered off-white bones, dark empty eye sockets, scraps of tattered brown cloth at the waist and shoulder"
+  pixellab_character_id: "663a1e6c-1d2e-4e0e-9571-7658babeff47"
+  asset_paths:
+    - "Game/anti-roguelike/art/characters/skeleton/"
 sources: [raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-28
 ---
 
 # Skeleton
@@ -62,9 +63,12 @@ Walks a hand-made path ([[deterministic-world]]); draw it with the Route Editor 
 
 ## Art notes
 Mostly bones, maybe some tattered clothing. Variety comes from colour variations and a few swappable parts, so skeletons can look different from each other ([[modular-characters]]). No `visual_description` written yet.
+- **Sprite (draft — awaiting approval, 2026-11-28):** Pixellab `create_character`, pro, size 64, low top-down, `style_character_id` = Seth (see [[art-style]]), prompt = prefix + `visual_description`. The pitch gives no exact look, so the `visual_description` was written from its art notes ("mostly bones, maybe some tattered clothing"); please confirm or rewrite it.
+- Walk: `animate_character` skeleton-v3, template walk clip, 4 directions (12 generations). Imported with `tools/import_pixellab_character.py` into `idle_<dir>.png`, `walk_<dir>_<i>.png` and `sprites.json`. Walk group `bad55484-a9f9-447d-8fc8-17671586cf18`.
+- Three skeletons walk placeholder patrols in [[first-cave]].
 
 ## Open questions
 - Stats for the melee skeleton (HP, defence, dodge, damage)?
 - Vision cone size?
 - What does it drop?
-- A canonical `visual_description` for Pixellab, and which parts vary.
+- Confirm the `visual_description` (written from the pitch's art notes), and which parts vary between skeletons.

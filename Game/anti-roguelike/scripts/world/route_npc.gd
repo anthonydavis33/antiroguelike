@@ -3,7 +3,8 @@ extends Node2D
 ## An NPC or enemy that walks a hand-made route, one cell per world turn.
 ##
 ## Needs a RouteFollower child (draw its route with the Route Editor). The
-## TurnManager calls take_turn() once per step. Until there is art, it draws a
+## TurnManager calls take_turn() once per step. With [member sprite_data_path] set
+## it shows its sprites (idle, and a walk cycle while moving); without, it draws a
 ## coloured placeholder with the first letter of its name.
 
 const GROUP := &"route_npcs"
@@ -15,13 +16,20 @@ const GROUP := &"route_npcs"
 @export var color := Color(0.8, 0.5, 0.7)
 ## Seconds one step's move takes. 0 = jump instantly.
 @export var move_time := 0.32
+## sprites.json written by tools/import_pixellab_character.py (idle and walk frames).
+@export_file("*.json") var sprite_data_path := ""
+## Which way it faces before its first move.
+@export var start_facing := Vector2i.DOWN
 
 var cell := Vector2i.ZERO
 ## Steps this NPC has lost to being blocked. It walks route step (world step - delay),
 ## so after a block it carries on from where it stopped (GDD: Steps).
 var delay := 0
 var facing := Vector2i.DOWN
+var sprites: CharacterSprites
 var _tween: Tween
+var _frames_tween: Tween
+var _body: Sprite2D
 
 @onready var follower: RouteFollower = $RouteFollower
 
@@ -30,6 +38,13 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	if npc_id == &"":
 		npc_id = StringName(name.to_snake_case())
+	facing = start_facing
+	if sprite_data_path:
+		sprites = CharacterSprites.load_from(sprite_data_path)
+		_body = Sprite2D.new()
+		_body.name = "Body"
+		add_child(_body)
+		_show("idle", 0)
 	place_at_step(0)
 
 
@@ -75,12 +90,41 @@ func take_turn(step: int, player_cell: Vector2i, animate := true) -> void:
 	if animate and move_time > 0.0:
 		_tween = create_tween()
 		_tween.tween_property(self, "global_position", to, move_time)
+		_play_walk()
 	else:
 		global_position = to
+		_show("idle", 0)
 	queue_redraw()
 
 
+func _show(anim: String, index: int) -> void:
+	if _body == null:
+		return
+	var frames: Array = sprites.strip(anim, facing).get("frames", [])
+	if frames.is_empty():
+		frames = sprites.strip("idle", facing).get("frames", [])
+	if not frames.is_empty():
+		_body.texture = frames[clampi(index, 0, frames.size() - 1)]
+
+
+func _play_walk() -> void:
+	if _body == null:
+		return
+	if _frames_tween:
+		_frames_tween.kill()
+	var n := sprites.frame_count("walk", facing)
+	_show("walk", 0)
+	_frames_tween = create_tween()
+	for i in range(1, n):
+		_frames_tween.tween_interval(move_time / n)
+		_frames_tween.tween_callback(_show.bind("walk", i))
+	_frames_tween.tween_interval(move_time / maxi(n, 1))
+	_frames_tween.tween_callback(_show.bind("idle", 0))
+
+
 func _draw() -> void:
+	if _body:
+		return
 	# Placeholder body: a rounded block with a head and the first letter of the name.
 	var body := Rect2(-14, -6, 28, 30)
 	draw_rect(body, color.darkened(0.15))

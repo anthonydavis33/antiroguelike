@@ -2,6 +2,6 @@
 
 [ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/objects/leafy_tree.png" id="1_tex"]
 
-[node name="LeafyTree" type="Sprite2D"]
+[node name="LeafyTree" type="Sprite2D" groups=["solid"]]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -48)

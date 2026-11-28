@@ -33,6 +33,7 @@ bounds = Rect2i(0, 0, 16, 10)
 [node name="Veronica" type="Node2D" parent="Actors"]
 script = ExtResource("5_npc")
 npc_id = &"veronica"
+sprite_data_path = "res://art/characters/veronica/sprites.json"
 display_name = "Veronica"
 color = Color(0.78, 0.42, 0.32, 1)
 
@@ -43,6 +44,7 @@ route = ExtResource("7_route_v")
 [node name="Trina" type="Node2D" parent="Actors"]
 script = ExtResource("5_npc")
 npc_id = &"trina"
+sprite_data_path = "res://art/characters/trina/sprites.json"
 display_name = "Trina"
 color = Color(0.95, 0.62, 0.8, 1)
 

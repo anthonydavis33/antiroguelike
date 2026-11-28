@@ -71,7 +71,7 @@ func _ready() -> void:
 		if paint_layer:
 			paint_layer.visible = false
 		if watch is GridPlayer:
-			(watch as GridPlayer).is_move_blocked = is_move_blocked
+			(watch as GridPlayer).move_rules.append(is_move_blocked)
 	# Deferred: wall_parent may still be setting up its own children.
 	_queue_rebuild()
 

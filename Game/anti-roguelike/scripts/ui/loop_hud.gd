@@ -41,7 +41,8 @@ func _on_steps_changed(step: int, steps_left: int) -> void:
 func _on_catastrophe() -> void:
 	show_message("[placeholder] The catastrophe! Something has broken.", 3.0)
 	if world_tint:
-		create_tween().tween_property(world_tint, "color", Color(1.0, 0.55, 0.5), 1.5)
+		# Redden whatever tint the area already has (e.g. a dark cave).
+		create_tween().tween_property(world_tint, "color", world_tint.color * Color(1.0, 0.55, 0.5), 1.5)
 
 
 func _on_overrun() -> void:

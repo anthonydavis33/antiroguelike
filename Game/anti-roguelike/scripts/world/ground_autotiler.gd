@@ -11,10 +11,12 @@ extends TileMapLayer
 ## Every Pixellab sheet joins two terrains. Where a corner set has no sheet
 ## (e.g. water touching dirt), the rarer terrain is drawn as grass instead, so keep
 ## a strip of grass between terrains that have no sheet together.
-## Terrain ids come from the paint tile's atlas x: 0 grass, 1 dirt, 2 cobblestone, 3 water.
+## Terrain ids come from the paint tile's atlas x (Stillbrook: 0 grass, 1 dirt,
+## 2 cobblestone, 3 water; cave: 0 floor, 1 rock).
+##
+## Terrains listed in [member blocked_terrains] block movement: a 64px movement cell
+## is blocked if any of its four 32px paint cells is one of them.
 
-const GRASS := 0
-const WATER := 3
 const N_NW := TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER
 const N_NE := TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER
 const N_SW := TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER
@@ -30,15 +32,44 @@ const N_SE := TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER
 			paint_layer.changed.connect(_queue_rebuild)
 		_queue_rebuild()
 
+## Terrain drawn instead where no sheet joins a mix of terrains (grass in Stillbrook).
+@export var fallback_terrain := 0
+## Terrain ids that can't be walked on (Stillbrook: water 3; cave: rock 1).
+@export var blocked_terrains: Array[int] = []
+## The player. Its moves are checked against [member blocked_terrains].
+@export var watch: GridPlayer
+## Movement cell size in pixels (2x2 paint cells).
+@export var move_cell_size := 64
+
 ## "nw,ne,sw,se" -> Array of [source_id, atlas_coords]
 var _lookup := {}
 var _pending := false
 
 
 func _ready() -> void:
-	if not Engine.is_editor_hint() and paint_layer:
-		paint_layer.visible = false
+	if not Engine.is_editor_hint():
+		if paint_layer:
+			paint_layer.visible = false
+		if watch and not blocked_terrains.is_empty():
+			watch.move_rules.append(is_move_blocked)
 	rebuild()
+
+
+## True if movement cell [param cell] has blocked terrain in it.
+func is_cell_blocked(cell: Vector2i) -> bool:
+	if paint_layer == null:
+		return false
+	var per := maxi(1, move_cell_size / paint_layer.tile_set.tile_size.x)
+	for x in per:
+		for y in per:
+			if terrain_at(cell * per + Vector2i(x, y)) in blocked_terrains:
+				return true
+	return false
+
+
+## Move rule for GridPlayer.move_rules: blocked if [param to] has blocked terrain.
+func is_move_blocked(_from: Vector2i, to: Vector2i) -> bool:
+	return is_cell_blocked(to)
 
 
 ## Terrain id painted at paint cell [param cell], or -1 if nothing is painted there.
@@ -87,9 +118,9 @@ func _pick(corners: Array, v: Vector2i) -> Array:
 		if _lookup.has(key):
 			var options: Array = _lookup[key]
 			return options[absi(hash(v)) % options.size()]
-		# No sheet for this mix: draw the rarest non-grass terrain as grass.
-		var rare := _least_common_non_grass(corners)
-		corners = corners.map(func(t: int) -> int: return GRASS if t == rare else t)
+		# No sheet for this mix: draw the rarest other terrain as the fallback.
+		var rare := _least_common_other(corners, fallback_terrain)
+		corners = corners.map(func(t: int) -> int: return fallback_terrain if t == rare else t)
 	return []
 
 
@@ -122,11 +153,11 @@ static func _most_common(values: Array) -> int:
 	return best
 
 
-static func _least_common_non_grass(values: Array) -> int:
-	var best := GRASS
+static func _least_common_other(values: Array, fallback: int) -> int:
+	var best := fallback
 	var best_n := 99
 	for v: int in values:
-		if v == GRASS:
+		if v == fallback:
 			continue
 		var n := values.count(v)
 		if n < best_n:

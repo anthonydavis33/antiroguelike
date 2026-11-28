@@ -80,7 +80,7 @@ func _initialize() -> void:
 	var seth: GridPlayer = load("res://scenes/characters/seth.tscn").instantiate()
 	seth.input_enabled = false
 	world.add_child(seth)
-	seth.is_move_blocked = builder.is_move_blocked
+	seth.move_rules.append(builder.is_move_blocked)
 	seth.cell = Vector2i(8, 5)
 	seth.position = seth.cell_to_position(seth.cell)
 	_check(seth.can_enter(Vector2i(8, 4)), "player may enter through the door")

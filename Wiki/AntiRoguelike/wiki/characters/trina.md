@@ -29,10 +29,11 @@ loop_knowledge:
     how: "return the dog to her in an earlier loop"
 art:
   visual_description: "10-year-old girl, blonde hair with a pink bow, white dress with a pink belt, the hem of the dress a little dirty"
-  pixellab_character_id: ""
-  asset_paths: []
+  pixellab_character_id: "09a4b417-91c5-45af-9450-e9b902ef1b18"
+  asset_paths:
+    - "Game/anti-roguelike/art/characters/trina/"
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Trina.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-28
 ---
 
 # Trina
@@ -65,9 +66,14 @@ Young and cute, but sad. Dialogue about the lost dog is not written yet.
 - Over loops the player learns her walking path, her dialogue about the dog, and the reward for saving it.
 
 ## Art notes
-Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + `visual_description`. She is a child, so she is shorter than the adult cast. No art generated yet.
+Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + `visual_description`. She is a child, so she is shorter than the adult cast.
+- **Sprite (draft — awaiting approval, 2026-11-28):** Pixellab `create_character`, pro, size 64, low top-down, `style_character_id` = Seth (see [[art-style]]), prompt = prefix + `visual_description`. The prompt also asks for a small child with a big head and short legs, and no bag. The first try (`597fe3fd-e248-44f6-a6f8-617aaa733f42`) copied Seth's satchel and was replaced.
+- She reads as a child from her proportions, but is still drawn as tall as the adults (~61px): Pixellab's style reference makes every figure fill the 64px canvas. See Open questions.
+- Walk: `animate_character` skeleton-v3, template walk clip, 4 directions (12 generations). Imported with `tools/import_pixellab_character.py` into `idle_<dir>.png`, `walk_<dir>_<i>.png` and `sprites.json`. Walk group `d6b597af-f85e-4711-a398-9f271c6035d2`.
+- She shows her sprites in `scenes/sandbox.tscn`.
 
 ## Open questions
+- Her sprite is as tall as the adults. Shrink it (redraw smaller, or scale in Godot), or keep it?
 - The dog's name? (Its look is on [[trinas-dog]].)
 - What is the reward for saving the dog?
 - Her parents: names, looks, and how they fight when they come after the player. Do they get their own pages?

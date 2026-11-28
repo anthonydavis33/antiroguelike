@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-28 — art — Cast sprites, cave, world map tiles
+- **Base commit:** 35d5ef2
+- **Raw sources:** chat 2026-11-28 (art for Veronica, Trina, the skeleton and the dog; cave art; Stillbrook, mountain, forest and cave world tiles; a cave with a few skeletons and the dog in the back)
+- **Pages created:** none
+- **Pages updated:** [[veronica]], [[trina]], [[trinas-dog]], [[skeleton]] (sprites, walks; skeleton visual_description written from the pitch), [[first-cave]] (draft layout, art), [[world-map]] (first tiles), [[art-style]] (cast lessons, cave and world tiles, NPC import), [[index]]
+- **Code:** RouteNPC sprites and walk cycle; GridPlayer.move_rules; GroundAutotiler.blocked_terrains; solid props; tools/build_tilesets.gd (was build_town_tileset.gd), tools/build_first_cave.gd, tools/import_pixellab_character.py; scenes/areas/first_cave.tscn and world_map_sample.tscn
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0 to [[open-questions]]; page-level: Trina's height, the skeleton's look, the cave exit
+
 ## 2026-11-27 — art — Stillbrook houses: shingle roof, walls wired into Godot
 - **Base commit:** fef8273
 - **Raw sources:** chat 2026-11-27 (starting art is good enough; shingle roofs; hide walls when inside; wire up the walls)
@@ -18,7 +27,7 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 - **Raw sources:** chat 2026-11-27 (mountain town next to a small flowing river; well, walls, grass, dirt, cobblestone, trees, stones, water)
 - **Pages created:** none
 - **Pages updated:** [[starting-town]] (art, river), [[art-style]] (32px ground tiles, dual-grid painting)
-- **Code:** GroundAutotiler (dual grid), tools/build_town_tileset.gd, prop scenes, scenes/areas/tile_test.tscn example
+- **Code:** GroundAutotiler (dual grid), tools/build_town_tileset.gd (since renamed build_tilesets.gd), prop scenes, scenes/areas/tile_test.tscn example
 - **Lint:** 0 errors, 0 warnings
 - **Open questions added:** 0 (roof material noted on [[starting-town]])
 
