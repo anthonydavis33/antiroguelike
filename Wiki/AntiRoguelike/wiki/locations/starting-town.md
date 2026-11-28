@@ -13,6 +13,16 @@ notable_characters:
 points_of_interest:
   - name: "Seth and Veronica's house"
     description: "Small house just off the water; every loop starts in Seth's bed here."
+  - name: "Town hall"
+    description: "North-west corner, a road down to the well."
+  - name: "General store"
+    description: "North of the main road, between the town hall and the river."
+  - name: "The well"
+    description: "In a round cobblestone square on the west side of town."
+  - name: "The dock"
+    description: "A wooden fishing pier on the river, next to Seth's house."
+  - name: "House 1, House 2, House 3"
+    description: "Along the south side of the main road. Who lives where is not decided."
 connections:
   - "[[world-map]]"
 danger_level: ""
@@ -25,8 +35,10 @@ art:
     - "Game/anti-roguelike/art/tilesets/stillbrook/walls/"
     - "Game/anti-roguelike/art/tilesets/stillbrook/stillbrook_ground.tres"
     - "Game/anti-roguelike/art/tilesets/stillbrook/stillbrook_terrain_paint.tres"
+    - "Game/anti-roguelike/art/tilesets/stillbrook/objects/dock.png"
+    - "Game/anti-roguelike/scenes/areas/stillbrook.tscn"
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Seth.md, raw/character-pitches/Pitch-Veronica.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-28
 ---
 
 # Stillbrook
@@ -36,6 +48,18 @@ A small mountain town beside a small, flowing river: home of Seth ([[seth]]) and
 
 ## Geography and layout
 A mountain town next to a small flowing river (decided in chat 2026-11-27); Seth is a fisherman. Exits onto the [[world-map]]. Ground: grass, dirt paths, cobblestone streets, the river with stony banks. A stone well, pine and leafy trees, boulders.
+
+**Draft layout (2026-11-28)**, from the owner's rough sketch (shared in chat). 38x23 cells, in `scenes/areas/stillbrook.tscn`:
+- The river runs along the north edge, narrow in the west and widening to the east.
+- **Town hall** in the north-west corner. A cobblestone road runs south from its door to the **well**, in a round cobblestone square on the west side.
+- The **main road** runs east from the well square, then bends south and leaves town at the bottom edge: that is the way to the [[world-map]] (yellow placeholder arrows).
+- The **general store** stands north of the main road, west of centre.
+- **Seth and Veronica's house** is east of centre, near the river. It is L-shaped like the sketch: a long room along the north (Seth's bed in the north-east corner, where each loop starts), the kitchen in the west wing, and the front door in the notch, facing south.
+- A wooden **dock** reaches into the river just west of Seth's house. Seth can walk out on it.
+- **House 1, House 2 and House 3** line the south side of the main road. Their doors face north, onto the road.
+- Dirt footpaths join each door, and the dock, to the roads. Trees are thick along the west, east and south edges (the town sits in the forest on the world map) and sparse in town.
+
+Laid out by `tools/build_stillbrook.gd`; edit the scene directly from now on, since running the tool again overwrites it (and the two routes below).
 
 ## History
 
@@ -50,6 +74,8 @@ A mountain town next to a small flowing river (decided in chat 2026-11-27); Seth
 ## Gameplay role
 Start point for each loop, in Seth's bed ([[time-loop]]) and where the [[lost-dog-quest]] is given and turned in.
 
+**In Godot (2026-11-28):** `scenes/areas/stillbrook.tscn` is now the main scene (F5): every loop wakes Seth in his bed here. Entering Stillbrook from the world map puts him on the south road. Veronica and Trina walk placeholder routes (`data/routes/stillbrook__veronica.tres`, `stillbrook__trina.tres`): Veronica starts in the kitchen, goes to the general store, stops by the well and comes home; Trina circles the well square. Redraw them with the Route Editor. The old sandbox (`scenes/sandbox.tscn`) is kept as a test scene.
+
 ## Art notes
 Ground tiles and objects: **approved by the owner as starting art** (2026-11-27, "good enough for a starting art"). The building kit (walls and shingle roof) is a **draft — awaiting approval**. Ground tiles are 32px; 2x2 tiles fill one 64px movement cell.
 - **Ground** (Pixellab `create_topdown_tileset`, pro, 32px, low top-down, flat). Four chained sheets sharing exact grass, dirt and cobblestone tiles:
@@ -61,6 +87,11 @@ Ground tiles and objects: **approved by the owner as starting art** (2026-11-27,
   - No sheet joins water to dirt or cobblestone: keep grass between them.
 - **Objects** (`create_map_object`, low top-down): well `7f952761-6669-4e02-ab5d-ba6e953397c9`, pine tree `7dd92f4f-963d-4aca-8597-146155dccb0f`, leafy tree `0dc117d9-1e5f-43a8-834b-e0996181dee8`, boulders `0c0f45f2-e622-4766-baa9-ab524788fa0e`, pebbles `aef0decb-5330-4011-8888-368c629f9f0d` (weak; the river bank already has stones).
 - **Buildings** (`create_building_kit`, square top-down, 32px, materials layout, `wall_tiles` 3, `tile_view_angle` 90 so the floor is a true 32x32 square, `wall_angle` 48.6, gable roof): grey fieldstone walls with warm mortar and a timber top beam, warm plank floor, **wooden shingle roof** (decided 2026-11-27). `6e521e70-ee69-43a3-993a-20eae08128e8`. 80 pieces on 52x124 canvases; roles and anchor in `walls/kit.json`. Wired into Godot with `BuildingBuilder` (paint floors and doors; walls, doors and roofs are built for you). It replaces an earlier kit (`8573e5ff-124e-438b-9533-9cc4ccd88793`) whose floor was squashed to 32x24 and whose roof was stone.
+- **Dock** (draft — awaiting approval, 2026-11-28): `create_map_object`, 128x256, low top-down, environment prefix + "small wooden fishing pier seen from above, weathered warm-brown planks, round posts, a coiled rope". `94e69413-713f-4c9a-b662-24e08d5f459b`. It covers 2x4 cells of water; those cells are made walkable with the ground's `walkable_cells`.
 
 
 ## Open questions
+- Is the L-shaped "Kitchen" building in the sketch Seth and Veronica's house? The draft assumes so (it's by the water and the dock, and the page says Veronica cooks in the kitchen).
+- Which house is Trina's family's? Who lives in the other houses?
+- The houses' doors face north onto the road, so the roof hides the doorway (the dirt path shows where it is). Keep, or turn the houses so their doors face south?
+- What's inside the town hall and the general store? (For now they are empty rooms.)

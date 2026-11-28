@@ -4,6 +4,16 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-28 — ingest — Stillbrook town layout
+- **Base commit:** 5b7325a
+- **Raw sources:** chat 2026-11-28 (the owner's rough town sketch: town hall, general store, well, dock, Seth's house with kitchen, houses 1-3, river, roads)
+- **Pages created:** none
+- **Pages updated:** [[starting-town]] (draft layout, points of interest, the dock, the scene in Godot), [[veronica]], [[trina]], [[world-map-travel]], [[time-loop]] (Stillbrook replaces the sandbox)
+- **Code:** tools/build_stillbrook.gd; scenes/areas/stillbrook.tscn (now the main scene, and Stillbrook's world map tile); placeholder routes for Veronica and Trina; GroundAutotiler.walkable_cells (docks, bridges); tests/capture_stillbrook.gd; test_area_travel starts in Stillbrook
+- **Art:** dock (draft)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 4 (on [[starting-town]])
+
 ## 2026-11-28 — ingest — Cave exit plan
 - **Base commit:** 0f8f37c
 - **Raw sources:** chat 2026-11-28 (proper cave exits later; light from the entrance guides the player out, after normals and lighting)

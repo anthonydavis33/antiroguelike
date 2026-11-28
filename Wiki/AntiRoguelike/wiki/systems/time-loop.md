@@ -20,10 +20,10 @@ outputs: ["catastrophe trigger", "demon overrun", "death and restart"]
 dependencies:
   - "[[turn-and-step-system]]"
   - "[[knowledge-progression]]"
-parameters: {step_budget: 100, steps_from_catastrophe_to_overrun: "depends on distance from the Maw; 10 in the sandbox"}
+parameters: {step_budget: 100, steps_from_catastrophe_to_overrun: "depends on distance from the Maw; 10 in town areas, 20 on the world map (placeholders)"}
 godot_notes: "TurnManager has step_budget (100) and steps_to_overrun (10, placeholder); LoopState (static) keeps the loop number and knowledge across scene reloads."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-28
 ---
 
 # Time Loop

@@ -22,7 +22,7 @@ const ROWS := {"S": 0, "M": 1, "F": 2, "C": 3}
 const TILE := 64
 ## Places the player can enter: map letter -> [place id, shown name, scene, doorway id there].
 const PLACES := {
-	"S": [&"stillbrook", "Stillbrook", "res://scenes/sandbox.tscn", &"world_map"],
+	"S": [&"stillbrook", "Stillbrook", "res://scenes/areas/stillbrook.tscn", &"world_map"],
 	"C": [&"first_cave", "The first cave", "res://scenes/areas/first_cave.tscn", &"world_map"],
 }
 

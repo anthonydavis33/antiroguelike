@@ -4,6 +4,7 @@
 > Copy into `raw/dialogue/` (or insert with Obsidian's Templates plugin) and fill in what you can.
 > Name the file `<npc>-<subject>-dialogue.md` (e.g. `trina-lost-dog-dialogue.md`). Wiki page names must be unique across the vault, and the `-dialogue` ending keeps this file from taking a character's or quest's name.
 > Skip anything you don't know yet. Rough notes are fine. Claude compiles it into the wiki and asks about gaps.
+> Filled-in examples: `templates/pitches/examples/` (Veronica's morning chat, and Trina's conversation that depends on it).
 
 ## Who and where
 _Who speaks? Where does the conversation take place?_
@@ -27,6 +28,7 @@ _Under each line:_
   - _where it leads (`-> line-id`, or `-> end`);_
   - _any **requires:** that hides or locks it until a condition is met;_
   - _any **effects:** (starts a quest, gives an item, sets something other conversations can check)._
+  - _**shown when locked: yes** if the player should see it greyed out while they can't pick it yet (otherwise it's hidden)._
 - _Lines that only appear when a requirement is met get a **requires:** too._
 
 ### start

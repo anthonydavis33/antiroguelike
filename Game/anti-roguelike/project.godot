@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="AntiRoguelike"
-run/main_scene="res://scenes/sandbox.tscn"
+run/main_scene="res://scenes/areas/stillbrook.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

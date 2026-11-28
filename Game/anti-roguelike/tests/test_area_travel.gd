@@ -1,5 +1,5 @@
 extends SceneTree
-## Walks Seth from the sandbox (Stillbrook for now) out to the world map, along to the
+## Walks Seth from Stillbrook out to the world map, along to the
 ## cave tile, into the first cave and back out, checking the day's clock carries
 ## over, he arrives at the right doorway, and a loop restart wakes him at home.
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path Game/anti-roguelike -s res://tests/test_area_travel.gd
@@ -11,11 +11,12 @@ func _initialize() -> void:
 	LoopState.reset()
 	DayState.reset()
 
-	await _go("res://scenes/sandbox.tscn")
+	await _go("res://scenes/areas/stillbrook.tscn")
 	var seth := _seth()
-	_check(current_scene.name == "Sandbox", "starts in the sandbox")
-	# Walk to the exit arrows and off the bottom of the map.
-	_put(seth, Vector2i(7, 8))
+	_check(current_scene.name == "Stillbrook", "starts in Stillbrook")
+	_check(seth.cell == Vector2i(31, 8), "wakes in his bed")
+	# Walk to the exit arrows on the south road and off the bottom of the map.
+	_put(seth, Vector2i(23, 21))
 	_check(seth.try_move(Vector2i.DOWN), "step onto the exit cell")
 	var step_before := _turns().step
 	_check(not seth.try_move(Vector2i.DOWN), "can't walk off the map...")
@@ -50,9 +51,14 @@ func _initialize() -> void:
 	# Dying wakes you at home with a fresh clock.
 	_turns().restart_loop()
 	await _settle()
-	_check(current_scene.name == "Sandbox", "a new loop wakes up in the sandbox")
+	_check(current_scene.name == "Stillbrook", "a new loop wakes up in Stillbrook")
 	_check(_turns().step == 0 and LoopState.loop_number == 2, "fresh day, loop 2")
-	_check(_seth().cell == Vector2i(7, 4), "in Seth's start cell")
+	_check(_seth().cell == Vector2i(31, 8), "in Seth's bed")
+
+	# Entering Stillbrook from the world map puts Seth on the south road.
+	DayState.arrival = &"world_map"
+	await _go("res://scenes/areas/stillbrook.tscn")
+	_check(_seth().cell == Vector2i(23, 22), "arrive on Stillbrook's south road (got %s)" % _seth().cell)
 
 	# Arriving after the catastrophe keeps it going.
 	DayState.step = 102

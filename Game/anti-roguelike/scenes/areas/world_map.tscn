@@ -142,7 +142,7 @@ places = {
 "arrival": &"world_map",
 "cell": Vector2i(4, 4),
 "name": "Stillbrook",
-"scene": "res://scenes/sandbox.tscn"
+"scene": "res://scenes/areas/stillbrook.tscn"
 }
 }
 
