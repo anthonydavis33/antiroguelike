@@ -21,8 +21,10 @@ points_of_interest:
     description: "In a round cobblestone square on the west side of town."
   - name: "The dock"
     description: "A wooden fishing pier on the river, next to Seth's house."
-  - name: "House 1, House 2, House 3"
-    description: "Along the south side of the main road. Who lives where is not decided."
+  - name: "House 1"
+    description: "South-west house on the main road: Trina's family's home."
+  - name: "House 2, House 3"
+    description: "Along the south side of the main road. No residents yet."
 connections:
   - "[[world-map]]"
 danger_level: ""
@@ -56,7 +58,10 @@ A mountain town next to a small flowing river (decided in chat 2026-11-27); Seth
 - The **general store** stands north of the main road, west of centre.
 - **Seth and Veronica's house** is east of centre, near the river. It is L-shaped like the sketch: a long room along the north (Seth's bed in the north-east corner, where each loop starts), the kitchen in the west wing, and the front door in the notch, facing south.
 - A wooden **dock** reaches into the river just west of Seth's house. Seth can walk out on it.
-- **House 1, House 2 and House 3** line the south side of the main road. Their doors face north, onto the road.
+- **House 1, House 2 and House 3** line the south side of the main road. Their doors face north, onto the road; the dirt path shows where each door is under the roof (kept, owner 2026-11-28).
+- **House 1** (the south-west one) is Trina's family's home ([[trina]]). Houses 2 and 3 have no residents yet; they get filled in once the core loop is finished.
+- **Seth and Veronica's house** placement confirmed by the owner (2026-11-28).
+- The places are **representational for now**: the town hall, store and houses are empty rooms, to be defined later.
 - Dirt footpaths join each door, and the dock, to the roads. Trees are thick along the west, east and south edges (the town sits in the forest on the world map) and sparse in town.
 
 Laid out by `tools/build_stillbrook.gd`; edit the scene directly from now on, since running the tool again overwrites it (and the two routes below).
@@ -91,7 +96,4 @@ Ground tiles and objects: **approved by the owner as starting art** (2026-11-27,
 
 
 ## Open questions
-- Is the L-shaped "Kitchen" building in the sketch Seth and Veronica's house? The draft assumes so (it's by the water and the dock, and the page says Veronica cooks in the kitchen).
-- Which house is Trina's family's? Who lives in the other houses?
-- The houses' doors face north onto the road, so the roof hides the doorway (the dirt path shows where it is). Keep, or turn the houses so their doors face south?
-- What's inside the town hall and the general store? (For now they are empty rooms.)
+- Who lives in Houses 2 and 3, and what's inside the town hall and the general store? (Later, after the core loop.)

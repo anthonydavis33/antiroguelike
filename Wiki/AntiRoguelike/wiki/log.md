@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-28 — ingest — Stillbrook decisions
+- **Base commit:** fb9e366
+- **Raw sources:** chat 2026-11-28 (Seth's house placement confirmed; Trina's family lives in House 1; other houses empty until the core loop is done; north doors with dirt paths kept; places are representational for now)
+- **Pages created:** none
+- **Pages updated:** [[starting-town]], [[trina]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0 (3 answered on [[starting-town]])
+
 ## 2026-11-28 — ingest — Stillbrook town layout
 - **Base commit:** 5b7325a
 - **Raw sources:** chat 2026-11-28 (the owner's rough town sketch: town hall, general store, well, dock, Seth's house with kitchen, houses 1-3, river, roads)

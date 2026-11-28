@@ -42,7 +42,7 @@ last_reviewed: 2026-11-28
 A 10-year-old girl in Stillbrook ([[starting-town]]) who has lost her dog. She gives the [[lost-dog-quest]], the first real quest outside Veronica's small chores ([[veronica]]).
 
 ## Background
-Lives in Stillbrook. Her parents live in a house in town.
+Lives in Stillbrook with her parents, in House 1, the south-west house on the main road ([[starting-town]], owner 2026-11-28).
 
 ## Personality
 Cute and young in how she talks, but sad because her dog is lost. Happy with everyone.
