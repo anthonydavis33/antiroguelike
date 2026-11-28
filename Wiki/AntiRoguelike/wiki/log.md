@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — ingest — GDD action step costs
+- **Base commit:** 483d785
+- **Raw sources:** raw/gdd.md (Steps)
+- **Pages created:** none
+- **Pages updated:** [[turn-and-step-system]], [[inventory-and-equipment]], [[world-map-travel]], [[open-questions]]
+- **Code:** sandbox gear prototype: equipping costs 1 step, unequipping is free; tests/test_turn_loop.gd covers it
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0; action costs and world-map tile cost answered
+
 ## 2026-11-27 — ingest — GDD steps rules; combat rolls decision
 - **Base commit:** f184b4c
 - **Raw sources:** raw/gdd.md (Steps); chat 2026-11-27 (dodge and crit)

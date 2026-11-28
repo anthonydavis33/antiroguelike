@@ -8,7 +8,8 @@ summary: "An inventory of picked-up items, some of which can be equipped; equipp
 rules:
   - "The player has an inventory."
   - "Some items can be equipped."
-  - "Equipping an item costs steps."
+  - "Equipping an item costs 1 step; unequipping is free."
+  - "Using an item (drinking a potion, activating a scroll) costs 1 step."
   - "Everything in the inventory resets each loop: items, gold and equipment."
   - "Visible slots: head, chest, hands, legs, feet. Hidden slots: necklace, left and right earring, left and right ring, waist."
   - "Make as little unique equipment as possible; vary items by tinting."
@@ -31,7 +32,8 @@ Required for the first playable. Items come from fixed loot ([[deterministic-wor
 
 ## Rules
 - An inventory holds items.
-- Some items are equippable. Equipping costs steps ([[turn-and-step-system]]).
+- Some items are equippable. **Equipping costs 1 step; unequipping is free** ([[turn-and-step-system]]).
+- Using an item (drinking a potion, activating a magic scroll) costs 1 step.
 - **Everything resets each loop:** items, gold, equipment. Only knowledge carries over ([[time-loop]]).
 
 ### Slots
@@ -51,6 +53,7 @@ Make as little unique equipment as possible and vary it by tinting. More may com
 ## Tuning parameters
 
 ## Implementation notes (Godot)
+Sandbox gear prototype (`scripts/player/character_gear.gd`): putting gloves on or taking the torch out spends 1 step; taking them off is free.
 
 ## Open questions
 - Is there an inventory size limit?

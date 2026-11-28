@@ -11,7 +11,8 @@ No contradictions found so far. These are gaps that need a decision before the p
 ### Step budget numbers  (opened 2026-11-26, partly answered)
 - **Pages:** [[time-loop]], [[turn-and-step-system]], [[world-map-travel]]
 - **Answered:** the final budget depends on world size and story. Start with **100** (raw/gdd.md, Steps).
-- **Still open:** how many steps from the catastrophe to the overrun? Does every action cost exactly 1 step, or do some cost more? How many steps does one world-map tile cost?
+- **Answered:** every action costs 1 step (walking, attacking, equipping, using an item, casting, new dialogue); turning, unequipping and seen dialogue are free; one world-map tile costs 10 for now (raw/gdd.md, Steps).
+- **Still open:** how many steps from the catastrophe to the overrun?
 - **Source:** raw/gdd.md (Core loop, World overview)
 - **Decision:** _pending_
 
@@ -25,7 +26,7 @@ No contradictions found so far. These are gaps that need a decision before the p
 ### Placeholder rules in the turn core  (opened 2026-11-27)
 - **Pages:** [[turn-and-step-system]], [[time-loop]], [[knowledge-progression]], [[deterministic-world]]
 - **Question:** the core prototype needed rules the GDD doesn't give yet. Keep or change them?
-  1. Every action costs 1 step. (The GDD now says turning in place is free.)
+  1. ~~Every action costs 1 step.~~ Answered by the GDD (Steps). Still open: is waiting in place an action (1 step)?
   2. Once an NPC is no longer blocked, it catches up with its route instead of falling behind. (The GDD now says blocking stops the NPC.)
   3. 10 steps from the catastrophe to the overrun.
   4. An NPC is "seen" when it comes within about a screen of the player. Seeing it once teaches its whole path for later loops.

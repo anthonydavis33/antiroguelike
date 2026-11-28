@@ -7,7 +7,9 @@ category: core
 summary: "Classic roguelike turns: the player acts, then the world acts; every player action costs steps."
 rules:
   - "The player takes a turn, then the world takes a turn (as in ADOM or NetHack)."
-  - "Every action costs steps: moving, talking, equipping, attacking, and so on."
+  - "Every action costs 1 step: walking, attacking, equipping, using an item (potion, scroll), casting a spell, and dialogue not seen before."
+  - "Free actions: turning in place, unequipping, re-reading dialogue already seen."
+  - "Some actions cost more: moving one world-map tile costs 10 steps for now."
   - "Turning in place costs 0 steps."
   - "Stepping into an NPC's path stops it: the NPC is blocked."
   - "Later: in some cases an NPC can push Seth out of the way, or force a conversation when blocked (for example because it's angry)."
@@ -15,7 +17,7 @@ rules:
 inputs: ["player action"]
 outputs: ["steps spent", "world turn (NPC and enemy actions)"]
 dependencies: []
-parameters: {steps_per_move: "", steps_per_talk: "", steps_per_equip: "", steps_per_attack: "", steps_per_world_tile: ""}
+parameters: {steps_per_move: 1, steps_per_attack: 1, steps_per_equip: 1, steps_per_unequip: 0, steps_per_use_item: 1, steps_per_spell: 1, steps_per_new_dialogue: 1, steps_per_seen_dialogue: 0, steps_per_turn_in_place: 0, steps_per_world_tile: 10}
 godot_notes: "TurnManager (scripts/core/turn_manager.gd): GridPlayer.stepped -> advance(1) -> every RouteNPC.take_turn(step)."
 sources: [raw/gdd.md]
 last_reviewed: 2026-11-27
@@ -28,7 +30,9 @@ Turn-based like ADOM or NetHack: each player turn is followed by a world turn. E
 
 ## Rules
 - Player acts, then the world acts. NPCs walk their fixed routes and enemies act ([[deterministic-world]]).
-- All actions cost steps, not just movement: talking, equipping, attacking, moving and the rest.
+- **Every action costs 1 step:** walking, attacking, equipping an item, using an item (drinking a potion, reading a magic scroll), casting a spell, and dialogue the player hasn't seen before.
+- **Free:** turning in place, unequipping, and re-reading dialogue already seen ([[knowledge-progression]]).
+- **Costs more:** moving one world-map tile costs **10 steps** for now ([[world-map-travel]]).
 - **Turning in place is free** (0 steps).
 - **Blocking:** stepping into an NPC's path stops it. Keep room for exceptions: some NPCs may push Seth out of the way, and a blocked NPC may force a conversation, for example if it's angry.
 - Overworld travel costs more steps per tile but saves steps overall ([[world-map-travel]]).
@@ -41,11 +45,11 @@ Turn-based like ADOM or NetHack: each player turn is followed by a world turn. E
 None. This is the base clock that other systems read.
 
 ## Tuning parameters
-Step cost per action type is not yet defined.
+See `parameters`. The world-map cost (10) will be tuned over time.
 
 ## Implementation notes (Godot)
 Built 2026-11-27 (core prototype, `scripts/core/turn_manager.gd`):
-- The player acts (a move or a wait, **1 step each for now**), then `TurnManager.advance()` runs one world turn per step: every `RouteNPC` (group `route_npcs`) moves to its route's cell for that step.
+- The player acts (a move, a wait or an equip, 1 step each; unequipping is free), then `TurnManager.advance()` runs one world turn per step: every `RouteNPC` (group `route_npcs`) moves to its route's cell for that step.
 - Step 0 is waking up; after the first action it is step 1.
 - Turning to face a blocked cell costs nothing, as the GDD says.
 - The player can't walk into an NPC, and an NPC whose next cell holds the player waits (GDD: blocking stops it).
@@ -53,7 +57,7 @@ Built 2026-11-27 (core prototype, `scripts/core/turn_manager.gd`):
 - Debug: K spends 10 steps.
 
 ## Open questions
-- Does every action cost exactly one step, or do costs vary by action?
-- Does a multi-line conversation cost one step, or one step per line?
+- Does a new multi-line conversation cost one step, or one step per line?
+- Is waiting (standing still for a turn) an action, at 1 step? The sandbox has it.
 - After being blocked, does an NPC fall behind its schedule, or catch up?
 - Which NPCs can push Seth aside, and which force a conversation when blocked?

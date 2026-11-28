@@ -47,6 +47,19 @@ func _initialize() -> void:
 	check(trina.cell == trina.route().cell_at_step(1), "NPCs take their route step after the player acts")
 	seth.try_wait()
 	check(tm.step == 2 and seth.cell == Vector2i(8, 4), "waiting costs 1 step and doesn't move")
+	var gear: CharacterGear = seth.get_node("Gear")
+	gear.toggle_held_item()
+	check(tm.step == 2, "unequipping (putting the torch away) is free")
+	gear.toggle_held_item()
+	check(tm.step == 3, "equipping (torch out) costs 1 step")
+	gear.cycle_gloves()
+	check(tm.step == 4 and gear.glove_index == 1, "putting gloves on costs 1 step")
+	gear.glove_index = 2
+	gear.cycle_gloves()
+	check(tm.step == 4 and gear.glove_index == 0, "taking gloves off is free")
+	tm.step = 2  # back to where the route checks below expect
+	for npc: RouteNPC in tm.npcs():
+		npc.place_at_step(2)
 
 	# Trina's route goes (10,3) -> (11,3) at step 3. Stand in her way.
 	seth.cell = Vector2i(11, 3)

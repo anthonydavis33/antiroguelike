@@ -9,6 +9,7 @@ extends Node
 ## Masks and hand points come from the player's sprite data (tools/build_sprite_data.py).
 ##
 ## Prototype keys: G cycles gloves, H toggles the held item.
+## Equipping (gloves on, torch out) costs 1 step; unequipping is free (GDD: Steps).
 
 const GLOVES := [
 	{"name": "bare hands"},
@@ -51,16 +52,26 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func cycle_gloves() -> void:
-	glove_index = (glove_index + 1) % GLOVES.size()
+	var next := (glove_index + 1) % GLOVES.size()
+	if next != 0 and not _spend_equip_step():
+		return
+	glove_index = next
 	_apply_gloves()
 
 
 func toggle_held_item() -> void:
+	if not item_visible and not _spend_equip_step():
+		return
 	item_visible = not item_visible
 	if held_item:
 		held_item.visible = item_visible
 	_on_frame_shown(player.current_anim, player.facing, player.current_frame)
 	gear_changed.emit(describe())
+
+
+## Equipping takes a step, spent like a wait. False if the player can't act right now.
+func _spend_equip_step() -> bool:
+	return player.input_enabled and player.try_wait()
 
 
 func describe() -> String:
