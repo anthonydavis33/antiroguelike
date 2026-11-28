@@ -1,0 +1,1 @@
+Dog is a medium sized short hair black dog with green eyes. It has a happy demeanor.
