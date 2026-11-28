@@ -14,6 +14,7 @@ const COLOR_JUMP := Color(1.0, 0.25, 0.25, 1.0)
 const COLOR_NOTE := Color(1.0, 0.9, 0.3, 1.0)
 const COLOR_GHOST := Color(0.3, 1.0, 0.4, 0.35)
 const COLOR_HOVER := Color(1, 1, 1, 0.6)
+const COLOR_FACING := Color(1.0, 0.45, 0.85, 1.0)
 const LABEL_EVERY := 5
 
 var dock: Control
@@ -128,6 +129,12 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 		if k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
 			set_drawing(false)
 			return true
+		# Arrow keys while drawing: turn to face that way at the last step.
+		var arrows := {KEY_UP: Vector2i.UP, KEY_DOWN: Vector2i.DOWN, KEY_LEFT: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT}
+		if k.pressed and not k.echo and arrows.has(k.keycode) and follower.route and not follower.route.is_empty():
+			preview_step = follower.route.length() - 1
+			set_facing(arrows[k.keycode])
+			return true
 	return false
 
 
@@ -217,7 +224,9 @@ func remove_last() -> void:
 		return
 	var cells: Array[Vector2i] = route.cells.duplicate()
 	cells.remove_at(cells.size() - 1)
-	_commit_cells(route, cells, "Remove last route step")
+	var facings: Dictionary = route.facings.duplicate()
+	facings.erase(cells.size())  # a turn on the removed step goes with it
+	_commit_properties(route, {"cells": cells, "facings": facings}, "Remove last route step")
 	preview_step = mini(preview_step, maxi(cells.size() - 1, 0))
 
 
@@ -226,8 +235,22 @@ func clear_route() -> void:
 	if route == null:
 		return
 	var empty: Array[Vector2i] = []
-	_commit_cells(route, empty, "Clear route")
+	_commit_properties(route, {"cells": empty, "facings": {}}, "Clear route")
 	preview_step = 0
+
+
+## Turn to face `direction` at the previewed step. Vector2i.ZERO removes the turn.
+func set_facing(direction: Vector2i) -> void:
+	var route := _route()
+	if route == null or route.is_empty():
+		return
+	var index := route.index_at_step(preview_step)
+	var facings: Dictionary = route.facings.duplicate()
+	if direction == Vector2i.ZERO:
+		facings.erase(index)
+	else:
+		facings[index] = direction
+	_commit_property(route, "facings", facings, "Set route facing")
 
 
 func set_loop_mode(mode: int) -> void:
@@ -271,12 +294,17 @@ func _commit_cells(route: RouteData, cells: Array[Vector2i], action: String) -> 
 
 
 func _commit_property(route: RouteData, prop: String, value: Variant, action: String) -> void:
+	_commit_properties(route, {prop: value}, action)
+
+
+func _commit_properties(route: RouteData, values: Dictionary, action: String) -> void:
 	if route == null:
 		return
 	var ur := get_undo_redo()
 	ur.create_action(action, UndoRedo.MERGE_DISABLE, route)
-	ur.add_do_property(route, prop, value)
-	ur.add_undo_property(route, prop, route.get(prop))
+	for prop: String in values:
+		ur.add_do_property(route, prop, values[prop])
+		ur.add_undo_property(route, prop, route.get(prop))
 	ur.add_do_method(self, "_save_route", route)
 	ur.add_undo_method(self, "_save_route", route)
 	ur.commit_action()
@@ -350,6 +378,29 @@ func _forward_canvas_draw_over_viewport(overlay: Control) -> void:
 		overlay.draw_rect(Rect2(p2 + Vector2(-4, 8), Vector2(8, 8)), COLOR_NOTE)
 		overlay.draw_string(font, p2 + Vector2(8, 18), str(route.notes[k]), HORIZONTAL_ALIGNMENT_LEFT, 220, 11, COLOR_NOTE)
 
+	# Turns: a pink arrow on the cell, pointing the way the character turns.
+	var unit := follower.grid_cell_size() * xf.get_scale()
+	for k in route.facings.keys():
+		var idx := int(k)
+		if idx < cells.size():
+			_draw_arrow(overlay, xf * follower.cell_to_global(cells[idx]), route.facings[k], unit.x * 0.3, COLOR_FACING)
+
 	var ghost := route.cell_at_step(preview_step)
 	overlay.draw_rect(_cell_rect(xf, ghost, 0.15), COLOR_GHOST, true)
 	overlay.draw_rect(_cell_rect(xf, ghost, 0.15), COLOR_GHOST.lightened(0.4), false, 2.0)
+	# Which way the character faces at the previewed step.
+	var start := Vector2i.DOWN
+	var body := follower.get_parent()
+	if body and "start_facing" in body:
+		start = body.get("start_facing")
+	_draw_arrow(overlay, xf * follower.cell_to_global(ghost), route.facing_after(preview_step, start), unit.x * 0.42, COLOR_GHOST.lightened(0.6))
+
+
+func _draw_arrow(overlay: Control, center: Vector2, direction: Vector2i, length: float, color: Color) -> void:
+	if direction == Vector2i.ZERO:
+		return
+	var d := Vector2(direction).normalized()
+	var tip := center + d * length
+	var side := Vector2(-d.y, d.x) * length * 0.35
+	overlay.draw_line(center, tip, color, 3.0)
+	overlay.draw_colored_polygon(PackedVector2Array([tip + d * 4.0, tip - d * length * 0.35 + side, tip - d * length * 0.35 - side]), color)

@@ -60,6 +60,19 @@ func _init() -> void:
 	check(r.note_at_step(2) == "opens the shop" and r.note_at_step(1) == "", "notes lookup")
 	check(r.summary("res://data/routes/x.tres").contains("step 2 at cell (3, 1): opens the shop"), "summary lists notes")
 
+	var walkway: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 0), Vector2i(1, 1)]
+	r.cells = walkway
+	r.notes = {}
+	r.facings = {2: Vector2i.UP}
+	check(r.facing_at_step(2) == Vector2i.UP and r.facing_at_step(1) == Vector2i.ZERO, "facings lookup")
+	check(r.facing_after(0, Vector2i.LEFT) == Vector2i.LEFT, "facing before any move is the start facing")
+	check(r.facing_after(1) == Vector2i.RIGHT, "faces the way it walked")
+	check(r.facing_after(2) == Vector2i.UP, "a turn overrides it")
+	check(r.facing_after(3) == Vector2i.DOWN, "the next move faces the new way")
+	check(r.summary().contains("step 2 at cell (1, 0): faces up"), "summary lists turns")
+	r.loop_mode = RouteDataScript.LoopMode.REPEAT
+	check(r.facing_at_step(6) == Vector2i.UP, "repeat: turns repeat with the route")
+
 	if failures == 0:
 		print("All RouteData tests passed.")
 	else:

@@ -22,6 +22,7 @@ var _info: Label
 var _note_edit: LineEdit
 var _note_btn: Button
 var _copy_btn: Button
+var _face_btns: Array[Button] = []
 var _timer: Timer
 var _updating := false
 
@@ -39,7 +40,7 @@ func _init() -> void:
 	_new_btn = _button(row1, "New route", func(): plugin.call("create_route"))
 	_draw_btn = _button(row1, "Draw", func(): plugin.call("set_drawing", _draw_btn.button_pressed))
 	_draw_btn.toggle_mode = true
-	_draw_btn.tooltip_text = "Left-click a cell: walk there one step at a time.\nClick the last cell again: wait one step.\nRight-click: remove the last step.\nEsc: stop drawing. Ctrl+Z undoes."
+	_draw_btn.tooltip_text = "Left-click a cell: walk there one step at a time.\nClick the last cell again: wait one step.\nRight-click: remove the last step.\nArrow keys: turn to face that way at the last step.\nEsc: stop drawing. Ctrl+Z undoes."
 
 	_diag = CheckBox.new()
 	_diag.text = "Allow diagonal moves"
@@ -117,6 +118,19 @@ func _init() -> void:
 	row5.add_child(_note_edit)
 	_note_btn = _button(row5, "Set", func(): plugin.call("set_note", _note_edit.text))
 
+	var face_row := HBoxContainer.new()
+	add_child(face_row)
+	var face_label := Label.new()
+	face_label.text = "Turn:"
+	face_label.tooltip_text = "Make the character face this way at the previewed step.
+While drawing, the arrow keys do the same for the last step."
+	face_row.add_child(face_label)
+	for pair in [["↑", Vector2i.UP], ["↓", Vector2i.DOWN], ["←", Vector2i.LEFT], ["→", Vector2i.RIGHT], ["None", Vector2i.ZERO]]:
+		var dir: Vector2i = pair[1]
+		var b := _button(face_row, pair[0], func(): plugin.call("set_facing", dir))
+		b.tooltip_text = "Remove the turn at this step" if dir == Vector2i.ZERO else "Face %s at this step" % RouteData.direction_name(dir)
+		_face_btns.append(b)
+
 	add_child(HSeparator.new())
 	_copy_btn = _button(self, "Copy summary for wiki", func():
 		var text: String = plugin.call("copy_summary")
@@ -174,6 +188,8 @@ func refresh() -> void:
 			(c as Range).editable = has_r
 		elif c is LineEdit:
 			(c as LineEdit).editable = has_r
+	for b in _face_btns:
+		b.disabled = not has_r
 	_wait_btn.disabled = not has_f
 
 	if has_r:
@@ -204,6 +220,9 @@ func refresh_info() -> void:
 		lines.append("Route length: %d steps" % route.length())
 		if not route.is_empty():
 			lines.append("Step %d: cell %s" % [step, route.cell_at_step(step)])
+			var turn := route.facing_at_step(step)
+			if turn != Vector2i.ZERO:
+				lines.append("Turns to face %s" % RouteData.direction_name(turn))
 		var note := route.note_at_step(step)
 		if note != "":
 			lines.append("Note: %s" % note)

@@ -14,11 +14,14 @@ stats: {}
 personality: "Light-hearted and happy. Likes everyone in Stillbrook."
 arc: "None: she is the same in every loop."
 voice_notes: "If hit: \"Why?\" / \"What did I do?\""
-route_resource: ""
+route_resource: "res://data/routes/stillbrook__veronica.tres"
 schedule:
   - step: 0
     location: "[[starting-town]]"
     activity: "in the kitchen at home, cooking breakfast"
+  - step: 1
+    location: "[[starting-town]]"
+    activity: "steps 1-61, then the route repeats: around the house and out to its east side, stopping at a few spots; starts at cell (27, 11), ends at (30, 11), then starts again (see the route file)"
 vision: {}
 weaknesses: []
 loot: []
@@ -61,7 +64,8 @@ None. She is the same in every loop and has no connection to the broken time ([[
 
 ## Daily route and loop knowledge
 - **Step 0:** in the kitchen, cooking breakfast.
-- **Rest of the loop, until the end:** chores in and around the house: cooking, cleaning, tending the flowers outside. The order and step timing aren't set yet. Draw them with the Route Editor and link the file in `route_resource`.
+- **Rest of the loop, until the end:** chores in and around the house: cooking, cleaning, tending the flowers outside. Which stop is which chore isn't set yet.
+- **Route (drawn by the owner, 2026-11-28):** `data/routes/stillbrook__veronica.tres`, 62 steps, repeating. She starts in the kitchen at cell (27, 11), moves around the house, goes out to its east side (cells around (34, 8) to (35, 11)) with short waits, and comes back to (30, 11). Compiled from the route summary in the pitch; the route file is the source of truth.
 - **Reacts to the player:** asks what's wrong if she gets no morning kiss. If attacked, she backs away crying, then **cowers in a corner and never goes back to her chores** that loop. If the player then leaves town and comes back, **she is gone from the house**. So she is a non-hostile NPC who reacts to the player ([[deterministic-world]]).
 - **Loop knowledge:** the player can learn all her conversations.
 - **Chores:** she will give small chore quests, because Seth is just living a normal life. To be written up later.
@@ -76,3 +80,5 @@ Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + 
 ## Open questions
 - Which chores does she give? To be written up.
 - Where does she go after the player leaves town and comes back? Is she somewhere the player can find her?
+- Her route repeats, but its last cell (30, 11) is 3 cells from its first (27, 11), so she jumps back to the kitchen each time it starts again. Add the walk back, or set it to "Stay put" at the end? The step 0 note in the route still says "placeholder route".
+- Which stops on her route are which chores?

@@ -26,7 +26,7 @@ enum State { FOLLOW, CHASE, RETURN }
 @export var move_time := 0.32
 ## sprites.json written by tools/import_pixellab_character.py (idle and walk frames).
 @export_file("*.json") var sprite_data_path := ""
-## Which way it faces before its first move.
+## Which way it faces before its first move (unless its route turns it at step 0).
 @export var start_facing := Vector2i.DOWN
 
 @export_group("Combat")
@@ -107,6 +107,10 @@ func place_at_step(step: int) -> void:
 	state = State.FOLLOW
 	cell = cell_at(step)
 	global_position = follower.cell_to_global(cell)
+	var r := route()
+	facing = r.facing_after(step, start_facing) if r and not r.is_empty() else start_facing
+	_show("idle", 0)
+	queue_redraw()
 
 
 ## One world turn. If the player stands on the next cell the NPC is blocked: it
@@ -121,9 +125,23 @@ func take_turn(step: int, player_cell: Vector2i, animate := true) -> void:
 	if target == player_cell and target != cell:
 		delay += 1
 		return
-	if target == cell:
+	if target != cell:
+		_move_to(target, animate)
+	_turn_as_planned(step)
+
+
+## Turn the way the route says at this step (Route Editor turns), if it says one.
+func _turn_as_planned(step: int) -> void:
+	var r := route()
+	if r == null or r.is_empty():
 		return
-	_move_to(target, animate)
+	var turn := r.facing_at_step(step - delay)
+	if turn == Vector2i.ZERO or turn == facing:
+		return
+	facing = turn
+	if _frames_tween == null or not _frames_tween.is_running():
+		_show("idle", 0)  # a walk that's playing shows the new facing when it ends
+	queue_redraw()
 
 
 ## Chasing, attacking or walking back. Returns false when it's just on its route.
@@ -226,12 +244,13 @@ func die(animate := true) -> void:
 		hide()
 
 
-func _show(anim: String, index: int) -> void:
+func _show(anim: String, index: int, direction := Vector2i.ZERO) -> void:
 	if _body == null:
 		return
-	var frames: Array = sprites.strip(anim, facing).get("frames", [])
+	var dir := facing if direction == Vector2i.ZERO else direction
+	var frames: Array = sprites.strip(anim, dir).get("frames", [])
 	if frames.is_empty():
-		frames = sprites.strip("idle", facing).get("frames", [])
+		frames = sprites.strip("idle", dir).get("frames", [])
 	if not frames.is_empty():
 		_body.texture = frames[clampi(index, 0, frames.size() - 1)]
 
@@ -241,12 +260,13 @@ func _play_walk() -> void:
 		return
 	if _frames_tween:
 		_frames_tween.kill()
-	var n := sprites.frame_count("walk", facing)
-	_show("walk", 0)
+	var dir := facing
+	var n := sprites.frame_count("walk", dir)
+	_show("walk", 0, dir)
 	_frames_tween = create_tween()
 	for i in range(1, n):
 		_frames_tween.tween_interval(move_time / n)
-		_frames_tween.tween_callback(_show.bind("walk", i))
+		_frames_tween.tween_callback(_show.bind("walk", i, dir))
 	_frames_tween.tween_interval(move_time / maxi(n, 1))
 	_frames_tween.tween_callback(_show.bind("idle", 0))
 

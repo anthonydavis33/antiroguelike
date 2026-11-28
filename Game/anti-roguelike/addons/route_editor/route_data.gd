@@ -38,6 +38,14 @@ enum LoopMode {
 		notes = value
 		emit_changed()
 
+## Optional turns: the way the character faces at particular steps, e.g. {7: Vector2i.LEFT}.
+## Keys are route steps (indices into `cells`), values are one of the four directions.
+## Without one, a character faces the way it last walked.
+@export var facings: Dictionary = {}:
+	set(value):
+		facings = value
+		emit_changed()
+
 
 func length() -> int:
 	return cells.size()
@@ -74,6 +82,49 @@ func cell_at_step(step: int) -> Vector2i:
 ## Note for a step, or "" if none.
 func note_at_step(step: int) -> String:
 	return str(notes.get(step, ""))
+
+
+## The turn set for a world step (following `loop_mode`), or Vector2i.ZERO if none.
+func facing_at_step(step: int) -> Vector2i:
+	var i := index_at_step(step)
+	return facings.get(i, Vector2i.ZERO) if i >= 0 else Vector2i.ZERO
+
+
+## The way the character faces at a world step: the direction of its last move,
+## overridden by any turn set on the way. `start` is used before it first moves.
+func facing_after(step: int, start: Vector2i = Vector2i.DOWN) -> Vector2i:
+	var f := start
+	if cells.is_empty():
+		return f
+	var prev := cell_at_step(0)
+	for s in range(0, maxi(step, 0) + 1):
+		var c := cell_at_step(s)
+		if c != prev:
+			f = direction_of(c - prev)
+		var turn := facing_at_step(s)
+		if turn != Vector2i.ZERO:
+			f = turn
+		prev = c
+	return f
+
+
+## One of the four directions closest to a move (larger axis wins).
+static func direction_of(delta: Vector2i) -> Vector2i:
+	if delta == Vector2i.ZERO:
+		return Vector2i.ZERO
+	if absi(delta.x) >= absi(delta.y):
+		return Vector2i(signi(delta.x), 0)
+	return Vector2i(0, signi(delta.y))
+
+
+## A direction as a word ("up", "down", "left", "right").
+static func direction_name(d: Vector2i) -> String:
+	match d:
+		Vector2i.UP: return "up"
+		Vector2i.DOWN: return "down"
+		Vector2i.LEFT: return "left"
+		Vector2i.RIGHT: return "right"
+	return str(d)
 
 
 ## Step indices where the character would jump more than one cell
@@ -126,8 +177,16 @@ func summary(route_path: String = "") -> String:
 	if not cells.is_empty():
 		lines.append("Starts at cell %s, ends at cell %s." % [cells[0], cells[-1]])
 	var keys := notes.keys()
+	for k in facings.keys():
+		if not keys.has(k):
+			keys.append(k)
 	keys.sort()
 	for k in keys:
 		var step := int(k)
-		lines.append("- step %d at cell %s: %s" % [step, cell_at_step(step), notes[k]])
+		var parts: PackedStringArray = []
+		if facings.has(k):
+			parts.append("faces %s" % direction_name(facings[k]))
+		if notes.has(k):
+			parts.append(str(notes[k]))
+		lines.append("- step %d at cell %s: %s" % [step, cell_at_step(step), "; ".join(parts)])
 	return "\n".join(lines)

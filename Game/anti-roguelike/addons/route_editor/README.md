@@ -25,12 +25,13 @@ Select the character (or its RouteFollower). The **Route Editor** dock is on the
 | Wait several steps | **Add wait** with the number of steps. |
 | Undo the last step | Right-click, **Remove last**, or Ctrl+Z. |
 | Stop drawing | Esc, or toggle **Draw** off. |
+| Turn to face a way | Scrub to the step and press **Turn: ↑ ↓ ← →** (**None** removes it). While drawing, the arrow keys turn at the last step. The character keeps facing that way until its next move. |
 | Label a step | Scrub to the step, type a note ("opens the shop") and press **Set**. |
 | After the end | *Stay put*, *Repeat (patrol)* or *Walk back and forth*. |
 | Preview | Drag the **Preview** slider, or press **Play**. A green box shows where the character is. |
 | Share with the wiki | **Copy summary for wiki**, then paste it into a raw note or the character's wiki page. |
 
-On the map: the blue line is the path, small white dots are steps, orange dots are waits (labelled `from-to`), yellow squares are notes, and red segments are jumps of more than one cell (the dock lists them).
+On the map: the blue line is the path, small white dots are steps, orange dots are waits (labelled `from-to`), pink arrows are turns, the arrow in the green preview box is which way the character faces, yellow squares are notes, and red segments are jumps of more than one cell (the dock lists them).
 
 Every change is saved to the route's `.tres` file immediately and can be undone.
 

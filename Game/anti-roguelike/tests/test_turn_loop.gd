@@ -129,6 +129,19 @@ func _initialize() -> void:
 	check(preview.next_direction(trina, 0) == Vector2i.RIGHT, "arrow points where she goes next")
 	check(preview.preview_for(veronica, 0).is_empty(), "an unseen NPC's path stays unknown")
 
+	# Route turns (Route Editor): Trina turns to face up at route step 3, after her move to (11,3).
+	var turned: RouteData = trina.route().duplicate()
+	turned.facings = {3: Vector2i.UP}
+	trina.follower.route = turned
+	trina.place_at_step(0)
+	seth.cell = Vector2i(7, 6)
+	tm.advance(3)
+	check(trina.cell == Vector2i(11, 3) and trina.facing == Vector2i.UP, "an NPC turns the way its route says (facing %s)" % trina.facing)
+	tm.advance(1)
+	check(trina.facing == Vector2i.RIGHT, "and faces where it walks again on its next move")
+	trina.place_at_step(3)
+	check(trina.facing == Vector2i.UP, "placing it mid-route restores the turn")
+
 	LoopState.reset()
 	print("%d failure(s)" % failures)
 	quit(1 if failures else 0)

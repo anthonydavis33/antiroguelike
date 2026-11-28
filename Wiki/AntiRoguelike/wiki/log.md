@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-28 — ingest — Veronica's route; route turns
+- **Base commit:** ea41b17
+- **Raw sources:** raw/character-pitches/Pitch-Veronica.md (route summary)
+- **Pages created:** none
+- **Pages updated:** [[veronica]] (route_resource, schedule, route open questions)
+- **Code:** Route Editor turns (a character can be set to face a direction at any route step; NPCs turn in game)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 2 on [[veronica]] (route wraps with a jump; which stops are which chores)
+
 ## 2026-11-28 — ingest — Melee combat
 - **Base commit:** 2d6463f
 - **Raw sources:** raw/gdd.md (Combat, Stats), raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md; chat 2026-11-28 (bump to attack; anyone can be attacked on purpose)
