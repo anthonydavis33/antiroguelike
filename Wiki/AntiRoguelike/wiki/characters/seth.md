@@ -36,7 +36,7 @@ art:
     - Game/anti-roguelike/art/characters/seth/boxers_north.png
     - Game/anti-roguelike/art/characters/seth/boxers_west.png
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Seth.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-28
 ---
 
 # Seth
@@ -56,7 +56,7 @@ Goofy, but stern on serious topics; someone you can picture as a great father fi
 - Dislikes bandits and anyone threatening the town.
 
 ## Abilities and stats
-Fights with whatever is equipped ([[combat]], [[inventory-and-equipment]]). No stats yet.
+Fights with whatever is equipped ([[combat]], [[inventory-and-equipment]]). **Draft (2026-11-28, placeholders):** fights with his fists (1 bludgeoning damage) until there is an inventory; 20 HP, dodge 5%, crit 5%, strength, agility, intelligence and luck all 1 (`data/combat/seth.tres`).
 
 ## Story arc
 Caught in the [[time-loop]]. He notices it after he first dies and wakes up in his bed again. Across loops he learns about the world, uncovers why time is broken ([[broken-time]]), and tries to put it right.

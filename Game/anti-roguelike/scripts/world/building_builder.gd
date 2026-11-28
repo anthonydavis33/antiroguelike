@@ -72,6 +72,7 @@ func _ready() -> void:
 			paint_layer.visible = false
 		if watch is GridPlayer:
 			(watch as GridPlayer).move_rules.append(is_move_blocked)
+		add_to_group(&"sight_rules")
 	# Deferred: wall_parent may still be setting up its own children.
 	_queue_rebuild()
 
@@ -123,6 +124,19 @@ func is_move_blocked(from: Vector2i, to: Vector2i) -> bool:
 	if b >= 0 and not _has_door(b, to, -step):
 		return true
 	return false
+
+
+## Walls block sight too (doorways don't). For a diagonal look, sight passes if
+## either way around the corner is open.
+func blocks_sight_between(from: Vector2i, to: Vector2i) -> bool:
+	var d := to - from
+	if d.x == 0 or d.y == 0:
+		return is_move_blocked(from, to)
+	var via_x := from + Vector2i(d.x, 0)
+	var via_y := from + Vector2i(0, d.y)
+	var open_x := not is_move_blocked(from, via_x) and not is_move_blocked(via_x, to)
+	var open_y := not is_move_blocked(from, via_y) and not is_move_blocked(via_y, to)
+	return not (open_x or open_y)
 
 
 func _has_door(b: int, cell: Vector2i, dir: Vector2i) -> bool:

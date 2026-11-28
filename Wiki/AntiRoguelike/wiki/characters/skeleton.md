@@ -50,7 +50,7 @@ None.
 ## Abilities and stats
 - Melee only for the first playable ([[combat]]).
 - **Weak to bludgeoning.**
-- No numbers yet.
+- **Draft numbers in Godot** (`data/combat/skeleton.tres`, placeholders): 8 HP, defence 1, dodge 5%, crit 5%, a "rusty sword" for 2 slashing damage. Sees 5 cells in a 90-degree cone; gives up a chase after 3 steps out of sight and walks back to its route. Seth's fists take it down in 4 hits.
 
 ## Story arc
 None; no connection to the broken time.
@@ -68,7 +68,8 @@ Mostly bones, maybe some tattered clothing. Variety comes from colour variations
 - Three skeletons walk placeholder patrols in [[first-cave]].
 
 ## Open questions
-- Stats for the melee skeleton (HP, defence, dodge, damage)?
-- Vision cone size?
+- Stats for the melee skeleton (HP, defence, dodge, damage)? Draft numbers above.
+- Vision cone size? (Draft: 90 degrees, 5 cells.)
+- What does it attack with? (Draft: "rusty sword", slashing.)
 - What does it drop?
 - Confirm the `visual_description` (written from the pitch's art notes), and which parts vary between skeletons.

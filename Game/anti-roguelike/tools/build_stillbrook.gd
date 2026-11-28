@@ -346,6 +346,7 @@ func _npc(owner_node: Node, parent: Node, node_name: String, id: StringName, sho
 	npc.display_name = shown
 	npc.color = color
 	npc.sprite_data_path = "res://art/characters/%s/sprites.json" % art
+	npc.stats = load("res://data/combat/%s.tres" % art)
 	_add(owner_node, parent, npc)
 	var f := RouteFollower.new()
 	f.name = "RouteFollower"

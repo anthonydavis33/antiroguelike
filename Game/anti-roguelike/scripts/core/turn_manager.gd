@@ -19,6 +19,18 @@ signal catastrophe_started
 signal overrun
 ## Emitted just before the scene restarts for the next loop.
 signal loop_ending
+## Emitted when the player is killed in combat (the day then restarts, as after an overrun).
+signal player_died
+## A line for the combat log.
+signal combat_message(text: String)
+
+## Nodes in this group can block sight: blocks_sight(cell) and/or
+## blocks_sight_between(from, to) (GroundAutotiler, BuildingBuilder).
+const SIGHT_RULES_GROUP := &"sight_rules"
+## Props in this group block sight on the cell they stand on (trees).
+const BLOCKS_SIGHT_GROUP := &"blocks_sight"
+## How many cells an enemy searches for a way to its goal.
+const PATH_SEARCH_LIMIT := 400
 
 @export var player: GridPlayer
 ## Steps in a day before the catastrophe. 100 for now (wiki: time-loop).
@@ -43,6 +55,7 @@ signal loop_ending
 var step := 0
 var catastrophe_happened := false
 var is_over := false
+var combat_hud: CombatHud
 var _travelling := false
 
 
@@ -50,10 +63,26 @@ func _ready() -> void:
 	step = DayState.step
 	if player:
 		player.stepped.connect(_on_player_acted)
+		player.bumped.connect(_on_player_bumped)
+		player.attack_requested.connect(_on_attack_requested)
 		player.is_blocked = is_cell_occupied
 		_place_arriving_player()
+		if player.stats:
+			if DayState.player_hp >= 0:
+				player.hp = DayState.player_hp
+			combat_hud = CombatHud.new()
+			combat_hud.name = "CombatHud"
+			combat_hud.turn_manager = self
+			add_child(combat_hud)
+			combat_message.connect(combat_hud.add_line)
 	for npc in npcs():
+		npc.world = self
 		npc.place_at_step(step)
+		var key := _npc_key(npc)
+		if DayState.dead.has(key):
+			npc.die(false)
+		elif DayState.npc_hp.has(key):
+			npc.hp = DayState.npc_hp[key]
 	_observe()
 	steps_changed.emit(step, steps_left())
 	if step >= step_budget:
@@ -90,8 +119,13 @@ func travel(scene_path: String, arrival: StringName) -> void:
 	_travelling = true
 	if player:
 		player.input_enabled = false
+		if player.stats:
+			DayState.player_hp = player.hp
 	DayState.step = step
 	DayState.arrival = arrival
+	for npc in npcs():
+		if npc.stats and npc.hp < npc.stats.max_hp:
+			DayState.npc_hp[_npc_key(npc)] = npc.hp
 	get_tree().change_scene_to_file.call_deferred(scene_path)
 
 
@@ -131,6 +165,10 @@ func advance(cost: int = 1) -> void:
 		var last := i == cost - 1
 		for npc in npcs():
 			npc.take_turn(step, player.cell if player else Vector2i(-9999, -9999), last)
+			if is_over:
+				break
+		if is_over:
+			break
 		_observe()
 		if not catastrophe_happened and step >= step_budget:
 			catastrophe_happened = true
@@ -153,6 +191,270 @@ func _observe() -> void:
 		var d := (npc.cell - player.cell).abs()
 		if d.x <= sight_half_extents.x and d.y <= sight_half_extents.y:
 			LoopState.mark_seen(npc.npc_id)
+
+
+# --- Combat -----------------------------------------------------------------
+
+## The living NPC on [param c], or null.
+func npc_at(c: Vector2i) -> RouteNPC:
+	for npc in npcs():
+		if npc.cell == c:
+			return npc
+	return null
+
+
+func _npc_key(npc: RouteNPC) -> String:
+	var scene := get_parent().scene_file_path if get_parent() else ""
+	return DayState.npc_key(scene, npc.npc_id)
+
+
+## Walking into a hostile NPC attacks it.
+func _on_player_bumped(target: Vector2i) -> void:
+	var npc := npc_at(target)
+	if npc and npc.hostile and not is_over:
+		player_attack(target)
+
+
+func _on_attack_requested(target: Vector2i) -> void:
+	if not is_over:
+		player_attack(target)
+
+
+## The player attacks the cell [param target] (next to them). Costs one step; then
+## the world takes its turn.
+func player_attack(target: Vector2i) -> void:
+	if player == null or player.stats == null or player.moving:
+		return
+	var npc := npc_at(target)
+	if npc == null:
+		combat_message.emit("You swing at nothing.")
+	elif npc.stats == null:
+		combat_message.emit("You can't hurt %s." % _the(npc))
+	else:
+		var r := Combat.resolve(player.stats, npc.stats)
+		var kind := npc.stats.kind
+		LoopState.learn(kind, "hp")
+		var what := _the(npc)
+		if r.dodged:
+			combat_message.emit("%s dodges your %s." % [_cap(what), player.stats.attack_name])
+			_float(npc.global_position, "dodge", Color(0.8, 0.85, 1.0))
+		else:
+			LoopState.learn(kind, "defense")
+			var extra := ""
+			if r.note == "vulnerable":
+				LoopState.learn(kind, "weak", r.type)
+				extra = " Weak to %s!" % r.type
+			elif r.note == "immune":
+				LoopState.learn(kind, "immune", r.type)
+				extra = " Immune to %s." % r.type
+			var crit := "Critical! " if r.crit else ""
+			combat_message.emit("%sYou hit %s with your %s for %d.%s" % [crit, what, player.stats.attack_name, r.damage, extra])
+			_float(npc.global_position, ("%d!" if r.crit else "%d") % r.damage, Color(1, 0.9, 0.4) if r.crit else Color.WHITE)
+		if npc.take_hit(r):
+			DayState.dead[_npc_key(npc)] = true
+			DayState.npc_hp.erase(_npc_key(npc))
+			combat_message.emit("%s falls." % _cap(what))
+		elif not npc.hostile and not r.dodged:
+			combat_message.emit("%s cries out in pain." % _cap(what))
+	player.spend_attack(target - player.cell)
+
+
+## [param npc] attacks the player (it is next to them).
+func npc_attack(npc: RouteNPC) -> void:
+	if player == null or player.stats == null or is_over:
+		return
+	npc.lunge(player.cell - npc.cell)
+	var r := Combat.resolve(npc.stats, player.stats)
+	if r.dodged:
+		combat_message.emit("You dodge %s." % _the(npc))
+		_float(player.global_position, "dodge", Color(0.8, 0.85, 1.0))
+	else:
+		LoopState.learn(npc.stats.kind, "attack")
+		player.hp = maxi(0, player.hp - int(r.damage))
+		var crit := "Critical! " if r.crit else ""
+		combat_message.emit("%s%s hits you with its %s for %d." % [crit, _cap(_the(npc)), npc.stats.attack_name, r.damage])
+		_float(player.global_position, ("-%d!" if r.crit else "-%d") % r.damage, Color(1, 0.45, 0.4))
+	if combat_hud:
+		combat_hud.refresh()
+	if player.hp <= 0:
+		_killed()
+
+
+## "the skeleton" for creatures, just the name for named characters (Veronica).
+func _the(npc: RouteNPC) -> String:
+	var n := npc.display_name if npc.display_name else str(npc.npc_id)
+	if npc.stats and npc.stats.named:
+		return n
+	return "the " + n.to_lower()
+
+
+func _cap(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
+
+
+## Text floating up from [param at] (world position): damage, "dodge".
+func _float(at: Vector2, text: String, col: Color) -> void:
+	var host := get_parent() as Node2D
+	if host == null:
+		return
+	var l := Label.new()
+	l.text = text
+	l.z_index = 40
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.1))
+	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_font_size_override("font_size", 22)
+	host.add_child(l)
+	l.global_position = at + Vector2(-12, -96)
+	var t := l.create_tween()
+	t.tween_property(l, "position:y", l.position.y - 28, 0.8)
+	t.parallel().tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.3)
+	t.tween_callback(l.queue_free)
+
+
+func _killed() -> void:
+	if is_over:
+		return
+	is_over = true
+	player.input_enabled = false
+	combat_message.emit("You die.")
+	player_died.emit()
+	if auto_restart:
+		await get_tree().create_timer(restart_delay).timeout
+		restart_loop()
+
+
+# --- Sight and enemy movement ----------------------------------------------
+
+## True if [param npc] can see [param target]: in the cone in front of it, within its
+## vision range, with nothing blocking sight. It also senses anyone right next to it.
+func can_see(npc: RouteNPC, target: Vector2i) -> bool:
+	var d := target - npc.cell
+	if d == Vector2i.ZERO:
+		return false
+	if absi(d.x) + absi(d.y) == 1:
+		return not _sight_blocked_between(npc.cell, target)
+	if not _in_cone(npc, d):
+		return false
+	return has_line_of_sight(npc.cell, target)
+
+
+## In the vision cone: within range, in front, at most as far to the side as ahead (90 degrees).
+func _in_cone(npc: RouteNPC, d: Vector2i) -> bool:
+	if Vector2(d).length() > npc.vision_range + 0.01:
+		return false
+	var f := npc.facing
+	var forward := d.x * f.x + d.y * f.y
+	var lateral := absi(d.x * f.y - d.y * f.x)
+	return forward >= 1 and lateral <= forward
+
+
+## Every cell [param npc] can see right now (for showing its vision).
+func vision_cells(npc: RouteNPC) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var r := npc.vision_range
+	for y in range(-r, r + 1):
+		for x in range(-r, r + 1):
+			var c := npc.cell + Vector2i(x, y)
+			if player and player.bounds.size != Vector2i.ZERO and not player.bounds.has_point(c):
+				continue
+			if _in_cone(npc, Vector2i(x, y)) and not _blocks_sight(c) and has_line_of_sight(npc.cell, c):
+				out.append(c)
+	return out
+
+
+## True if nothing blocks the straight line from [param a] to [param b].
+func has_line_of_sight(a: Vector2i, b: Vector2i) -> bool:
+	var pts := _line(a, b)
+	for i in range(1, pts.size()):
+		if _sight_blocked_between(pts[i - 1], pts[i]):
+			return false
+		if pts[i] != b and _blocks_sight(pts[i]):
+			return false
+	return true
+
+
+## The cells on a straight line from [param a] to [param b] (Bresenham), both included.
+func _line(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var d := (b - a).abs()
+	var sx := signi(b.x - a.x)
+	var sy := signi(b.y - a.y)
+	var err := d.x - d.y
+	var c := a
+	while true:
+		out.append(c)
+		if c == b:
+			break
+		var e2 := 2 * err
+		if e2 > -d.y:
+			err -= d.y
+			c.x += sx
+		if e2 < d.x:
+			err += d.x
+			c.y += sy
+	return out
+
+
+func _blocks_sight(c: Vector2i) -> bool:
+	for rule in get_tree().get_nodes_in_group(SIGHT_RULES_GROUP):
+		if rule.has_method(&"blocks_sight") and rule.blocks_sight(c):
+			return true
+	for n in get_tree().get_nodes_in_group(BLOCKS_SIGHT_GROUP):
+		var p := n as Node2D
+		if p and p.visible and Vector2i((p.global_position / Vector2(player.cell_size)).floor()) == c:
+			return true
+	return false
+
+
+func _sight_blocked_between(a: Vector2i, b: Vector2i) -> bool:
+	for rule in get_tree().get_nodes_in_group(SIGHT_RULES_GROUP):
+		if rule.has_method(&"blocks_sight_between") and rule.blocks_sight_between(a, b):
+			return true
+	return false
+
+
+## True if an NPC may step from [param a] to the neighbouring cell [param b]: inside the
+## area, no wall, water or rock (the same rules as the player), nobody standing there.
+func npc_can_step(a: Vector2i, b: Vector2i) -> bool:
+	if player:
+		if player.bounds.size != Vector2i.ZERO and not player.bounds.has_point(b):
+			return false
+		if b == player.cell:
+			return false
+		for rule in player.move_rules:
+			if rule.is_valid() and rule.call(a, b):
+				return false
+	return not is_cell_occupied(b)
+
+
+## The next cell on the shortest way for [param npc] toward [param goal] (the goal may
+## be the player's cell). Its own cell if there's no way or the goal is next to it.
+func next_step(npc: RouteNPC, goal: Vector2i) -> Vector2i:
+	var start := npc.cell
+	var came := {start: start}
+	var queue: Array[Vector2i] = [start]
+	var found := false
+	while not queue.is_empty() and not found and came.size() < PATH_SEARCH_LIMIT:
+		var c: Vector2i = queue.pop_front()
+		for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var n: Vector2i = c + d
+			if came.has(n):
+				continue
+			if n == goal and (n == player.cell or npc_can_step(c, n)):
+				came[n] = c
+				found = true
+				break
+			if not npc_can_step(c, n):
+				continue
+			came[n] = c
+			queue.append(n)
+	if not found:
+		return start
+	var cur := goal
+	while came[cur] != start:
+		cur = came[cur]
+	return cur if npc_can_step(start, cur) else start
 
 
 func _die() -> void:

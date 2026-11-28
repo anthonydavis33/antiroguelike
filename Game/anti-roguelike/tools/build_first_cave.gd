@@ -64,6 +64,7 @@ func _initialize() -> void:
 	ground.name = "Ground"
 	ground.tile_set = load("res://art/tilesets/cave/cave_ground.tres")
 	ground.blocked_terrains = [ROCK]
+	ground.sight_blocking_terrains = [ROCK]
 	_add(root_node, root_node, ground)
 	_add(root_node, root_node, paint)
 	ground.paint_layer = paint
@@ -184,6 +185,8 @@ func _npc(owner_node: Node, parent: Node, node_name: String, id: StringName, sho
 	npc.display_name = shown
 	npc.color = color
 	npc.sprite_data_path = "res://art/characters/%s/sprites.json" % art
+	npc.stats = load("res://data/combat/%s.tres" % art.replace("-", "_"))
+	npc.hostile = art == "skeleton"
 	_add(owner_node, parent, npc)
 	var f := RouteFollower.new()
 	f.name = "RouteFollower"

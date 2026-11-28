@@ -6,6 +6,9 @@ extends Node2D
 ## will stand on over the next `steps_ahead` steps, fading out so the step after
 ## the last is invisible, plus an arrow by the NPC pointing where it goes next.
 ## Place it below the characters.
+##
+## For known hostile NPCs it also tints the cells they can see right now (their
+## vision cone, wiki: combat), so an experienced player can sneak past.
 
 @export var turn_manager: TurnManager
 @export var steps_ahead := 10
@@ -26,6 +29,8 @@ func preview_for(npc: RouteNPC, step: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not LoopState.knows_path(npc.npc_id) or npc.route() == null or npc.route().is_empty():
 		return out
+	if npc.state != RouteNPC.State.FOLLOW:
+		return out  # off its route (chasing): the route doesn't say where it goes
 	var seen := {npc.cell: true}
 	for i in range(1, steps_ahead + 1):
 		var c := npc.planned_cell(step + i)
@@ -51,6 +56,12 @@ func _draw() -> void:
 		return
 	var step := turn_manager.step
 	for npc in turn_manager.npcs():
+		if npc.hostile and LoopState.knows_path(npc.npc_id):
+			var vsize := npc.follower.grid_cell_size()
+			for c in turn_manager.vision_cells(npc):
+				var centre := to_local(npc.follower.cell_to_global(c))
+				draw_rect(Rect2(centre - vsize / 2.0, vsize), Color(0.95, 0.25, 0.2, 0.16))
+	for npc in turn_manager.npcs():
 		var size := npc.follower.grid_cell_size()
 		for p: Dictionary in preview_for(npc, step):
 			var centre := to_local(npc.follower.cell_to_global(p.cell))
@@ -58,7 +69,8 @@ func _draw() -> void:
 			var col: Color = npc.color
 			draw_rect(r, Color(col.lightened(0.55), p.alpha * 0.75))
 			draw_rect(r, Color(col.lightened(0.2), p.alpha), false, 3.0)
-		var dir := next_direction(npc, step) if LoopState.knows_path(npc.npc_id) else Vector2i.ZERO
+		var on_route := npc.state == RouteNPC.State.FOLLOW
+		var dir := next_direction(npc, step) if on_route and LoopState.knows_path(npc.npc_id) else Vector2i.ZERO
 		if dir != Vector2i.ZERO:
 			_draw_arrow(to_local(npc.follower.cell_to_global(npc.cell)), Vector2(dir), size, npc.color)
 

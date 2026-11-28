@@ -6,8 +6,16 @@ extends Node2D
 ## TurnManager calls take_turn() once per step. With [member sprite_data_path] set
 ## it shows its sprites (idle, and a walk cycle while moving); without, it draws a
 ## coloured placeholder with the first letter of its name.
+##
+## Combat (wiki: combat): with [member stats] set it has hit points and can be hurt.
+## A [member hostile] one watches a cone in front of it; when it sees the player it
+## leaves its route to chase and attack. If it loses sight of the player for
+## [member give_up_steps] steps it walks back to where it left its route and carries
+## on from there.
 
 const GROUP := &"route_npcs"
+
+enum State { FOLLOW, CHASE, RETURN }
 
 ## Stable id used to remember what the player knows about this NPC across loops.
 @export var npc_id: StringName = &""
@@ -21,11 +29,34 @@ const GROUP := &"route_npcs"
 ## Which way it faces before its first move.
 @export var start_facing := Vector2i.DOWN
 
+@export_group("Combat")
+## Combat numbers (data/combat/*.tres). Empty = can't be hurt.
+@export var stats: CombatStats
+## Attacks the player on sight. Walking into a hostile NPC attacks it.
+@export var hostile := false
+## How far it sees, in cells, in a cone in front of it.
+@export var vision_range := 5
+## Steps without seeing the player before it gives up the chase.
+@export var give_up_steps := 3
+
 var cell := Vector2i.ZERO
 ## Steps this NPC has lost to being blocked. It walks route step (world step - delay),
 ## so after a block it carries on from where it stopped (GDD: Steps).
 var delay := 0
 var facing := Vector2i.DOWN
+## Hit points left.
+var hp := 0
+var dead := false
+var state := State.FOLLOW
+## The area's TurnManager, set by it. Answers what this NPC can see and where it can step.
+var world: TurnManager
+## Steps since it last saw the player while chasing.
+var lost_steps := 0
+var last_seen := Vector2i.ZERO
+## Where and at which route step it left its route to chase.
+var left_cell := Vector2i.ZERO
+var left_route_step := 0
+var overlay: NpcOverlay
 var sprites: CharacterSprites
 var _tween: Tween
 var _frames_tween: Tween
@@ -45,6 +76,11 @@ func _ready() -> void:
 		_body.name = "Body"
 		add_child(_body)
 		_show("idle", 0)
+	if stats:
+		hp = stats.max_hp
+	overlay = NpcOverlay.new()
+	overlay.name = "Overlay"
+	add_child(overlay)
 	place_at_step(0)
 
 
@@ -68,6 +104,7 @@ func place_at_step(step: int) -> void:
 	if follower == null:
 		return
 	delay = 0
+	state = State.FOLLOW
 	cell = cell_at(step)
 	global_position = follower.cell_to_global(cell)
 
@@ -75,12 +112,68 @@ func place_at_step(step: int) -> void:
 ## One world turn. If the player stands on the next cell the NPC is blocked: it
 ## stays put and falls one step behind, then continues its path from there.
 func take_turn(step: int, player_cell: Vector2i, animate := true) -> void:
+	if dead:
+		return
+	if hostile and world and stats and stats.can_attack():
+		if _fight_turn(step, player_cell, animate):
+			return
 	var target := planned_cell(step)
 	if target == player_cell and target != cell:
 		delay += 1
 		return
 	if target == cell:
 		return
+	_move_to(target, animate)
+
+
+## Chasing, attacking or walking back. Returns false when it's just on its route.
+func _fight_turn(step: int, player_cell: Vector2i, animate: bool) -> bool:
+	var sees := world.can_see(self, player_cell)
+	if sees:
+		if state == State.FOLLOW:
+			left_cell = cell
+			left_route_step = step - 1 - delay
+			overlay.alert()
+		state = State.CHASE
+		lost_steps = 0
+		last_seen = player_cell
+	elif state == State.CHASE:
+		lost_steps += 1
+		if lost_steps > give_up_steps:
+			state = State.RETURN
+			overlay.lost()
+	match state:
+		State.CHASE:
+			if (player_cell - cell).abs().x + (player_cell - cell).abs().y == 1:
+				_face(player_cell - cell)
+				world.npc_attack(self)
+				return true
+			_step_toward(last_seen, animate)
+			return true
+		State.RETURN:
+			if cell == left_cell:
+				# Back on its route: carry on from where it left it.
+				state = State.FOLLOW
+				delay = step - left_route_step
+				return false
+			_step_toward(left_cell, animate)
+			return true
+	return false
+
+
+func _step_toward(goal: Vector2i, animate: bool) -> void:
+	var next := world.next_step(self, goal)
+	if next != cell:
+		_move_to(next, animate)
+
+
+func _face(delta: Vector2i) -> void:
+	facing = Vector2i(signi(delta.x), 0) if absi(delta.x) >= absi(delta.y) else Vector2i(0, signi(delta.y))
+	_show("idle", 0)
+	queue_redraw()
+
+
+func _move_to(target: Vector2i, animate: bool) -> void:
 	var delta := target - cell
 	facing = Vector2i(signi(delta.x), 0) if absi(delta.x) >= absi(delta.y) else Vector2i(0, signi(delta.y))
 	cell = target
@@ -95,6 +188,42 @@ func take_turn(step: int, player_cell: Vector2i, animate := true) -> void:
 		global_position = to
 		_show("idle", 0)
 	queue_redraw()
+
+
+## Take a resolved hit (Combat.resolve). Returns true if it died.
+func take_hit(result: Dictionary) -> bool:
+	hp = maxi(0, hp - int(result.damage))
+	overlay.queue_redraw()
+	if result.damage > 0:
+		var t := create_tween()
+		t.tween_property(self, "modulate", Color(1, 0.45, 0.45), 0.08)
+		t.tween_property(self, "modulate", Color.WHITE, 0.2)
+	if hp <= 0:
+		die()
+		return true
+	return false
+
+
+## A short lunge toward the cell it attacks.
+func lunge(direction: Vector2i) -> void:
+	var home := follower.cell_to_global(cell)
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(self, "global_position", home + Vector2(direction) * 14.0, 0.1)
+	_tween.tween_property(self, "global_position", home, 0.18)
+
+
+## Killed: leaves the turn order and fades away.
+func die(animate := true) -> void:
+	dead = true
+	remove_from_group(GROUP)
+	if animate:
+		var t := create_tween()
+		t.tween_property(self, "modulate:a", 0.0, 0.5)
+		t.tween_callback(hide)
+	else:
+		hide()
 
 
 func _show(anim: String, index: int) -> void:

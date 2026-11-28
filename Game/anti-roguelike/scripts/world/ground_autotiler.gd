@@ -36,6 +36,8 @@ const N_SE := TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER
 @export var fallback_terrain := 0
 ## Terrain ids that can't be walked on (Stillbrook: water 3; cave: rock 1).
 @export var blocked_terrains: Array[int] = []
+## Terrain ids that block sight (cave rock). Enemies can't see through them.
+@export var sight_blocking_terrains: Array[int] = []
 ## Movement cells that can be walked on even over blocked terrain: docks, bridges.
 @export var walkable_cells: Array[Vector2i] = []
 ## The player. Its moves are checked against [member blocked_terrains].
@@ -54,6 +56,8 @@ func _ready() -> void:
 			paint_layer.visible = false
 		if watch and not blocked_terrains.is_empty():
 			watch.move_rules.append(is_move_blocked)
+		if not sight_blocking_terrains.is_empty():
+			add_to_group(&"sight_rules")
 	rebuild()
 
 
@@ -65,6 +69,18 @@ func is_cell_blocked(cell: Vector2i) -> bool:
 	for x in per:
 		for y in per:
 			if terrain_at(cell * per + Vector2i(x, y)) in blocked_terrains:
+				return true
+	return false
+
+
+## True if movement cell [param cell] has sight-blocking terrain in it (TurnManager sight).
+func blocks_sight(cell: Vector2i) -> bool:
+	if paint_layer == null or sight_blocking_terrains.is_empty():
+		return false
+	var per := maxi(1, move_cell_size / paint_layer.tile_set.tile_size.x)
+	for x in per:
+		for y in per:
+			if terrain_at(cell * per + Vector2i(x, y)) in sight_blocking_terrains:
 				return true
 	return false
 

@@ -23,7 +23,7 @@ dependencies:
 parameters: {path_preview_steps: 10}
 godot_notes: "LoopState.known_paths; PathPreview (scripts/world/path_preview.gd) draws known NPC paths."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-28
 ---
 
 # Knowledge Progression
@@ -68,7 +68,9 @@ The GDD says "and so on", so this list is open-ended. Each character page record
 Built 2026-11-27 (core prototype):
 - An NPC counts as **seen** when it is within the player's sight (for now a box about the camera's size: 5 cells either side and 3 above and below). At the end of the loop, every NPC seen becomes **known**, and its whole path is shown from the next loop on (GDD: seeing an NPC once gives its entire path for the next loop).
 - `PathPreview` highlights the cells a known NPC will stand on over the next 10 steps. Wait cells appear once. The highlight fades to nothing at the 11th step. An arrow by the NPC shows its next direction.
-- Not built yet: dialogue log, inspect, enemy stats.
+- **Enemy stats (2026-11-28):** hitting an enemy reveals its HP and defence, and its weakness or immunity to the damage type used; being hit reveals its attack. Kept forever, by kind (all skeletons share what you learn). See [[combat]].
+- **Enemy vision (2026-11-28):** from the loop after you've seen a hostile NPC, the cells it can see are tinted red.
+- Not built yet: dialogue log, inspect.
 
 ## Open questions
 - Does inspecting cost steps?

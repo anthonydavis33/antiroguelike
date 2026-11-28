@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CombatStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/combat_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+kind = &"skeleton"
+max_hp = 8
+defense = 1
+dodge = 5
+crit = 5
+attack_name = "rusty sword"
+attack_damage = 2
+damage_type = &"slashing"
+vulnerabilities = Array[StringName]([&"bludgeoning"])

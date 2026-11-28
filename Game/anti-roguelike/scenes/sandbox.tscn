@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://scripts/world/path_preview.gd" id="9_preview"]
 [ext_resource type="Script" path="res://scripts/ui/loop_hud.gd" id="10_loophud"]
 [ext_resource type="Script" path="res://scripts/world/area_exit.gd" id="11_exit"]
+[ext_resource type="Resource" path="res://data/combat/veronica.tres" id="90_ver"]
+[ext_resource type="Resource" path="res://data/combat/trina.tres" id="91_tri"]
 
 [node name="Sandbox" type="Node2D"]
 
@@ -37,6 +39,7 @@ npc_id = &"veronica"
 sprite_data_path = "res://art/characters/veronica/sprites.json"
 display_name = "Veronica"
 color = Color(0.78, 0.42, 0.32, 1)
+stats = ExtResource("90_ver")
 
 [node name="RouteFollower" type="Node" parent="Actors/Veronica"]
 script = ExtResource("6_follower")
@@ -48,6 +51,7 @@ npc_id = &"trina"
 sprite_data_path = "res://art/characters/trina/sprites.json"
 display_name = "Trina"
 color = Color(0.95, 0.62, 0.8, 1)
+stats = ExtResource("91_tri")
 
 [node name="RouteFollower" type="Node" parent="Actors/Trina"]
 script = ExtResource("6_follower")

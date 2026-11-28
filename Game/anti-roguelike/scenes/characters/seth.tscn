@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/grid_player.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://art/characters/seth/idle_south.png" id="2_down"]
 [ext_resource type="Shader" path="res://shaders/gear_recolor.gdshader" id="6_shader"]
 [ext_resource type="Script" path="res://scripts/player/character_gear.gd" id="7_gear"]
 [ext_resource type="Texture2D" path="res://art/items/torch.png" id="12_torch"]
+[ext_resource type="Resource" path="res://data/combat/seth.tres" id="20_stats"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gear"]
 resource_local_to_scene = true
@@ -20,6 +21,7 @@ material = SubResource("ShaderMaterial_gear")
 texture = ExtResource("2_down")
 script = ExtResource("1_player")
 sprite_data_path = "res://art/characters/seth/sprites.json"
+stats = ExtResource("20_stats")
 
 [node name="HandR" type="Marker2D" parent="."]
 position = Vector2(-17, 10)

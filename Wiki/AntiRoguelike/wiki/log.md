@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-28 — ingest — Melee combat
+- **Base commit:** 2d6463f
+- **Raw sources:** raw/gdd.md (Combat, Stats), raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md; chat 2026-11-28 (bump to attack; anyone can be attacked on purpose)
+- **Pages created:** none
+- **Pages updated:** [[combat]] (attacking decided; implementation; open questions), [[skeleton]] (draft numbers), [[seth]] (fists, draft stats), [[knowledge-progression]] (enemy stats and vision)
+- **Code:** CombatStats, Combat rules, bump and Shift attacks, enemy vision cone and line of sight, chase / give up / return to route, killing and dying, HP across areas, the dead stay dead for the day, known stats, combat HUD and health bars, vision shown on later loops; tests/test_combat.gd, tests/capture_combat.gd
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 3 on [[combat]] (fixed damage, fists, friendly NPC reactions); placeholders marked
+
 ## 2026-11-28 — ingest — Stillbrook decisions
 - **Base commit:** fb9e366
 - **Raw sources:** chat 2026-11-28 (Seth's house placement confirmed; Trina's family lives in House 1; other houses empty until the core loop is done; north doors with dirt paths kept; places are representational for now)

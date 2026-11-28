@@ -28,6 +28,7 @@ func _ready() -> void:
 		turn_manager.steps_changed.connect(_on_steps_changed)
 		turn_manager.catastrophe_started.connect(_on_catastrophe)
 		turn_manager.overrun.connect(_on_overrun)
+		turn_manager.player_died.connect(_on_player_died)
 		_on_steps_changed(turn_manager.step, turn_manager.steps_left())
 
 
@@ -48,6 +49,11 @@ func _on_catastrophe() -> void:
 
 func _on_overrun() -> void:
 	show_message("[placeholder] The demons overrun you.", 0.0)
+	create_tween().tween_property(fade, "color:a", 1.0, turn_manager.restart_delay * 0.8)
+
+
+func _on_player_died() -> void:
+	show_message("You died.", 0.0)
 	create_tween().tween_property(fade, "color:a", 1.0, turn_manager.restart_delay * 0.8)
 
 

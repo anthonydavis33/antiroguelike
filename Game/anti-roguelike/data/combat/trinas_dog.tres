@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CombatStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/combat_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+kind = &"trinas_dog"
+named = true
+max_hp = 5
+dodge = 15
+crit = 0
+attack_damage = 0

@@ -19,6 +19,7 @@ rules:
   - "An enemy's stats are unknown on the first fight and are revealed by fighting it."
   - "Dodge and crit are rolled at random on every hit; they are not the same every loop."
   - "Attacks have no miss chance. A hit always lands unless the target dodges, and dodge stays fairly low."
+  - "Melee is bump-to-attack: walking into an enemy attacks it. Anyone, friendly or not, can be attacked on purpose (Shift + direction)."
 inputs: ["player action", "equipped items", "enemy vision"]
 outputs: ["damage", "enemy deaths", "loot drops"]
 dependencies:
@@ -38,9 +39,9 @@ parameters:
   miss_chance: none
   dodge: "percent per hit, kept fairly low"
   mvp: "melee only first"
-godot_notes: ""
+godot_notes: "scripts/combat/ (CombatStats resource, Combat rules, CombatHud, NpcOverlay); data/combat/*.tres placeholder stats; TurnManager resolves attacks, sight and enemy pathing; RouteNPC hostile/vision/chase; tests/test_combat.gd"
 sources: [raw/gdd.md, raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-28
 ---
 
 # Combat
@@ -84,6 +85,10 @@ Usually a **cone**, blocked by sight-blocking objects. Creatures with **tremorse
 ### First playable
 Melee first. The first enemy is the melee [[skeleton]].
 
+### Attacking (decided 2026-11-28)
+- **Bump to attack:** walking into an enemy attacks it, as in ADOM. It costs 1 step.
+- **Anyone can be attacked on purpose** (owner, 2026-11-28): Shift + a direction attacks whoever is there, friends included. Walking into a friendly NPC never attacks it by accident.
+
 ## Inputs and outputs
 - **In:** the player's action and equipped items.
 - **Out:** damage, enemy deaths, loot drops.
@@ -95,10 +100,25 @@ Melee first. The first enemy is the melee [[skeleton]].
 See the stat list in `parameters`. No numbers yet.
 
 ## Implementation notes (Godot)
+Built 2026-11-28 (melee, draft). **All numbers are placeholders**, and three rules below were placeholders the owner didn't answer yet (marked):
+- **Stats** are `CombatStats` resources in `data/combat/` (one per kind: `seth`, `skeleton`, `veronica`, `trina`, `trinas_dog`). Characters link theirs in `stats`. A hostile NPC also has `hostile`, `vision_range` (5) and `give_up_steps` (3).
+- **One hit** (`scripts/combat/combat.gd`): damage = weapon damage + strength (agility for finesse) - defence, at least 0; x2 if vulnerable, 0 if immune. Then the target may dodge (dodge % + 1 per agility + 0.5 per luck); otherwise a crit (crit % + 0.5 per luck) doubles it. **No damage roll** (placeholder rule: only dodge and crit are random, so known stats tell you what a hit does).
+- **Seth fights with his fists** (placeholder until inventory): 1 bludgeoning damage + strength 1. Skeletons are weak to bludgeoning, so each punch does 2 against their defence of 1.
+- **Placeholder numbers:** Seth 20 HP, dodge 5, crit 5, all character stats 1. Skeleton 8 HP, defence 1, dodge 5, crit 5, "rusty sword" 2 slashing. Veronica 6 HP, Trina 4, the dog 5; they don't fight back.
+- **Vision:** a 90-degree cone in front of the enemy, `vision_range` cells long, blocked by cave rock, building walls and trees (props in the `blocks_sight` group). An enemy also senses anyone right next to it.
+- **Chasing:** when a hostile NPC sees the player it leaves its route ("!" above it), walks toward them (shortest way around walls and water) and attacks when next to them. If it can't see the player for `give_up_steps` steps it gives up ("?"), **walks back to the spot where it left its route, and carries on from there** (placeholder rule).
+- **Death:** a killed NPC fades away and stays dead for the rest of the day, even if the player leaves the area and comes back. At 0 HP Seth dies and the loop restarts, as after the demons' overrun. Seth's HP carries between areas during the day.
+- **Knowledge** (kept across loops, `LoopState.known_stats`): hitting an enemy reveals its HP (its health bar shows "?" until then) and defence, and whether it's weak or immune to the damage type used. Being hit reveals its attack.
+- **Showing vision:** from the loop after you've seen a hostile NPC, the cells it can see are tinted red (with its path preview), so you can sneak past. GDD: "vision could be one of the things turned on after loop one".
+- **HUD:** HP and a short combat log (bottom left), floating damage numbers, health bars over hurt or fighting NPCs. Placeholder visuals.
+- Not built yet: loot drops, Trina running to her parents when hurt (and them coming after the player), ranged and magic, weapons and armour from the inventory.
 
 ## Open questions
-- Is there an attack stat, or only damage from the weapon plus character stats? (There is no hit chance.)
-- What are the dodge and crit numbers, and how much do agility and luck add?
+- Is there an attack stat, or only damage from the weapon plus character stats? (There is no hit chance.) The skeleton pitch lists "attack" as something to learn; the draft treats it as the enemy's weapon damage.
+- Fixed damage (draft) or a damage range per weapon?
+- What does Seth fight with before he has an inventory? (Draft: fists.)
+- What are the dodge and crit numbers, and how much do agility and luck add? (Draft: +1 dodge per agility, +0.5 dodge and crit per luck.)
 - What do ranged and magic use up (ammo, mana)? How many tiles wide is the screen?
-- Vision cone width and range per enemy.
-- Once an enemy gives chase, does it ever give up and return to its route?
+- Vision cone width and range per enemy. (Draft: 90 degrees, 5 cells.)
+- Once an enemy gives chase, does it ever give up? (Draft: after 3 steps out of sight it walks back to where it left its route.)
+- What do friendly NPCs do when attacked? (GDD for Trina: she runs to her parents, who come after the player. Not built; for now they just get hurt.)

@@ -12,6 +12,11 @@ static var loop_number := 1
 static var known_paths := {}
 ## NPC ids seen during the current loop. Becomes known when the loop ends.
 static var seen_this_loop := {}
+## What the player has learned about each kind of enemy or NPC by fighting it, by
+## CombatStats.kind: {"hp": true, "defense": true, "attack": true,
+## "weak": {type: true}, "immune": {type: true}}. Learned at once and kept forever
+## (GDD: an enemy's stats are revealed by fighting it).
+static var known_stats := {}
 
 
 ## The step meter is hidden until the second loop (see the wiki's time-loop page).
@@ -27,6 +32,28 @@ static func mark_seen(npc_id: StringName) -> void:
 	seen_this_loop[npc_id] = true
 
 
+static func knows_stat(kind: StringName, what: String) -> bool:
+	return known_stats.get(kind, {}).has(what)
+
+
+## Remember [param what] ("hp", "defense", "attack") about [param kind]. With
+## [param detail], files it under that: learn("skeleton", "weak", &"bludgeoning").
+static func learn(kind: StringName, what: String, detail: StringName = &"") -> bool:
+	if kind == &"":
+		return false
+	var k: Dictionary = known_stats.get_or_add(kind, {})
+	if detail == &"":
+		if k.has(what):
+			return false
+		k[what] = true
+		return true
+	var sub: Dictionary = k.get_or_add(what, {})
+	if sub.has(detail):
+		return false
+	sub[detail] = true
+	return true
+
+
 ## Called when the player dies: lock in this loop's knowledge and start the next day.
 static func end_loop() -> void:
 	for id in seen_this_loop:
@@ -40,3 +67,4 @@ static func reset() -> void:
 	loop_number = 1
 	known_paths.clear()
 	seen_this_loop.clear()
+	known_stats.clear()

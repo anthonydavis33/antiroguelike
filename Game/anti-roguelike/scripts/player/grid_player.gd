@@ -5,7 +5,8 @@ extends Sprite2D
 ## facing direction; standing still shows the idle frame.
 ##
 ## Controls: WASD or the arrow keys (hold to keep walking); Space waits one step;
-## E / Enter interacts (e.g. enters a place on the world map).
+## E / Enter interacts (e.g. enters a place on the world map). Walking into an enemy
+## attacks it; Shift + a direction attacks whatever is there, friend or foe.
 
 ## Emitted after every action that costs a step (a move or a wait). The TurnManager
 ## listens to this to run the world's turn (see the wiki's turn-and-step-system).
@@ -13,6 +14,9 @@ signal stepped(steps_taken: int, cell: Vector2i)
 ## Emitted when the player tries to step onto [param target] and can't (a wall, the
 ## edge of the map...). AreaExit listens to this.
 signal bumped(target: Vector2i)
+## Emitted when the player attacks the cell [param target] on purpose (Shift +
+## direction). The TurnManager resolves it.
+signal attack_requested(target: Vector2i)
 ## Emitted whenever the facing direction changes.
 signal facing_changed(direction: Vector2i)
 ## Emitted whenever a new sprite frame is shown (CharacterGear follows this).
@@ -27,6 +31,7 @@ const DEFAULT_KEYS := {
 	&"move_right": [KEY_D, KEY_RIGHT],
 	&"wait": [KEY_SPACE],
 	&"interact": [KEY_E, KEY_ENTER],
+	&"force_attack": [KEY_SHIFT],
 }
 const ACTION_DIRECTIONS := {
 	&"move_up": Vector2i.UP,
@@ -44,6 +49,8 @@ const ACTION_DIRECTIONS := {
 @export var bounds := Rect2i()
 ## Seconds one step takes, walk cycle included. 0 = jump instantly, no walk frames.
 @export var move_time := 0.32
+## Combat numbers (data/combat/seth.tres). Empty = can't fight or be hurt.
+@export var stats: CombatStats
 
 var sprites: CharacterSprites
 var cell := Vector2i.ZERO
@@ -54,6 +61,8 @@ var current_anim := "idle"
 var current_frame := 0
 ## False while the player can't act (e.g. dead at the end of a loop).
 var input_enabled := true
+## Hit points left. The TurnManager carries them between areas (DayState.player_hp).
+var hp := 0
 ## Optional extra rule for blocked cells, e.g. TurnManager.is_cell_occupied (NPCs).
 var is_blocked: Callable
 ## Rules for walls and terrain between cells: each is (from, to) -> true if blocked,
@@ -69,6 +78,8 @@ func _ready() -> void:
 	sprites = CharacterSprites.load_from(sprite_data_path) if sprite_data_path else CharacterSprites.new()
 	cell = start_cell
 	position = cell_to_position(cell)
+	if stats:
+		hp = stats.max_hp
 	show_frame("idle", 0)
 
 
@@ -81,14 +92,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	for action: StringName in ACTION_DIRECTIONS:
 		if event.is_action_pressed(action):
-			try_move(ACTION_DIRECTIONS[action])
+			if Input.is_action_pressed(&"force_attack"):
+				try_attack(ACTION_DIRECTIONS[action])
+			else:
+				try_move(ACTION_DIRECTIONS[action])
 			get_viewport().set_input_as_handled()
 			return
 
 
 func _process(_delta: float) -> void:
 	# Keep walking while a direction key is held.
-	if moving or not input_enabled:
+	if moving or not input_enabled or Input.is_action_pressed(&"force_attack"):
 		return
 	for action: StringName in ACTION_DIRECTIONS:
 		if Input.is_action_pressed(action):
@@ -125,6 +139,30 @@ func try_move(direction: Vector2i) -> bool:
 		frames_tween.tween_interval(move_time / walk_frames)
 		frames_tween.tween_callback(show_frame.bind("walk", i))
 	return true
+
+
+## Attack the next cell in [param direction] on purpose, whoever is there.
+func try_attack(direction: Vector2i) -> bool:
+	if moving:
+		return false
+	face(direction)
+	attack_requested.emit(cell + direction)
+	return true
+
+
+## Spend one step on an attack toward [param direction]: a quick lunge and back.
+func spend_attack(direction: Vector2i) -> void:
+	face(direction)
+	steps_taken += 1
+	stepped.emit(steps_taken, cell)
+	if move_time <= 0.0:
+		return
+	moving = true
+	var home := cell_to_position(cell)
+	_tween = create_tween()
+	_tween.tween_property(self, "position", home + Vector2(direction) * 14.0, move_time * 0.35)
+	_tween.tween_property(self, "position", home, move_time * 0.65)
+	_tween.finished.connect(func() -> void: moving = false)
 
 
 ## Spend one step standing still. Takes as long as a move, so the world's turn can play out.
