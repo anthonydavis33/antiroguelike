@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-28 — art — Trina smaller, Veronica slimmer, travel to the world map
+- **Base commit:** 0c40dcc
+- **Raw sources:** chat 2026-11-28 (Trina needs to be smaller; Veronica looks too wide; a way to get to the world map)
+- **Pages created:** none
+- **Pages updated:** [[trina]] (redrawn at 48px; height question answered), [[veronica]] (redrawn slimmer), [[world-map]] (playable draft layout), [[world-map-travel]] (implementation), [[first-cave]] (way out), [[turn-and-step-system]] (clock across areas), [[art-style]] (smaller characters), [[index]]
+- **Code:** DayState (clock and arrival across scenes); TurnManager.travel, steps_per_action, wake_scene; AreaExit; WorldMap; GridPlayer.bumped and the interact key (E / Enter); tools/build_world_map.gd; scenes/areas/world_map.tscn (replaces world_map_sample.tscn); exits in the sandbox and the cave; the importer handles 48px characters; tests/test_area_travel.gd
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-11-28 — art — Cast sprites, cave, world map tiles
 - **Base commit:** 35d5ef2
 - **Raw sources:** chat 2026-11-28 (art for Veronica, Trina, the skeleton and the dog; cave art; Stillbrook, mountain, forest and cave world tiles; a cave with a few skeletons and the dog in the back)

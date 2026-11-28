@@ -34,6 +34,8 @@ A cave tile on the [[world-map]]. The player finds the tile, enters the cave at 
 ## Geography and layout
 **Draft layout (2026-11-28)**, 20x13 cells, in `scenes/areas/first_cave.tscn`. You enter from the south through a short tunnel lined with two torches. It opens into a middle passage, which leads to a left chamber and, to the north-east, the back room where the dog waits. Stalagmites, bones and torches decorate it. Rock, stalagmites and torches block movement. The layout came from `tools/build_first_cave.gd`; edit the scene directly from now on (running the tool again overwrites it).
 
+**Way out (2026-11-28):** walk down off the bottom of the entrance tunnel (three yellow placeholder arrows, an `AreaExit` node) to reach the [[world-map]], standing on the cave tile. Coming in from the world map puts Seth back at the tunnel mouth.
+
 ## History
 
 ## Factions and people
@@ -53,4 +55,4 @@ First [[combat]] space. Shows off learnable enemy patterns and fixed loot on the
 
 ## Open questions
 - How many skeletons, and where? (Draft: three on placeholder patrols; redraw them with the Route Editor.)
-- Where is the cave's exit, and how does it connect to the world map?
+- The exit is the bottom of the entrance tunnel (draft). Does it need a visible exit prop instead of the placeholder arrows?

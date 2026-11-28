@@ -23,7 +23,7 @@ dependencies:
 parameters: {character_canvas_px: 64, figure_height_heads: 3, directions: 4, tones_per_material: "2-3", tile_size_px: 32}
 godot_notes: "Sprites get normal maps (Pixellab create_normal_map, OpenGL convention) through CanvasTexture so 2D lights can shade them; see Implementation notes."
 sources: [raw/notes/art-direction.md, raw/gdd.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-28
 ---
 
 # Art Style Guide
@@ -122,7 +122,7 @@ Lesson: to keep the cast consistent, generate in **pro mode with `style_characte
 
 **Approved style reference (2026-11-27): Seth P** (`ea79bb31-9503-444e-8501-107977b5be84`, [[seth]]). Every new character uses `mode: "pro"`, `size: 64`, `view: "low top-down"`, `style_character_id: "ea79bb31-9503-444e-8501-107977b5be84"`, with the prompt prefix + the character's `visual_description`. Pro costs 10 generations per character. The outline colour fix is still to do.
 
-**Cast (2026-11-28, drafts):** Veronica, Trina, the skeleton and Trina's dog were made this way and match Seth well. Lesson: the style reference also copies Seth's **satchel and strap** onto characters who shouldn't have one; add "no bag, no satchel, no strap" to the prompt. It also makes every figure fill the canvas, so a child comes out as tall as an adult. Animals: `body_type: quadruped` with `template: dog` works in pro mode with the style reference.
+**Cast (2026-11-28, drafts):** Veronica, Trina, the skeleton and Trina's dog were made this way and match Seth well. Lesson: the style reference also copies Seth's **satchel and strap** onto characters who shouldn't have one; add "no bag, no satchel, no strap" to the prompt. It also makes every figure fill the canvas, so a child comes out as tall as an adult. Fix for a child (Trina, 2026-11-28): pro at **size 48**, with Seth's south sprite scaled to 48px as `style_image`, then placed at the bottom centre of a 64px cell by the importer. The figure is ~45px, about 3/4 of an adult, and still matches the cast. Animals: `body_type: quadruped` with `template: dog` works in pro mode with the style reference.
 
 **Animations:** use `animate_character` in **skeleton-v3** mode with a template clip (e.g. `walking-4-frames`), 3 generations per direction. It keeps the character's details, where plain template mode dropped the satchel. Frames come back 96x96; crop them to 64x64 aligned to the idle sprite. `tools/import_pixellab_character.py` does this for NPCs (idle + walk + `sprites.json`); pass `--canvas 96` for wide animals. Ask for only the 4 grid directions (`directions`), or it animates all 8 at double the cost.
 

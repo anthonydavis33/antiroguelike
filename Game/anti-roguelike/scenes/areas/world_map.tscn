@@ -1,0 +1,149 @@
+[gd_scene format=4]
+
+[ext_resource type="TileSet" path="res://art/tilesets/world/world_tiles.tres" id="1_f1ewu"]
+[ext_resource type="PackedScene" path="res://scenes/characters/seth.tscn" id="2_n7hni"]
+[ext_resource type="Shader" path="res://shaders/gear_recolor.gdshader" id="3_488tg"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/idle_south.png" id="4_pjfit"]
+[ext_resource type="Script" path="res://scripts/player/grid_player.gd" id="5_nkg2b"]
+[ext_resource type="Texture2D" path="res://art/items/torch.png" id="6_rts1l"]
+[ext_resource type="Script" path="res://scripts/player/character_gear.gd" id="7_xbltn"]
+[ext_resource type="Script" path="res://scripts/core/turn_manager.gd" id="8_vaxo0"]
+[ext_resource type="Script" path="res://scripts/ui/loop_hud.gd" id="9_6od58"]
+[ext_resource type="Script" path="res://scripts/world/world_map.gd" id="10_xryxx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ctj7u"]
+resource_local_to_scene = true
+shader = ExtResource("3_488tg")
+shader_parameter/recolor_on = null
+shader_parameter/mask_only = null
+shader_parameter/tone_dark = null
+shader_parameter/tone_mid = null
+shader_parameter/tone_light = null
+shader_parameter/dark_below = null
+shader_parameter/light_above = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_438mn"]
+resource_local_to_scene = true
+shader = ExtResource("3_488tg")
+shader_parameter/recolor_on = null
+shader_parameter/mask_only = true
+shader_parameter/tone_dark = null
+shader_parameter/tone_mid = null
+shader_parameter/tone_light = null
+shader_parameter/dark_below = null
+shader_parameter/light_above = null
+
+[node name="WorldMap" type="Node2D" unique_id=104804093]
+
+[node name="WorldTint" type="CanvasModulate" parent="." unique_id=1619928188]
+
+[node name="Tiles" type="TileMapLayer" parent="." unique_id=1879802292]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAEAAAABAAAAAAADAAEAAAACAAAAAAACAAEAAAADAAAAAAABAAEAAAAEAAAAAAAAAAEAAAAFAAAAAAADAAEAAAAGAAAAAAACAAEAAAAHAAAAAAABAAEAAAAIAAAAAAAAAAEAAAAJAAAAAAADAAEAAAAKAAAAAAACAAEAAAALAAAAAAABAAEAAAAMAAAAAAAAAAEAAAANAAAAAAADAAEAAAAAAAEAAAADAAEAAAABAAEAAAACAAEAAAACAAEAAAABAAEAAAADAAEAAAAAAAEAAAAEAAEAAAADAAEAAAAFAAEAAAACAAMAAAAGAAEAAAABAAEAAAAHAAEAAAAAAAEAAAAIAAEAAAADAAEAAAAJAAEAAAACAAEAAAAKAAEAAAABAAEAAAALAAEAAAAAAAEAAAAMAAEAAAADAAEAAAANAAEAAAACAAEAAAAAAAIAAAACAAEAAAABAAIAAAABAAEAAAACAAIAAAAAAAIAAAADAAIAAAADAAIAAAAEAAIAAAACAAIAAAAFAAIAAAABAAIAAAAGAAIAAAAAAAIAAAAHAAIAAAADAAEAAAAIAAIAAAACAAEAAAAJAAIAAAABAAEAAAAKAAIAAAAAAAIAAAALAAIAAAADAAIAAAAMAAIAAAACAAEAAAANAAIAAAABAAEAAAAAAAMAAAABAAEAAAABAAMAAAAAAAIAAAACAAMAAAADAAIAAAADAAMAAAACAAIAAAAEAAMAAAABAAIAAAAFAAMAAAAAAAIAAAAGAAMAAAADAAIAAAAHAAMAAAACAAIAAAAIAAMAAAABAAIAAAAJAAMAAAAAAAIAAAAKAAMAAAADAAIAAAALAAMAAAACAAIAAAAMAAMAAAABAAIAAAANAAMAAAAAAAEAAAAAAAQAAAAAAAIAAAABAAQAAAADAAIAAAACAAQAAAACAAIAAAADAAQAAAABAAIAAAAEAAQAAAAAAAAAAAAFAAQAAAADAAIAAAAGAAQAAAACAAIAAAAHAAQAAAABAAIAAAAIAAQAAAAAAAIAAAAJAAQAAAADAAIAAAAKAAQAAAACAAIAAAALAAQAAAABAAIAAAAMAAQAAAAAAAIAAAANAAQAAAADAAEAAAAAAAUAAAADAAIAAAABAAUAAAACAAIAAAACAAUAAAABAAIAAAADAAUAAAAAAAIAAAAEAAUAAAADAAIAAAAFAAUAAAACAAIAAAAGAAUAAAABAAIAAAAHAAUAAAAAAAIAAAAIAAUAAAADAAIAAAAJAAUAAAACAAIAAAAKAAUAAAABAAIAAAALAAUAAAAAAAEAAAAMAAUAAAADAAEAAAANAAUAAAACAAEAAAAAAAYAAAACAAIAAAABAAYAAAABAAIAAAACAAYAAAAAAAIAAAADAAYAAAADAAIAAAAEAAYAAAACAAIAAAAFAAYAAAABAAIAAAAGAAYAAAAAAAIAAAAHAAYAAAADAAIAAAAIAAYAAAACAAIAAAAJAAYAAAABAAEAAAAKAAYAAAAAAAEAAAALAAYAAAADAAEAAAAMAAYAAAACAAEAAAANAAYAAAABAAEAAAA=")
+tile_set = ExtResource("1_f1ewu")
+
+[node name="Actors" type="Node2D" parent="." unique_id=689389649]
+y_sort_enabled = true
+
+[node name="Seth" parent="Actors" unique_id=1525375605 instance=ExtResource("2_n7hni")]
+material = SubResource("ShaderMaterial_ctj7u")
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("4_pjfit")
+script = ExtResource("5_nkg2b")
+sprite_data_path = "res://art/characters/seth/sprites.json"
+start_cell = Vector2i(4, 4)
+bounds = Rect2i(0, 0, 14, 7)
+
+[node name="HandR" parent="Actors/Seth" index="0"]
+position = Vector2(-17, 10)
+
+[node name="HeldItem" parent="Actors/Seth/HandR" index="0"]
+texture = ExtResource("6_rts1l")
+centered = false
+offset = Vector2(-3, -15)
+
+[node name="HandOverlay" parent="Actors/Seth" index="1"]
+material = SubResource("ShaderMaterial_438mn")
+texture = ExtResource("4_pjfit")
+
+[node name="Gear" parent="Actors/Seth" index="2" node_paths=PackedStringArray("hand_point", "held_item", "hand_overlay")]
+script = ExtResource("7_xbltn")
+hand_point = NodePath("../HandR")
+held_item = NodePath("../HandR/HeldItem")
+hand_overlay = NodePath("../HandOverlay")
+
+[node name="Camera2D" parent="Actors/Seth" index="3"]
+zoom = Vector2(2, 2)
+limit_left = 0
+limit_top = 0
+limit_right = 896
+limit_bottom = 448
+
+[node name="TurnManager" type="Node" parent="." unique_id=1958749296 node_paths=PackedStringArray("player")]
+script = ExtResource("8_vaxo0")
+player = NodePath("../Actors/Seth")
+steps_to_overrun = 20
+steps_per_action = 10
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=495384633]
+
+[node name="Help" type="Label" parent="HUD" unique_id=811025378]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 12.0
+offset_bottom = 8.0
+text = "WASD / arrows: move one tile (10 steps)    E / Enter: enter the tile    K: skip 10 steps (debug)"
+
+[node name="LoopHud" type="CanvasLayer" parent="." unique_id=453410101 node_paths=PackedStringArray("turn_manager", "world_tint")]
+layer = 2
+script = ExtResource("9_6od58")
+turn_manager = NodePath("../TurnManager")
+world_tint = NodePath("../WorldTint")
+
+[node name="StepMeter" type="Label" parent="LoopHud" unique_id=950607794]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 34.0
+grow_horizontal = 0
+horizontal_alignment = 2
+
+[node name="Message" type="Label" parent="LoopHud" unique_id=1694384911]
+anchors_preset = -1
+anchor_top = 0.75
+anchor_right = 1.0
+anchor_bottom = 0.75
+offset_bottom = 30.0
+grow_horizontal = 2
+horizontal_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="LoopHud" unique_id=1413289234]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="WorldMapRules" type="Node" parent="." unique_id=1593958049 node_paths=PackedStringArray("player", "turn_manager", "hud")]
+script = ExtResource("10_xryxx")
+player = NodePath("../Actors/Seth")
+turn_manager = NodePath("../TurnManager")
+hud = NodePath("../LoopHud")
+places = {
+&"first_cave": {
+"arrival": &"world_map",
+"cell": Vector2i(5, 1),
+"name": "The first cave",
+"scene": "res://scenes/areas/first_cave.tscn"
+},
+&"stillbrook": {
+"arrival": &"world_map",
+"cell": Vector2i(4, 4),
+"name": "Stillbrook",
+"scene": "res://scenes/sandbox.tscn"
+}
+}
+
+[editable path="Actors/Seth"]

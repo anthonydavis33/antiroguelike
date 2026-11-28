@@ -21,7 +21,8 @@ func _ready() -> void:
 	fade.color = Color(0, 0, 0, 1)
 	var t := create_tween()
 	t.tween_property(fade, "color:a", 0.0, 1.0)
-	if LoopState.loop_number > 1:
+	# Only when waking up, not when walking in from another area.
+	if LoopState.loop_number > 1 and DayState.arrival == &"":
 		show_message("Loop %d. You wake up in bed. It's the same morning." % LoopState.loop_number, 3.5)
 	if turn_manager:
 		turn_manager.steps_changed.connect(_on_steps_changed)

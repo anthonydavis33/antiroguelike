@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/debug/grid_floor.gd" id="1_floor"]
 [ext_resource type="PackedScene" path="res://scenes/characters/seth.tscn" id="2_seth"]
@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/routes/sandbox__trina.tres" id="8_route_t"]
 [ext_resource type="Script" path="res://scripts/world/path_preview.gd" id="9_preview"]
 [ext_resource type="Script" path="res://scripts/ui/loop_hud.gd" id="10_loophud"]
+[ext_resource type="Script" path="res://scripts/world/area_exit.gd" id="11_exit"]
 
 [node name="Sandbox" type="Node2D"]
 
@@ -65,7 +66,7 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = 700.0
 offset_bottom = 34.0
-text = "WASD / arrows: move    Space: wait    G: gloves    H: torch    K: skip 10 steps (debug)"
+text = "WASD / arrows: move    Space: wait    G: gloves    H: torch    K: skip 10 steps (debug)    Yellow arrows: to the world map"
 
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 12.0
@@ -107,3 +108,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
+
+[node name="ExitToWorldMap" type="Node2D" parent="." node_paths=PackedStringArray("player", "turn_manager")]
+script = ExtResource("11_exit")
+player = NodePath("../Actors/Seth")
+turn_manager = NodePath("../TurnManager")
+cells = Rect2i(7, 9, 2, 1)
+arrive_cell = Vector2i(7, 9)
+target_arrival = &"stillbrook"

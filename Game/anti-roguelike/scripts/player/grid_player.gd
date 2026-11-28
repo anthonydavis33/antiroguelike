@@ -4,11 +4,15 @@ extends Sprite2D
 ## only). Each step slides to the next cell while playing the walk cycle for the
 ## facing direction; standing still shows the idle frame.
 ##
-## Controls: WASD or the arrow keys (hold to keep walking); Space waits one step.
+## Controls: WASD or the arrow keys (hold to keep walking); Space waits one step;
+## E / Enter interacts (e.g. enters a place on the world map).
 
 ## Emitted after every action that costs a step (a move or a wait). The TurnManager
 ## listens to this to run the world's turn (see the wiki's turn-and-step-system).
 signal stepped(steps_taken: int, cell: Vector2i)
+## Emitted when the player tries to step onto [param target] and can't (a wall, the
+## edge of the map...). AreaExit listens to this.
+signal bumped(target: Vector2i)
 ## Emitted whenever the facing direction changes.
 signal facing_changed(direction: Vector2i)
 ## Emitted whenever a new sprite frame is shown (CharacterGear follows this).
@@ -22,6 +26,7 @@ const DEFAULT_KEYS := {
 	&"move_left": [KEY_A, KEY_LEFT],
 	&"move_right": [KEY_D, KEY_RIGHT],
 	&"wait": [KEY_SPACE],
+	&"interact": [KEY_E, KEY_ENTER],
 }
 const ACTION_DIRECTIONS := {
 	&"move_up": Vector2i.UP,
@@ -99,6 +104,7 @@ func try_move(direction: Vector2i) -> bool:
 	face(direction)
 	var target := cell + direction
 	if not can_enter(target):
+		bumped.emit(target)
 		return false
 	cell = target
 	steps_taken += 1

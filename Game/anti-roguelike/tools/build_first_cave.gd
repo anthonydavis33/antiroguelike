@@ -10,6 +10,7 @@ extends SceneTree
 ## One character per 64px movement cell:
 ## # rock   . floor   M stalagmites (solid)   B bones   T torch (solid)
 ## S Seth's start   D Trina's dog
+## Leaving: walk down off the bottom of the entrance tunnel (an AreaExit) to the world map.
 const MAP := [
 	"####################",
 	"############....T###",
@@ -123,6 +124,19 @@ func _initialize() -> void:
 
 	_hud(root_node, turns, tint)
 
+	# The way out: walk down off the bottom of the entrance tunnel to the world map.
+	var exit := AreaExit.new()
+	exit.name = "ExitToWorldMap"
+	exit.player = seth
+	exit.turn_manager = turns
+	exit.id = &"world_map"
+	exit.cells = Rect2i(7, size.y - 1, 3, 1)
+	exit.direction = Vector2i.DOWN
+	exit.arrive_cell = seth.start_cell
+	exit.target_scene = "res://scenes/areas/world_map.tscn"
+	exit.target_arrival = &"first_cave"
+	_add(root_node, root_node, exit)
+
 	var packed := PackedScene.new()
 	var err := packed.pack(root_node)
 	if err == OK:
@@ -197,7 +211,7 @@ func _hud(owner_node: Node, turns: TurnManager, tint: CanvasModulate) -> void:
 	var help := Label.new()
 	help.name = "Help"
 	help.position = Vector2(12, 8)
-	help.text = "WASD / arrows: move    Space: wait    H: torch    K: skip 10 steps (debug)"
+	help.text = "WASD / arrows: move    Space: wait    H: torch    K: skip 10 steps (debug)    Yellow arrows: to the world map"
 	_add(owner_node, help_layer, help)
 
 	var hud := CanvasLayer.new()

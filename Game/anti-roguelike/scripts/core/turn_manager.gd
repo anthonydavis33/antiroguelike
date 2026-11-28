@@ -8,6 +8,11 @@ extends Node
 ## starts again with only knowledge kept (LoopState).
 ##
 ## Step numbers: step 0 is waking up. After the player's first action it is step 1.
+##
+## The clock carries across areas through DayState: [method travel] stores it and
+## the next area's TurnManager picks it up, placing the player at the doorway they
+## came through (AreaExit, WorldMap). NPCs are placed where their routes say they
+## are at that step, so the world stays the same whichever way you arrive.
 
 signal steps_changed(step: int, steps_left: int)
 signal catastrophe_started
@@ -29,20 +34,65 @@ signal loop_ending
 @export var auto_restart := true
 ## Seconds between the overrun and the restart.
 @export var restart_delay := 2.5
+## Steps each player action costs here. 1 at player level; 10 on the world map
+## (wiki: world-map-travel).
+@export var steps_per_action := 1
+## Where the player wakes up when the day restarts. Empty = the project's main scene.
+@export_file("*.tscn") var wake_scene := ""
 
 var step := 0
 var catastrophe_happened := false
 var is_over := false
+var _travelling := false
 
 
 func _ready() -> void:
+	step = DayState.step
 	if player:
 		player.stepped.connect(_on_player_acted)
 		player.is_blocked = is_cell_occupied
+		_place_arriving_player()
 	for npc in npcs():
-		npc.place_at_step(0)
+		npc.place_at_step(step)
 	_observe()
 	steps_changed.emit(step, steps_left())
+	if step >= step_budget:
+		# Arrived after the catastrophe: the HUD connects after us, so tell it next frame.
+		catastrophe_happened = true
+		catastrophe_started.emit.call_deferred()
+		if step >= step_budget + steps_to_overrun:
+			_die.call_deferred()
+
+
+## Put the player on the doorway named by DayState.arrival, if this area has it.
+func _place_arriving_player() -> void:
+	if DayState.arrival == &"":
+		return
+	for n in get_tree().get_nodes_in_group(&"area_entries"):
+		var spot: Dictionary = n.arrival_for(DayState.arrival)
+		if spot.is_empty():
+			continue
+		player.cell = spot.cell
+		player.position = player.cell_to_position(player.cell)
+		player.face(spot.facing)
+		var cam := player.get_node_or_null("Camera2D") as Camera2D
+		if cam:
+			cam.reset_smoothing.call_deferred()
+		return
+	push_warning("No doorway called '%s' here; the player stays at the start cell." % DayState.arrival)
+
+
+## Leave for another area, keeping today's clock. [param arrival] names the doorway
+## the player comes in through there.
+func travel(scene_path: String, arrival: StringName) -> void:
+	if _travelling or is_over:
+		return
+	_travelling = true
+	if player:
+		player.input_enabled = false
+	DayState.step = step
+	DayState.arrival = arrival
+	get_tree().change_scene_to_file.call_deferred(scene_path)
 
 
 func npcs() -> Array[RouteNPC]:
@@ -92,7 +142,7 @@ func advance(cost: int = 1) -> void:
 
 
 func _on_player_acted(_steps_taken: int, _cell: Vector2i) -> void:
-	advance(1)
+	advance(steps_per_action)
 
 
 ## Record which NPCs the player can see right now.
@@ -119,7 +169,9 @@ func _die() -> void:
 func restart_loop() -> void:
 	loop_ending.emit()
 	LoopState.end_loop()
-	get_tree().reload_current_scene()
+	DayState.reset()
+	var home := wake_scene if wake_scene else str(ProjectSettings.get_setting("application/run/main_scene"))
+	get_tree().change_scene_to_file(home)
 
 
 func _unhandled_input(event: InputEvent) -> void:

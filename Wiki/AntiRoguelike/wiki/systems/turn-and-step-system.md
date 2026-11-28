@@ -21,7 +21,7 @@ dependencies: []
 parameters: {steps_per_move: 1, steps_per_attack: 1, steps_per_equip: 1, steps_per_unequip: 0, steps_per_use_item: 1, steps_per_spell: 1, steps_per_new_dialogue: 1, steps_per_seen_dialogue: 0, steps_per_turn_in_place: 0, steps_per_wait: 1, steps_per_world_tile: 10}
 godot_notes: "TurnManager (scripts/core/turn_manager.gd): GridPlayer.stepped -> advance(1) -> every RouteNPC.take_turn(step)."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-28
 ---
 
 # Turns and Steps
@@ -57,6 +57,7 @@ Built 2026-11-27 (core prototype, `scripts/core/turn_manager.gd`):
 - The player can't walk into an NPC, and an NPC whose next cell holds the player waits (GDD: blocking stops it).
 - A blocked NPC falls one step behind its route for every turn it's blocked (`RouteNPC.delay`), then carries on from there. The path preview shows the shifted path. The delay resets each loop. Pushing and forced conversations aren't built.
 - Debug: K spends 10 steps.
+- **Across areas (2026-11-28):** the clock carries over in `DayState` when the player changes area (see [[world-map-travel]]); the next area's TurnManager starts from it. `steps_per_action` sets how many steps an action costs in an area (1, or 10 on the world map). Arriving after the catastrophe keeps it going. An NPC's blocked delay is not carried between areas yet: it is back on its route when you return.
 
 ## Open questions
 - Does a new multi-line conversation cost one step, or one step per line?

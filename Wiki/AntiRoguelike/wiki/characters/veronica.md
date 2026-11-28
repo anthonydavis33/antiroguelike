@@ -27,7 +27,7 @@ loop_knowledge:
     how: "talk to her in an earlier loop"
 art:
   visual_description: "woman slightly shorter than Seth, long black hair, coral dress with a flower pattern along the bottom of the skirt"
-  pixellab_character_id: "540fd6d1-665e-4a13-899f-1755f382a74b"
+  pixellab_character_id: "04273980-527c-4deb-b966-d4217be56296"
   asset_paths:
     - "Game/anti-roguelike/art/characters/veronica/"
 sources: [raw/character-pitches/Pitch-Veronica.md]
@@ -69,7 +69,8 @@ None. She is the same in every loop and has no connection to the broken time ([[
 ## Art notes
 Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + `visual_description`.
 - **Sprite (draft — awaiting approval, 2026-11-28):** Pixellab `create_character`, pro, size 64, low top-down, `style_character_id` = Seth (see [[art-style]]), prompt = prefix + `visual_description`. The first try (`c91ace3d-1ee3-4105-8633-17fa7e367b59`) copied Seth's satchel and strap, which aren't in her description, so it was redone with "no bag, no satchel, no strap" added to the prompt.
-- Walk: `animate_character` skeleton-v3, template walk clip, 4 directions (12 generations). Imported with `tools/import_pixellab_character.py` into `idle_<dir>.png`, `walk_<dir>_<i>.png` and `sprites.json`. Walk group `6b1926fc-9f0f-4e63-aa2e-ad518d54c235`.
+- **Redrawn slimmer (2026-11-28):** the owner found the second version (`540fd6d1-665e-4a13-899f-1755f382a74b`) too wide, as if stretched. The current sprite (`04273980-527c-4deb-b966-d4217be56296`) adds "slender, slim build, narrow shoulders and waist, thin arms" to the prompt, after `visual_description` (unchanged). She is now about 35px wide instead of 41.
+- Walk: `animate_character` skeleton-v3, template walk clip, 4 directions (12 generations). Imported with `tools/import_pixellab_character.py` into `idle_<dir>.png`, `walk_<dir>_<i>.png` and `sprites.json`. Walk group `89c4711b-c382-4917-a786-fb674395beb1`.
 - She shows her sprites in `scenes/sandbox.tscn`.
 
 ## Open questions

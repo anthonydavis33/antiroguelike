@@ -1,8 +1,7 @@
 extends SceneTree
 ## Plays the first cave a few steps: checks rock and props block Seth, skeletons
 ## walk their routes, and saves screenshots (cave entrance, middle, the dog's room,
-## a sample world map, and the sandbox with the new NPC sprites).
-## Also saves res://scenes/areas/world_map_sample.tscn as an example.
+## the world map, and the sandbox with the NPC sprites).
 ## Needs a real renderer (not --headless):
 ##   Godot_v4.7.2-stable_win64_console.exe --path Game/anti-roguelike -s res://tests/capture_cave.gd -- <output folder>
 
@@ -14,6 +13,7 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	_out = args[0] if args.size() > 0 else "user://"
 
+	DayState.reset()
 	var cave: Node2D = load("res://scenes/areas/first_cave.tscn").instantiate()
 	var turns: TurnManager = cave.get_node("TurnManager")
 	turns.auto_restart = false
@@ -55,42 +55,25 @@ func _initialize() -> void:
 	quit(1 if _fails > 0 else 0)
 
 
-## A small sample world map: Stillbrook by the forest, mountains, the cave tile.
+## The playable world map, with Seth on Stillbrook's tile.
 func _world_map() -> void:
-	const LAYOUT := [
-		"MMMMMMMMMM",
-		"MMMCMMFFMM",
-		"MFFFFFFFFM",
-		"FFFSFFFFMM",
-		"FFFFFFFMMM",
-	]
-	var rows := {"S": 0, "M": 1, "F": 2, "C": 3}
-	var map := Node2D.new()
-	map.name = "WorldMapSample"
-	var layer := TileMapLayer.new()
-	layer.name = "Tiles"
-	layer.tile_set = load("res://art/tilesets/world/world_tiles.tres")
-	map.add_child(layer)
-	layer.owner = map
-	for y in LAYOUT.size():
-		for x in LAYOUT[y].length():
-			var kind: int = rows[LAYOUT[y][x]]
-			layer.set_cell(Vector2i(x, y), 0, Vector2i((x * 7 + y * 3) % 4, kind))
-	var packed := PackedScene.new()
-	packed.pack(map)
-	print("saved world_map_sample.tscn: ", error_string(ResourceSaver.save(packed, "res://scenes/areas/world_map_sample.tscn")))
+	DayState.reset()
+	var map: Node2D = load("res://scenes/areas/world_map.tscn").instantiate()
+	map.get_node("TurnManager").auto_restart = false
 	root.add_child(map)
-	var cam := Camera2D.new()
-	cam.position = Vector2(10 * 64, 5 * 64) / 2.0
-	map.add_child(cam)
 	await process_frame
-	cam.make_current()
+	var seth: GridPlayer = map.get_node("Actors/Seth")
+	seth.input_enabled = false
+	seth.move_time = 0.0
+	_check(seth.cell == Vector2i(4, 4), "world map: Seth starts on Stillbrook")
+	(seth.get_node("Camera2D") as Camera2D).reset_smoothing()
 	await _shot("world_map.png")
 	map.queue_free()
 	await process_frame
 
 
 func _sandbox() -> void:
+	DayState.reset()
 	var sandbox: Node2D = load("res://scenes/sandbox.tscn").instantiate()
 	sandbox.get_node("TurnManager").auto_restart = false
 	root.add_child(sandbox)

@@ -29,7 +29,7 @@ loop_knowledge:
     how: "return the dog to her in an earlier loop"
 art:
   visual_description: "10-year-old girl, blonde hair with a pink bow, white dress with a pink belt, the hem of the dress a little dirty"
-  pixellab_character_id: "09a4b417-91c5-45af-9450-e9b902ef1b18"
+  pixellab_character_id: "a7b59632-8241-461f-9951-8584d3b197c9"
   asset_paths:
     - "Game/anti-roguelike/art/characters/trina/"
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Trina.md]
@@ -68,12 +68,11 @@ Young and cute, but sad. Dialogue about the lost dog is not written yet.
 ## Art notes
 Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + `visual_description`. She is a child, so she is shorter than the adult cast.
 - **Sprite (draft — awaiting approval, 2026-11-28):** Pixellab `create_character`, pro, size 64, low top-down, `style_character_id` = Seth (see [[art-style]]), prompt = prefix + `visual_description`. The prompt also asks for a small child with a big head and short legs, and no bag. The first try (`597fe3fd-e248-44f6-a6f8-617aaa733f42`) copied Seth's satchel and was replaced.
-- She reads as a child from her proportions, but is still drawn as tall as the adults (~61px): Pixellab's style reference makes every figure fill the 64px canvas. See Open questions.
-- Walk: `animate_character` skeleton-v3, template walk clip, 4 directions (12 generations). Imported with `tools/import_pixellab_character.py` into `idle_<dir>.png`, `walk_<dir>_<i>.png` and `sprites.json`. Walk group `d6b597af-f85e-4711-a398-9f271c6035d2`.
+- **Redrawn smaller (2026-11-28):** the owner asked for her to be smaller. The 64px version (`09a4b417-91c5-45af-9450-e9b902ef1b18`) was as tall as the adults (~61px), because pro mode fills the canvas. The current sprite (`a7b59632-8241-461f-9951-8584d3b197c9`) is pro at **size 48**, styled from Seth's south sprite scaled down to 48px (`style_image`; `style_character_id` needs the reference to fit the canvas). Her figure is ~45px, about 3/4 of an adult. The importer puts her 48px frames at the bottom centre of the 64px cells, so her feet line up with everyone else's.
+- Walk: `animate_character` skeleton-v3, template walk clip, 4 directions (12 generations). Imported with `tools/import_pixellab_character.py` into `idle_<dir>.png`, `walk_<dir>_<i>.png` and `sprites.json`. Walk group `c88134da-79ed-469f-82ca-c3690810b987`.
 - She shows her sprites in `scenes/sandbox.tscn`.
 
 ## Open questions
-- Her sprite is as tall as the adults. Shrink it (redraw smaller, or scale in Godot), or keep it?
 - The dog's name? (Its look is on [[trinas-dog]].)
 - What is the reward for saving the dog?
 - Her parents: names, looks, and how they fight when they come after the player. Do they get their own pages?
