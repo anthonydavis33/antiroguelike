@@ -85,7 +85,7 @@ Progression is done through playing and learning the game. You learn the movemen
 Start with 100 steps. That should get us to get the quest, get to the cave, combat, find dog, and return to turn in quest. That is a good chunk of mechanics in this game.
 
 Steps to turn in place are 0.
-Stepping in the path of an NPC will stop them as they are blocked. We should keep an open ability to push Seth out of the way in some circumstances. We should also have the ability to force conversation if they are blocked because they might be angry. 
+Stepping in the path of an NPC will stop them as they are blocked. We should keep an open ability to push Seth out of the way in some circumstances. We should also have the ability to force conversation if they are blocked because they might be angry. When the blocked NPC gets unblocked, they will continue their pathing.
 
 All actions take one step:
 - Equipping an item, NOT unequipping
@@ -94,14 +94,19 @@ All actions take one step:
 - using an item (drinking a potion, activating a magic scroll, etc)
 - engaging with dialogue that hasn't been seen previously
 - casting a spell
+- waiting in place
 
 Actions may take more. One example is:
 - Moving on the world map will take 10 for now. We need to see how many it should take over time. The point of this is to allow people to play in each map tile to learn what is there but they may not want to so they should move through the entire map tile to get to another. this allows for further travel and opens up the game more for fun interactions.
+
+The catastrophe is part of the narrative. This is when mages inside the Maw open a doorway to hell. That's the moment you're trying to stop. Getting there isn't easy as it's beyond the mountains. This means during the game the time between catastrophe and death will be longer the further from the maw you are as the demons will be covering the world, if you're in the world map you can see the tiles changing to demon lands. If you're in game map, the demons will be pouring in. You can try to fight them but they will overtake you.
 
 ### The Loop
 All items, gold, equipment, everything gets reset except the unlocked knowledge on everything you've learned. All that should remain.
 
 On loop two you will literally see the NPCs you've seen move around's path they will be taking. This may show only 10 steps ahead with an arrow nearest them to show the direction. the tiles that are highlighted should fade as the timing goes out and you can't see the 11th time tile as it's opacity is 0. But when you move it will move slightly unveiling it. You also see any dialogue choices that you have made with the npc and read them without taking steps. new ones where you don't know what the answer is or what the reward may be should not be known. We could show a question mark potentially in the Dialogue UI to show you're not sure about it. You should also be able to inspect people and monsters and most anything to get a description of it. The stats and information should be visible as you gain that knowledge. to include vulnerabilities and immunities. 
+
+Once you see an NPC, you gain their entire pathing knowledge for the next loop.
 
 ## World overview
 The world is fairly large, and you can only move so much within it. We should have an overview tileset and every tile should be built to walk through. Each tile may have something that's interesting or some of it could be mostly blank. Walking through the world space tile takes more steps per change but much less steps than walking through it at the player level.
