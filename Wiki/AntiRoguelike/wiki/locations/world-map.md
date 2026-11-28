@@ -45,4 +45,4 @@ Needs an overview tileset, separate from the player-level tilesets.
 
 ## Open questions
 - Size of the world in world-map tiles?
-- Where does [[the-catastrophe]] happen on the map?
+- Where is [[the-maw]] on the map, and how far beyond the mountains?

@@ -18,8 +18,9 @@ signal loop_ending
 @export var player: GridPlayer
 ## Steps in a day before the catastrophe. 100 for now (wiki: time-loop).
 @export var step_budget := 100
-## Steps between the catastrophe and the demons reaching the player. Placeholder:
-## the GDD doesn't say yet (see the wiki's open questions).
+## Steps between the catastrophe and the demons reaching the player. Per the GDD this
+## depends on how far the area is from the Maw (longer further away), so each area
+## sets its own. 10 for the sandbox.
 @export var steps_to_overrun := 10
 ## How far the player can see, in cells either side of them, for learning NPC paths.
 ## Roughly the camera's view.

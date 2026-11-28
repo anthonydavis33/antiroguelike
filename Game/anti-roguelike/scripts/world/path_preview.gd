@@ -28,7 +28,7 @@ func preview_for(npc: RouteNPC, step: int) -> Array[Dictionary]:
 		return out
 	var seen := {npc.cell: true}
 	for i in range(1, steps_ahead + 1):
-		var c := npc.cell_at(step + i)
+		var c := npc.planned_cell(step + i)
 		if seen.has(c):
 			continue
 		seen[c] = true
@@ -40,7 +40,7 @@ func preview_for(npc: RouteNPC, step: int) -> Array[Dictionary]:
 ## The first direction [param npc] will move in, or ZERO if it stays put for the whole preview.
 func next_direction(npc: RouteNPC, step: int) -> Vector2i:
 	for i in range(1, steps_ahead + 1):
-		var d := npc.cell_at(step + i) - npc.cell
+		var d := npc.planned_cell(step + i) - npc.cell
 		if d != Vector2i.ZERO:
 			return Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
 	return Vector2i.ZERO

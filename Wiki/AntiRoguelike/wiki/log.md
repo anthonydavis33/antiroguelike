@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — ingest — GDD answers on blocking, waiting, the catastrophe and seeing NPCs
+- **Base commit:** 5a09656
+- **Raw sources:** raw/gdd.md (Steps)
+- **Pages created:** [[the-maw]]
+- **Pages updated:** [[the-catastrophe]], [[time-loop]], [[turn-and-step-system]], [[knowledge-progression]], [[world-map]], [[index]], [[open-questions]]
+- **Code:** blocked NPCs now continue their path from where they stopped (RouteNPC.delay); path preview follows the shifted path
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0; placeholder turn rules resolved; catastrophe-to-death formula still open
+
 ## 2026-11-27 — ingest — GDD action step costs
 - **Base commit:** 483d785
 - **Raw sources:** raw/gdd.md (Steps)

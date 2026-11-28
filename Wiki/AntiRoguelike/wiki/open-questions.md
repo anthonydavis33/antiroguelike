@@ -12,7 +12,8 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Pages:** [[time-loop]], [[turn-and-step-system]], [[world-map-travel]]
 - **Answered:** the final budget depends on world size and story. Start with **100** (raw/gdd.md, Steps).
 - **Answered:** every action costs 1 step (walking, attacking, equipping, using an item, casting, new dialogue); turning, unequipping and seen dialogue are free; one world-map tile costs 10 for now (raw/gdd.md, Steps).
-- **Still open:** how many steps from the catastrophe to the overrun?
+- **Answered:** the time from the catastrophe to death depends on distance from [[the-maw]] (raw/gdd.md, Steps).
+- **Still open:** the formula (steps per world-map tile of distance?).
 - **Source:** raw/gdd.md (Core loop, World overview)
 - **Decision:** _pending_
 
@@ -21,16 +22,6 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Answered:** enemies that see the player leave their route and come to fight. Friendly NPCs react too. Veronica asks what's wrong if Seth skips the morning kiss. If hit, she cowers in a corner and stops her chores, and is gone from the house after Seth leaves town and returns. Trina runs to her parents if hurt, and they come after the player. (raw/character-pitches/Pitch-Veronica.md, Pitch-Trina.md; chat 2026-11-27)
 - **Still open:** do friendly NPCs change their routes when the player talks to them, helps them or blocks them? Does a chasing enemy ever give up?
 - **Source:** raw/gdd.md (One-paragraph pitch, Combat)
-- **Decision:** _pending_
-
-### Placeholder rules in the turn core  (opened 2026-11-27)
-- **Pages:** [[turn-and-step-system]], [[time-loop]], [[knowledge-progression]], [[deterministic-world]]
-- **Question:** the core prototype needed rules the GDD doesn't give yet. Keep or change them?
-  1. ~~Every action costs 1 step.~~ Answered by the GDD (Steps). Still open: is waiting in place an action (1 step)?
-  2. Once an NPC is no longer blocked, it catches up with its route instead of falling behind. (The GDD now says blocking stops the NPC.)
-  3. 10 steps from the catastrophe to the overrun.
-  4. An NPC is "seen" when it comes within about a screen of the player. Seeing it once teaches its whole path for later loops.
-- **Source:** chat 2026-11-27 (build the core)
 - **Decision:** _pending_
 
 ### Factions  (opened 2026-11-26)
@@ -60,6 +51,10 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Decision:** _pending_
 
 ## Resolved
+
+### Placeholder rules in the turn core  (opened 2026-11-27, resolved 2026-11-27)
+- **Pages:** [[turn-and-step-system]], [[time-loop]], [[knowledge-progression]]
+- **Decision:** every action costs 1 step, including waiting; turning in place is free. A blocked NPC stops, then continues its path when unblocked. The time from catastrophe to death depends on distance from [[the-maw]]. Seeing an NPC once teaches its whole path for the next loop. (raw/gdd.md, Steps)
 
 ### Are dodge and crit rolls the same every loop?  (opened 2026-11-27, resolved 2026-11-27)
 - **Pages:** [[combat]], [[deterministic-world]]

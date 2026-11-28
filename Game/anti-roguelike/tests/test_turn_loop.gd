@@ -67,7 +67,9 @@ func _initialize() -> void:
 	check(tm.step == 3 and trina.cell == Vector2i(10, 3), "an NPC waits when the player blocks its next cell")
 	seth.cell = Vector2i(11, 5)
 	tm.advance(1)
-	check(trina.cell == Vector2i(12, 3), "next turn it catches up with its route")
+	check(trina.cell == Vector2i(11, 3) and trina.delay == 1, "once unblocked she continues her path from where she stopped")
+	tm.advance(1)
+	check(trina.cell == Vector2i(12, 3), "and stays one step behind her route")
 	seth.cell = Vector2i(12, 4)
 	var before := tm.step
 	check(not seth.try_move(Vector2i.UP), "the player can't walk into an NPC")

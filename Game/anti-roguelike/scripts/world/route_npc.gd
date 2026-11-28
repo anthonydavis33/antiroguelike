@@ -17,6 +17,9 @@ const GROUP := &"route_npcs"
 @export var move_time := 0.32
 
 var cell := Vector2i.ZERO
+## Steps this NPC has lost to being blocked. It walks route step (world step - delay),
+## so after a block it carries on from where it stopped (GDD: Steps).
+var delay := 0
 var facing := Vector2i.DOWN
 var _tween: Tween
 
@@ -40,19 +43,28 @@ func cell_at(step: int) -> Vector2i:
 	return r.cell_at_step(step) if r and not r.is_empty() else cell
 
 
-## Jump straight to where the route says it is at [param step].
+## Where this NPC will be at world step [param step], counting the steps it lost to blocks.
+func planned_cell(step: int) -> Vector2i:
+	return cell_at(step - delay)
+
+
+## Jump straight to where the route says it is at [param step]. Clears any delay.
 func place_at_step(step: int) -> void:
 	if follower == null:
 		return
+	delay = 0
 	cell = cell_at(step)
 	global_position = follower.cell_to_global(cell)
 
 
-## One world turn. If the player stands on the next cell, wait this turn; the NPC
-## catches up with its route on a later turn.
+## One world turn. If the player stands on the next cell the NPC is blocked: it
+## stays put and falls one step behind, then continues its path from there.
 func take_turn(step: int, player_cell: Vector2i, animate := true) -> void:
-	var target := cell_at(step)
-	if target == cell or target == player_cell:
+	var target := planned_cell(step)
+	if target == player_cell and target != cell:
+		delay += 1
+		return
+	if target == cell:
 		return
 	var delta := target - cell
 	facing = Vector2i(signi(delta.x), 0) if absi(delta.x) >= absi(delta.y) else Vector2i(0, signi(delta.y))

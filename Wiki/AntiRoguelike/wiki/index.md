@@ -29,10 +29,11 @@ See also: [[log]] · [[open-questions]]
 - [[world-map]] — The overworld tileset; every tile can be entered.
 - [[starting-town]] — Stillbrook: small town by the water; Seth's home and the start point of each loop.
 - [[first-cave]] — Cave tile with monsters; where the lost dog is found.
+- [[the-maw]] — Beyond the mountains; where mages open the doorway to hell that is the catastrophe.
 
 ## Lore
 - [[broken-time]] — The central mystery: why time is broken, and whether it can be fixed.
-- [[the-catastrophe]] — The event that ends each loop and releases demons.
+- [[the-catastrophe]] — Mages in the Maw open a doorway to hell; demons cover the world, reaching distant places last.
 
 ## Quests
 - [[lost-dog-quest]] — Side quest and first playable: find Trina's dog in the cave and lead it home.
