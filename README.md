@@ -24,6 +24,15 @@ A collaborative RPG built in **Godot 4.7** with pixel art from **Pixellab**, and
 
 Press **F5** in the Godot editor (or the play button) to run `scenes/sandbox.tscn`: walk Seth around a placeholder grid with **WASD** or the **arrow keys**. Each key press walks one cell (hold to keep walking); **Space** waits one step. Every move or wait costs a step, then Veronica and Trina (placeholder boxes) take their route step. The day has 100 steps; when they run out the catastrophe hits, 10 steps later the demons overrun Seth, and the day restarts. The step meter appears from loop 2, along with the paths of NPCs you saw in earlier loops. **K** skips 10 steps (debug). **G** cycles gloves and **H** toggles a torch (gear prototype). After adding or changing a character's frames, rebuild its hand data with `python tools/build_sprite_data.py Game/anti-roguelike/art/characters/<name>` (needs Pillow). Headless tests: `Godot_v4.7.2-stable_win64_console.exe --headless --path Game/anti-roguelike -s res://tests/test_grid_player.gd` (movement and gear) and `... -s res://tests/test_turn_loop.gd` (turns, steps and the loop).
 
+**Painting a map (Stillbrook art, draft).** Open `scenes/areas/tile_test.tscn` as an example, or build your own scene:
+1. Add a `TileMapLayer` named `TerrainPaint`. Give it the tile set `art/tilesets/stillbrook/stillbrook_terrain_paint.tres`.
+2. Add a second `TileMapLayer` named `Ground` above it in the tree, with the script `scripts/world/ground_autotiler.gd` and the tile set `art/tilesets/stillbrook/stillbrook_ground.tres`. Set its `paint_layer` to `TerrainPaint`.
+3. Paint on `TerrainPaint` with the four plain squares: green = grass, brown = dirt, grey = cobblestone, blue = water. `Ground` draws the real tiles with matching edges as you paint. Hide `TerrainPaint` to see the result; it hides itself in game.
+4. Water joins only grass, so leave grass between water and dirt or stone.
+5. Drag props from `scenes/props/` (well, trees, boulders, pebbles) into a `Node2D` with Y Sort enabled. Each prop's origin is at its base.
+
+Ground tiles are 32px, so one 64px movement cell is 2x2 tiles. After re-generating a sheet in `art/tilesets/stillbrook/ground/`, rebuild the tile sets with `Godot_v4.7.2-stable_win64_console.exe --headless --path Game/anti-roguelike -s res://tools/build_town_tileset.gd`.
+
 ## Route Editor (Godot)
 
 Movement routes are drawn in the Godot editor, not written in Markdown. Select a character with a `RouteFollower` child, turn on **Draw** in the Route Editor dock, and click cells. Routes are saved to `Game/anti-roguelike/data/routes/`. Full instructions are in [the plugin README](Game/anti-roguelike/addons/route_editor/README.md).

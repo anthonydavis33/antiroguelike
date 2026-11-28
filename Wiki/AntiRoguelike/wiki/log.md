@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-27 — art — Stillbrook ground tiles, props and walls (draft)
+- **Base commit:** f396ee7
+- **Raw sources:** chat 2026-11-27 (mountain town next to a small flowing river; well, walls, grass, dirt, cobblestone, trees, stones, water)
+- **Pages created:** none
+- **Pages updated:** [[starting-town]] (art, river), [[art-style]] (32px ground tiles, dual-grid painting)
+- **Code:** GroundAutotiler (dual grid), tools/build_town_tileset.gd, prop scenes, scenes/areas/tile_test.tscn example
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0 (roof material noted on [[starting-town]])
+
 ## 2026-11-27 — ingest — GDD answers on blocking, waiting, the catastrophe and seeing NPCs
 - **Base commit:** 5a09656
 - **Raw sources:** raw/gdd.md (Steps)

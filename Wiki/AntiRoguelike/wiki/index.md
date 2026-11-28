@@ -27,7 +27,7 @@ See also: [[log]] · [[open-questions]]
 
 ## Locations
 - [[world-map]] — The overworld tileset; every tile can be entered.
-- [[starting-town]] — Stillbrook: small town by the water; Seth's home and the start point of each loop.
+- [[starting-town]] — Stillbrook: small mountain town by a flowing river; Seth's home and the start point of each loop.
 - [[first-cave]] — Cave tile with monsters; where the lost dog is found.
 - [[the-maw]] — Beyond the mountains; where mages open the doorway to hell that is the catastrophe.
 

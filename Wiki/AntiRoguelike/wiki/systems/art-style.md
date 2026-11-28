@@ -20,7 +20,7 @@ outputs: ["Pixellab prompt prefix and settings", "art review criteria"]
 dependencies:
   - "[[dusk-lighting]]"
   - "[[modular-characters]]"
-parameters: {character_canvas_px: 64, figure_height_heads: 3, directions: 4, tones_per_material: "2-3", tile_size_px: ""}
+parameters: {character_canvas_px: 64, figure_height_heads: 3, directions: 4, tones_per_material: "2-3", tile_size_px: 32}
 godot_notes: "Sprites get normal maps (Pixellab create_normal_map, OpenGL convention) through CanvasTexture so 2D lights can shade them; see Implementation notes."
 sources: [raw/notes/art-direction.md, raw/gdd.md]
 last_reviewed: 2026-11-27
@@ -79,7 +79,7 @@ The look combines two references. **Witchbrook** gives the character proportions
 - `figure_height_heads`: 3
 - `directions`: 4
 - `tones_per_material`: 2-3
-- `tile_size_px`: not decided ("tile sizes can vary")
+- `tile_size_px`: **32 for ground tiles (draft)**, so 2x2 tiles fill one 64px movement cell. Objects use their own canvas (a well is 64x80, a pine 64x112).
 
 ## Pixellab prompt and settings (draft)
 Every character prompt is **this prefix + the character's `art.visual_description`** (CLAUDE.md §8):
@@ -125,10 +125,12 @@ Lesson: to keep the cast consistent, generate in **pro mode with `style_characte
 **Animations:** use `animate_character` in **skeleton-v3** mode with a template clip (e.g. `walking-4-frames`), 3 generations per direction. It keeps the character's details, where plain template mode dropped the satchel. Frames come back 96x96; crop them to 64x64 aligned to the idle sprite.
 
 ## Implementation notes (Godot)
+- **Ground tiles (2026-11-27):** `create_topdown_tileset` in pro mode, 32px, `view: "low top-down"`, flat, `boundary_amplitude` 0.1-0.15. Prompts carry the environment prefix "cozy fantasy pixel art, warm saturated but cohesive colours, 2-3 tones, minimal dithering, no neon". Chain sheets with base tile ids so shared terrains match exactly. 15 generations per sheet.
+- **Painting maps (dual grid):** Godot's own terrain painter picks the wrong edge tiles with Pixellab's corner (Wang) sheets, leaving scalloped edges. Instead you paint plain terrain squares on a `TerrainPaint` layer, and `GroundAutotiler` (`scripts/world/ground_autotiler.gd`) draws the matching tiles half a tile offset, live in the editor. Regenerate the tile sets with `tools/build_town_tileset.gd` after changing a sheet.
+- **Objects:** `create_map_object`, low top-down, single colour outline, medium shading. Each has a prop scene in `scenes/props/` with its origin at its base, for y-sorting.
 - Give each sprite a `CanvasTexture` with its diffuse and normal map, and light the scene with `DirectionalLight2D` / `PointLight2D`. That gives the Eastward-like depth.
 - Outlines on layered characters: composite the body and gear layers first, then outline the combined result, so overlapping parts don't get internal lines. Options include rendering each character into a `SubViewport` or using a canvas-group shader. Prototype this before committing to a method.
 
 ## Open questions
 - **Outline method:** shader on the combined sprite, or drawn outlines with a fallback?
 - **UI style:** not decided.
-- **Tile size:** not decided.

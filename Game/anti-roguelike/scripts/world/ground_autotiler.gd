@@ -1,0 +1,135 @@
+@tool
+class_name GroundAutotiler
+extends TileMapLayer
+## Draws Wang (corner) ground tiles from a simple terrain paint layer ("dual grid").
+##
+## You paint plain terrain squares (grass, dirt, cobblestone, water) on
+## [member paint_layer]; this layer, shifted half a tile up and left, shows the
+## matching transition tiles. Each tile here takes its 4 corners from the 4 paint
+## cells around it, so painted shapes get clean edges. Works live in the editor.
+##
+## Every Pixellab sheet joins two terrains. Where a corner set has no sheet
+## (e.g. water touching dirt), the rarer terrain is drawn as grass instead, so keep
+## a strip of grass between terrains that have no sheet together.
+## Terrain ids come from the paint tile's atlas x: 0 grass, 1 dirt, 2 cobblestone, 3 water.
+
+const GRASS := 0
+const WATER := 3
+const N_NW := TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER
+const N_NE := TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER
+const N_SW := TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER
+const N_SE := TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER
+
+## The layer you paint terrain on (tile set: stillbrook_terrain_paint.tres).
+@export var paint_layer: TileMapLayer:
+	set(v):
+		if paint_layer and paint_layer.changed.is_connected(_queue_rebuild):
+			paint_layer.changed.disconnect(_queue_rebuild)
+		paint_layer = v
+		if paint_layer:
+			paint_layer.changed.connect(_queue_rebuild)
+		_queue_rebuild()
+
+## "nw,ne,sw,se" -> Array of [source_id, atlas_coords]
+var _lookup := {}
+var _pending := false
+
+
+func _ready() -> void:
+	if not Engine.is_editor_hint() and paint_layer:
+		paint_layer.visible = false
+	rebuild()
+
+
+## Terrain id painted at paint cell [param cell], or -1 if nothing is painted there.
+func terrain_at(cell: Vector2i) -> int:
+	if paint_layer == null or paint_layer.get_cell_source_id(cell) == -1:
+		return -1
+	return paint_layer.get_cell_atlas_coords(cell).x
+
+
+func _queue_rebuild() -> void:
+	if _pending or not is_inside_tree():
+		return
+	_pending = true
+	rebuild.call_deferred()
+
+
+func rebuild() -> void:
+	_pending = false
+	if paint_layer == null or tile_set == null:
+		return
+	if _lookup.is_empty():
+		_build_lookup()
+	clear()
+	position = paint_layer.position - Vector2(tile_set.tile_size) / 2.0
+	var todo := {}
+	for p in paint_layer.get_used_cells():
+		for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+			todo[p + d] = true
+	for v: Vector2i in todo:
+		var corners := [terrain_at(v + Vector2i(-1, -1)), terrain_at(v + Vector2i(0, -1)),
+				terrain_at(v + Vector2i(-1, 0)), terrain_at(v)]
+		var tile: Array = _pick(corners, v)
+		if not tile.is_empty():
+			set_cell(v, tile[0], tile[1])
+
+
+func _pick(corners: Array, v: Vector2i) -> Array:
+	# Unpainted corners (map edges) copy the most common painted terrain.
+	var painted := corners.filter(func(t: int) -> bool: return t >= 0)
+	if painted.is_empty():
+		return []
+	var fill: int = _most_common(painted)
+	corners = corners.map(func(t: int) -> int: return t if t >= 0 else fill)
+	for _attempt in 4:
+		var key := "%d,%d,%d,%d" % corners
+		if _lookup.has(key):
+			var options: Array = _lookup[key]
+			return options[absi(hash(v)) % options.size()]
+		# No sheet for this mix: draw the rarest non-grass terrain as grass.
+		var rare := _least_common_non_grass(corners)
+		corners = corners.map(func(t: int) -> int: return GRASS if t == rare else t)
+	return []
+
+
+func _build_lookup() -> void:
+	for i in tile_set.get_source_count():
+		var id := tile_set.get_source_id(i)
+		var src := tile_set.get_source(id) as TileSetAtlasSource
+		if src == null:
+			continue
+		for t in src.get_tiles_count():
+			var coords := src.get_tile_id(t)
+			var data := src.get_tile_data(coords, 0)
+			if data.terrain_set != 0:
+				continue
+			var key := "%d,%d,%d,%d" % [data.get_terrain_peering_bit(N_NW), data.get_terrain_peering_bit(N_NE),
+					data.get_terrain_peering_bit(N_SW), data.get_terrain_peering_bit(N_SE)]
+			if not _lookup.has(key):
+				_lookup[key] = []
+			_lookup[key].append([id, coords])
+
+
+static func _most_common(values: Array) -> int:
+	var best := -1
+	var best_n := 0
+	for v: int in values:
+		var n := values.count(v)
+		if n > best_n:
+			best = v
+			best_n = n
+	return best
+
+
+static func _least_common_non_grass(values: Array) -> int:
+	var best := GRASS
+	var best_n := 99
+	for v: int in values:
+		if v == GRASS:
+			continue
+		var n := values.count(v)
+		if n < best_n:
+			best = v
+			best_n = n
+	return best
