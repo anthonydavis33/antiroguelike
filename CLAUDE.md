@@ -29,6 +29,7 @@ Wiki/AntiRoguelike/          # Obsidian vault = all design Markdown
     gdd.md
     notes/
     character-pitches/
+    dialogue/                # one file per conversation (templates/pitches/dialogue-pitch.md)
   wiki/                      # Claude-maintained compiled wiki
     index.md  log.md  open-questions.md
     characters/ factions/ systems/ locations/ lore/ quests/
