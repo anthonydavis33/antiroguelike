@@ -36,6 +36,8 @@ A cave tile on the [[world-map]]. The player finds the tile, enters the cave at 
 
 **Way out (2026-11-28):** walk down off the bottom of the entrance tunnel (three yellow placeholder arrows, an `AreaExit` node) to reach the [[world-map]], standing on the cave tile. Coming in from the world map puts Seth back at the tunnel mouth.
 
+**Planned exit (owner, 2026-11-28):** proper cave exits come later. Light coming in from the entrance should guide the player out of the cave mouth. This waits until normal maps and lighting are set up ([[art-style]]); the yellow arrows are placeholders until then.
+
 ## History
 
 ## Factions and people
@@ -55,4 +57,3 @@ First [[combat]] space. Shows off learnable enemy patterns and fixed loot on the
 
 ## Open questions
 - How many skeletons, and where? (Draft: three on placeholder patrols; redraw them with the Route Editor.)
-- The exit is the bottom of the entrance tunnel (draft). Does it need a visible exit prop instead of the placeholder arrows?

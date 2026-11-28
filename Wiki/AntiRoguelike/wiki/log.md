@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-28 — ingest — Cave exit plan
+- **Base commit:** 0f8f37c
+- **Raw sources:** chat 2026-11-28 (proper cave exits later; light from the entrance guides the player out, after normals and lighting)
+- **Pages created:** none
+- **Pages updated:** [[first-cave]] (planned exit; exit-prop question answered)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-11-28 — art — Trina smaller, Veronica slimmer, travel to the world map
 - **Base commit:** 0c40dcc
 - **Raw sources:** chat 2026-11-28 (Trina needs to be smaller; Veronica looks too wide; a way to get to the world map)
