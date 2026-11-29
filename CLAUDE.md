@@ -17,7 +17,7 @@ Summaries below are compiled from `Wiki/AntiRoguelike/raw/gdd.md`, which is the 
 
 - **Engine:** Godot **4.7.2** stable (GDScript), Forward Plus renderer. The Godot project root (`res://`) is `Game/anti-roguelike/`.
 - **Art:** Pixellab (AI pixel art; MCP server for characters with 4/8 directional views, animations, tilesets).
-- **Collaboration:** one GitHub repo, two contributors. **The repo owner is the source of truth and reviews and merges everything.**
+- **Collaboration:** one GitHub repo, two contributors. **The repo owner is the source of truth.** Claude may merge its own work into `main` (see section 7).
 - **Design memory:** the "LLM Wiki" pattern. Humans write raw design notes; Claude compiles them into a persistent, interlinked Markdown wiki. A fresh session loads `index.md` and only the pages it needs instead of re-reading everything.
 
 **Repo layout**
@@ -123,7 +123,8 @@ Until resolved, the wiki page keeps the existing text and notes the conflict in 
 
 - Work on a branch, e.g. `wiki/YYYY-MM-DD-review`, `wiki/YYYY-MM-DD-ingest-<topic>`, or `feature/<topic>`.
 - Clear commit messages (`wiki: ingest mara pitch; add iron-pact faction`).
-- Open a PR for the repo owner to review. **Never push to `main`. Never merge.**
+- Open a PR for the work, so there's a record to review.
+- **Claude may merge into `main` and push it** (owner's decision, 2026-11-29) once the work is committed and the tests and wiki lint pass. Prefer a fast-forward or a merge commit; **never force-push `main` or rewrite its history.** If the owner or their partner has pushed to `main` meanwhile, merge `main` into the branch first and re-run the tests.
 - **Never commit secrets or API tokens** (`.env` is gitignored; check diffs before committing).
 
 ## 8. Pixellab rules

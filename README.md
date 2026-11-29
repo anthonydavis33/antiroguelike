@@ -18,7 +18,7 @@ A collaborative RPG built in **Godot 4.7** with pixel art from **Pixellab**, and
 
 1. Write ideas in `raw/`: `gdd.md`, `notes/`, or `character-pitches/`. Any format is fine. For a new character, quest or location, start from `templates/pitches/character-pitch.md`, `quest-pitch.md` or `location-pitch.md` (in Obsidian: *Insert template*). For a conversation, copy `templates/pitches/dialogue-pitch.md` into `raw/dialogue/` (one file per conversation, named `<npc>-<subject>-dialogue.md`); it explains how to write choices, what each one requires (including lines heard from other NPCs, in this loop or any earlier one) and what it unlocks. **Easiest: use the Dialogue Editor** (double-click `tools/dialogue_editor/Dialogue Editor.bat`, see its README), which fills in the format for you. Every tag you can use in a conversation (requirements like `stat strength >= 10`, effects, line options) is listed in `templates/pitches/dialogue-tags.md`. Name pitch files `<name>-pitch.md` (e.g. `seth-pitch.md`): page names must be unique across the vault, so a pitch called `Seth.md` would block a wiki page called `seth`. For the art style, fill in `templates/pitches/art-direction.md` into `raw/notes/` and put reference images in `raw/art-references/`.
 2. Ask Claude to ingest them (or wait for the scheduled review, once it's set up). Claude updates the wiki, logs what changed in `wiki/log.md`, and adds anything it needs decided to `wiki/open-questions.md`.
-3. Claude works on a branch and opens a PR. The repo owner reviews and merges. Nobody pushes straight to `main`.
+3. Claude works on a branch and opens a PR, then merges it into `main` once the tests pass. The repo owner can review any PR. Nobody force-pushes `main`.
 
 ## Playing the game (Godot)
 
