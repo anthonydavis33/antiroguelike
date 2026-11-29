@@ -39,7 +39,7 @@ func _initialize() -> void:
 	print("Loop 1")
 	check(LoopState.loop_number == 1, "first loop")
 	check(not hud.step_meter.visible, "step meter hidden on the first loop")
-	check(tm.step == 0 and tm.step_budget == 100, "day starts at step 0 of 100")
+	check(tm.step == 0 and tm.step_budget == 150, "day starts at step 0 of 150")
 	check(veronica.cell == Vector2i(2, 2) and trina.cell == Vector2i(10, 3), "NPCs start on their route's first cell")
 
 	seth.try_move(Vector2i.RIGHT)
@@ -115,7 +115,7 @@ func _initialize() -> void:
 	preview = sandbox.get_node("PathPreview")
 	check(tm.step == 0 and seth.cell == Vector2i(7, 4) and trina.cell == Vector2i(10, 3), "the world resets: step 0, everyone back at the start")
 	check(seth.input_enabled, "the player can act again")
-	check(hud.step_meter.visible and hud.step_meter.text == "Steps left: 100 / 100", "step meter shown from loop 2")
+	check(hud.step_meter.visible and hud.step_meter.text == "Steps left: 150 / 150", "step meter shown from loop 2")
 
 	var p := preview.preview_for(trina, 0)
 	var cells: Array = p.map(func(e: Dictionary) -> Vector2i: return e.cell)

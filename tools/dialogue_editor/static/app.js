@@ -183,6 +183,7 @@ async function save(force) {
     updateStatus();
     await loadCatalog();
     render(); refreshPreview();
+    if (r.exported) $("status").textContent += " • " + r.exported;
   } catch (e) {
     if (e.data && e.data.conflict) {
       if (confirm(e.message + "\n\nOK = overwrite with my version. Cancel = keep the file on disk (you can then reopen it).")) save(true);

@@ -61,7 +61,7 @@ func _initialize() -> void:
 	_check(_seth().cell == Vector2i(23, 22), "arrive on Stillbrook's south road (got %s)" % _seth().cell)
 
 	# Arriving after the catastrophe keeps it going.
-	DayState.step = 102
+	DayState.step = 152
 	DayState.arrival = &"first_cave"
 	await _go("res://scenes/areas/world_map.tscn")
 	await process_frame

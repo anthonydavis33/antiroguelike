@@ -83,6 +83,7 @@ script = ExtResource("8_vaxo0")
 player = NodePath("../Actors/Seth")
 steps_to_overrun = 20
 steps_per_action = 10
+location_id = "world-map"
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=495384633]
 

@@ -35,7 +35,7 @@ art:
   asset_paths:
     - "Game/anti-roguelike/art/characters/veronica/"
 sources: [raw/character-pitches/Pitch-Veronica.md]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-29
 ---
 
 # Veronica
@@ -70,6 +70,10 @@ None. She is the same in every loop and has no connection to the broken time ([[
 - **Reacts to the player:** asks what's wrong if she gets no morning kiss. If attacked, she backs away crying, then **cowers in a corner and never goes back to her chores** that loop. If the player then leaves town and comes back, **she is gone from the house**. So she is a non-hostile NPC who reacts to the player ([[deterministic-world]]).
 - **Loop knowledge:** the player can learn all her conversations.
 - **Chores:** she will give small chore quests, because Seth is just living a normal life. To be written up later.
+
+## Dialogue
+- `raw/dialogue-pitches/Pitch-Veronica-Base-Dialogue.md`: her morning chat (steps 0–15): the bad dream (from loop 2, "...How do you know about that?"), and the town news about Trina's dog heading for the mountains. In the game since 2026-11-29 ([[dialogue]]).
+- `raw/dialogue-pitches/Pitch-Veronica-NoKiss-Dialogue.md`: from loop 2, if Seth didn't kiss her, she stops him at the front door: "Excuse me sir! Where's my morning kiss?" Kissing her then sets the flag, so she doesn't ask again that day. Its "Is something wrong?" choice (loop 3+) leads to a `wrong` line that isn't written yet, so for now it ends the conversation.
 
 ## Art notes
 Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + `visual_description`.

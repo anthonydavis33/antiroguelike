@@ -285,7 +285,15 @@ class Handler(BaseHTTPRequestHandler):
             text = fmt.render_doc(body.get("doc") or {})
             with open(p, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(text)
-            return self._send(200, {"name": name, "mtime": p.stat().st_mtime})
+            # Keep the game's copy (data/dialogue/dialogue.json) up to date.
+            exported = ""
+            try:
+                import export_dialogue
+                data, _ = export_dialogue.export()
+                exported = "Sent %d conversations to the game." % len(data["conversations"])
+            except Exception as e:  # saving still worked
+                exported = "Saved, but the game export failed: %s" % e
+            return self._send(200, {"name": name, "mtime": p.stat().st_mtime, "exported": exported})
         return self._send(404, {"error": "unknown"})
 
 

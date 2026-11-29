@@ -18,6 +18,20 @@ static var seen_this_loop := {}
 ## (GDD: an enemy's stats are revealed by fighting it).
 static var known_stats := {}
 
+# --- Dialogue knowledge, kept forever (GDD: the dialogue that's been said carries over) ---
+## Lines heard in any loop ("conversation#line"): free to read again.
+static var heard := {}
+## Choices picked in any loop ("conversation#line#choice words"). Others show "?".
+static var chosen := {}
+## Facts learned (player learns x), NPC ids talked to, flags set "forever".
+static var facts := {}
+static var met := {}
+static var flags := {}
+## Quests finished in any loop.
+static var quests_done := {}
+## Areas visited (wiki location ids, e.g. first-cave).
+static var visited := {}
+
 
 ## The step meter is hidden until the second loop (see the wiki's time-loop page).
 static func step_meter_visible() -> bool:
@@ -68,3 +82,5 @@ static func reset() -> void:
 	known_paths.clear()
 	seen_this_loop.clear()
 	known_stats.clear()
+	for d in [heard, chosen, facts, met, flags, quests_done, visited]:
+		d.clear()

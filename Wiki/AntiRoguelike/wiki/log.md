@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-29 — ingest — Dialogue and the lost dog quest in the game; 150-step day
+- **Base commit:** 7fa3146
+- **Raw sources:** raw/dialogue-pitches/Pitch-Veronica-Base-Dialogue.md, raw/dialogue-pitches/Pitch-Veronica-NoKiss-Dialogue.md, raw/quest-pitches/qp-trina-dog.md; chat 2026-11-29 (steps up to 150)
+- **Pages created:** [[dialogue]]
+- **Pages updated:** [[time-loop]] (150 steps), [[lost-dog-quest]] (playable; placeholder lines), [[veronica]] (her two conversations), [[trina]] (placeholder conversation), index
+- **Code:** dialogue export, DialogueDB/Rules/Box, quest list, PlaceMarker, followers across areas; tests/test_dialogue.gd, tests/capture_dialogue.gd
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 4 on [[dialogue]] (steps during talk, "?" on loop 1, nearby distance, followers in fights)
+
 ## 2026-11-29 — review — quest_giver field on characters
 - **Base commit:** 4f765ba
 - **Raw sources:** none (owner request in chat: mark which characters give quests, so the Dialogue Editor lists only them)

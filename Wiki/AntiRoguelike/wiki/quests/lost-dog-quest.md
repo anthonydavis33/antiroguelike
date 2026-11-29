@@ -22,7 +22,7 @@ objectives:
   - "Lead the dog back to Trina."
 rewards: ["happy dialogue from Trina (placeholder)"]
 failure_conditions: ["the dog is killed"]
-step_estimate: "under 100"
+step_estimate: "under 150"
 loop_knowledge:
   - unlock: "the owner's dialogue"
     how: "talk to them in an earlier loop"
@@ -34,7 +34,7 @@ related:
   - "[[time-loop]]"
   - "[[knowledge-progression]]"
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Trina.md, raw/quest-pitches/qp-trina-dog.md, raw/notes/lost-dog.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-29
 ---
 
 # The Lost Dog (first playable quest)
@@ -60,10 +60,17 @@ For now, only happy dialogue from Trina. A real reward is still to be found (TOD
 - If the player hurts Trina, she runs to her parents and they come after the player ([[trina]]).
 
 ## Fitting it into one loop
-It should take under 100 steps, the starting budget ([[time-loop]]).
+The pitch says under 100 steps; the day is now 150 steps ([[time-loop]]).
 
 ## Loop knowledge
 See frontmatter `loop_knowledge`. Nothing from the quest itself carries over.
+
+## Implementation notes (Godot)
+Playable since 2026-11-29 ([[dialogue]]):
+- Trina's conversation starts the quest. **Her lines are a placeholder** written by Claude from her pitch and the quest pitch (`data/dialogue/placeholders/trina-lost-dog-placeholder.md`), until a real Trina conversation is written. If Seth heard Veronica's town news, he can tell Trina about the mountains.
+- In the cave, pressing E on the dog (placeholder conversation, "Come on, boy") makes it follow Seth, through the world map and back to Stillbrook.
+- Talking to Trina with the dog: "You found him!!", the quest is done and the dog stays with her. If the dog was killed, she says so and the quest fails.
+- The quest shows at the top right while it's going, with a tick when done.
 
 ## Open questions
 - What does the player get for returning the dog? (Placeholder: happy dialogue.)

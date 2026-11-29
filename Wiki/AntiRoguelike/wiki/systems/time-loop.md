@@ -13,17 +13,17 @@ rules:
   - "On death the day starts again from the start point."
   - "What the player has learned carries over between runs (see knowledge-progression)."
   - "For early testing the step budget is set low; the final number depends on world size and story."
-  - "Starting budget: 100 steps, enough to get the lost dog quest, reach the cave, fight, find the dog and return it."
+  - "Budget: 150 steps (raised from 100 by the owner, 2026-11-29), enough to get the lost dog quest, reach the cave, fight, find the dog and return it."
   - "On a new loop everything resets (items, gold, equipment) except unlocked knowledge."
 inputs: ["steps spent by the player"]
 outputs: ["catastrophe trigger", "demon overrun", "death and restart"]
 dependencies:
   - "[[turn-and-step-system]]"
   - "[[knowledge-progression]]"
-parameters: {step_budget: 100, steps_from_catastrophe_to_overrun: "depends on distance from the Maw; 10 in town areas, 20 on the world map (placeholders)"}
-godot_notes: "TurnManager has step_budget (100) and steps_to_overrun (10, placeholder); LoopState (static) keeps the loop number and knowledge across scene reloads."
+parameters: {step_budget: 150, steps_from_catastrophe_to_overrun: "depends on distance from the Maw; 10 in town areas, 20 on the world map (placeholders)"}
+godot_notes: "TurnManager has step_budget (150) and steps_to_overrun (10, placeholder); LoopState (static) keeps the loop number and knowledge across scene reloads."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-29
 ---
 
 # Time Loop
@@ -47,14 +47,14 @@ The central mechanic. The game plays like a roguelike, but each run is the *same
 - [[knowledge-progression]] for what carries over.
 
 ## Tuning parameters
-- `step_budget`: **100 to start** (marked TODO in the GDD: change it once more of the game exists). That should cover getting the [[lost-dog-quest]], reaching the cave, fighting, finding the dog and returning it. The final number depends on the world's size and how much story fits in one loop.
+- `step_budget`: **150** (the owner raised it from the starting 100 on 2026-11-29, once dialogue and the quest were in; the GDD marks the number TODO). That should cover getting the [[lost-dog-quest]], reaching the cave, fighting, finding the dog and returning it. The final number depends on the world's size and how much story fits in one loop.
 - `steps_from_catastrophe_to_overrun`: **depends on distance from [[the-maw]]**, longer further away. No formula yet.
 
 ## Implementation notes (Godot)
 Keep the budget a single tunable value, since it will change often while the world is built.
 
 Built 2026-11-27 (core prototype):
-- `TurnManager.step_budget` = 100. When it runs out, `catastrophe_started` fires; the sandbox tints red and shows a placeholder message.
+- `TurnManager.step_budget` = 150. When it runs out, `catastrophe_started` fires; the sandbox tints red and shows a placeholder message.
 - `steps_to_overrun` = 10 in the sandbox. It's set per area, since it depends on the area's distance from the Maw. Then `overrun` fires, the player can't act, the screen fades, and the scene reloads.
 - `LoopState` (`scripts/core/loop_state.gd`) is static, so it survives the reload. It holds the loop number and learned knowledge. Nothing is saved to disk yet.
 - The step meter (`scripts/ui/loop_hud.gd`) is hidden on loop 1 and shown from loop 2. After the catastrophe it counts down to the overrun.

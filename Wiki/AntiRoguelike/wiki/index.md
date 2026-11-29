@@ -14,7 +14,8 @@ See also: [[log]] · [[open-questions]]
 ## Factions
 
 ## Systems
-- [[time-loop]] — 100-step budget per day (for now); then the catastrophe, the demon overrun, death and restart.
+- [[time-loop]] — 150-step budget per day (for now); then the catastrophe, the demon overrun, death and restart.
+- [[dialogue]] — Conversations from dialogue pitches: E to talk, new lines cost a step, requirements, effects, quests; what was said is kept.
 - [[turn-and-step-system]] — Player acts, then the world acts; every action costs steps.
 - [[knowledge-progression]] — Progress by learning: patterns, loot, places and dialogue persist across loops.
 - [[deterministic-world]] — No procedural generation; hand-made NPC and enemy routes, fixed loot.

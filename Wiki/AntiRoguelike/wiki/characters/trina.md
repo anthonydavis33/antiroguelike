@@ -34,7 +34,7 @@ art:
   asset_paths:
     - "Game/anti-roguelike/art/characters/trina/"
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Trina.md]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-29
 ---
 
 # Trina
@@ -72,6 +72,9 @@ Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + 
 - **Redrawn smaller (2026-11-28):** the owner asked for her to be smaller. The 64px version (`09a4b417-91c5-45af-9450-e9b902ef1b18`) was as tall as the adults (~61px), because pro mode fills the canvas. The current sprite (`a7b59632-8241-461f-9951-8584d3b197c9`) is pro at **size 48**, styled from Seth's south sprite scaled down to 48px (`style_image`; `style_character_id` needs the reference to fit the canvas). Her figure is ~45px, about 3/4 of an adult. The importer puts her 48px frames at the bottom centre of the 64px cells, so her feet line up with everyone else's.
 - Walk: `animate_character` skeleton-v3, template walk clip, 4 directions (12 generations). Imported with `tools/import_pixellab_character.py` into `idle_<dir>.png`, `walk_<dir>_<i>.png` and `sprites.json`. Walk group `c88134da-79ed-469f-82ca-c3690810b987`.
 - She shows her sprites in `scenes/areas/stillbrook.tscn` (and the old `scenes/sandbox.tscn`).
+
+## Dialogue
+- In the game she has a **placeholder** lost dog conversation written by Claude (see [[lost-dog-quest]]). Her real lines are still to be written as a dialogue pitch.
 
 ## Open questions
 - The dog's name? (Its look is on [[trinas-dog]].)

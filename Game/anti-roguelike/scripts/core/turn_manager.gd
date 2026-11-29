@@ -23,6 +23,8 @@ signal loop_ending
 signal player_died
 ## A line for the combat log.
 signal combat_message(text: String)
+## Quests changed (dialogue started, advanced or finished one).
+signal quests_changed
 
 ## Nodes in this group can block sight: blocks_sight(cell) and/or
 ## blocks_sight_between(from, to) (GroundAutotiler, BuildingBuilder).
@@ -33,8 +35,8 @@ const BLOCKS_SIGHT_GROUP := &"blocks_sight"
 const PATH_SEARCH_LIMIT := 400
 
 @export var player: GridPlayer
-## Steps in a day before the catastrophe. 100 for now (wiki: time-loop).
-@export var step_budget := 100
+## Steps in a day before the catastrophe. 150 for now (wiki: time-loop).
+@export var step_budget := 150
 ## Steps between the catastrophe and the demons reaching the player. Per the GDD this
 ## depends on how far the area is from the Maw (longer further away), so each area
 ## sets its own. 10 for the sandbox.
@@ -51,11 +53,15 @@ const PATH_SEARCH_LIMIT := 400
 @export var steps_per_action := 1
 ## Where the player wakes up when the day restarts. Empty = the project's main scene.
 @export_file("*.tscn") var wake_scene := ""
+## The wiki location this area is (e.g. "first-cave"), for "seen [[first-cave]]" in dialogue.
+@export var location_id := ""
 
 var step := 0
 var catastrophe_happened := false
 var is_over := false
 var combat_hud: CombatHud
+var dialogue: DialogueBox
+var quest_hud: QuestHud
 var _travelling := false
 
 
@@ -65,7 +71,8 @@ func _ready() -> void:
 		player.stepped.connect(_on_player_acted)
 		player.bumped.connect(_on_player_bumped)
 		player.attack_requested.connect(_on_attack_requested)
-		player.is_blocked = is_cell_occupied
+		player.interact_requested.connect(_on_interact)
+		player.is_blocked = _player_blocked
 		_place_arriving_player()
 		if player.stats:
 			if DayState.player_hp >= 0:
@@ -75,6 +82,17 @@ func _ready() -> void:
 			combat_hud.turn_manager = self
 			add_child(combat_hud)
 			combat_message.connect(combat_hud.add_line)
+		dialogue = DialogueBox.new()
+		dialogue.name = "DialogueBox"
+		dialogue.turn_manager = self
+		add_child(dialogue)
+		quest_hud = QuestHud.new()
+		quest_hud.name = "QuestHud"
+		add_child(quest_hud)
+		quests_changed.connect(quest_hud.refresh)
+	if location_id != "":
+		LoopState.visited[location_id] = true
+	_take_away_departed()
 	for npc in npcs():
 		npc.world = self
 		npc.place_at_step(step)
@@ -83,6 +101,7 @@ func _ready() -> void:
 			npc.die(false)
 		elif DayState.npc_hp.has(key):
 			npc.hp = DayState.npc_hp[key]
+	_spawn_followers.call_deferred()
 	_observe()
 	steps_changed.emit(step, steps_left())
 	if step >= step_budget:
@@ -124,6 +143,11 @@ func travel(scene_path: String, arrival: StringName) -> void:
 	DayState.step = step
 	DayState.arrival = arrival
 	for npc in npcs():
+		if npc.following:
+			var e := _follower_entry(npc.npc_id)
+			if not e.is_empty():
+				e["hp"] = npc.hp
+			continue
 		if npc.stats and npc.hp < npc.stats.max_hp:
 			DayState.npc_hp[_npc_key(npc)] = npc.hp
 	get_tree().change_scene_to_file.call_deferred(scene_path)
@@ -142,6 +166,23 @@ func steps_left() -> int:
 
 ## Props in this group block the cell their origin (base) stands on.
 const SOLID_GROUP := &"solid"
+
+
+## What blocks the player: like is_cell_occupied, but someone following them doesn't
+## (the player swaps places with them).
+func _player_blocked(cell: Vector2i) -> bool:
+	for npc in npcs():
+		if npc.cell == cell and not npc.following:
+			return true
+	return _solid_at(cell)
+
+
+func _solid_at(cell: Vector2i) -> bool:
+	for n in get_tree().get_nodes_in_group(SOLID_GROUP):
+		var p := n as Node2D
+		if p and Vector2i((p.global_position / Vector2(player.cell_size)).floor()) == cell:
+			return true
+	return false
 
 
 ## True if an NPC or a solid prop (group "solid") is on [param cell].
@@ -181,6 +222,7 @@ func advance(cost: int = 1) -> void:
 
 func _on_player_acted(_steps_taken: int, _cell: Vector2i) -> void:
 	advance(steps_per_action)
+	_check_forced_dialogue()
 
 
 ## Record which NPCs the player can see right now.
@@ -253,6 +295,7 @@ func player_attack(target: Vector2i) -> void:
 		if npc.take_hit(r):
 			DayState.dead[_npc_key(npc)] = true
 			DayState.npc_hp.erase(_npc_key(npc))
+			_forget_follower(npc.npc_id)
 			combat_message.emit("%s falls." % _cap(what))
 		elif not npc.hostile and not r.dodged:
 			combat_message.emit("%s cries out in pain." % _cap(what))
@@ -322,6 +365,168 @@ func _killed() -> void:
 	if auto_restart:
 		await get_tree().create_timer(restart_delay).timeout
 		restart_loop()
+
+
+# --- Dialogue, places and followers --------------------------------------------
+
+## E: talk to whoever the player faces.
+func _on_interact(target: Vector2i) -> void:
+	if is_over or dialogue == null or dialogue.is_open() or player.moving or not player.input_enabled:
+		return
+	var npc := npc_at(target)
+	if npc and not npc.hostile:
+		dialogue.talk_to(npc)
+
+
+## Conversations the NPC starts: when the player reaches a place, or blocks them.
+func _check_forced_dialogue() -> void:
+	if dialogue == null or dialogue.is_open() or is_over or player == null:
+		return
+	var moved := player.previous_cell != player.cell
+	for c: Dictionary in DialogueDB.conversations().values():
+		var starts: Array = c.get("starts", [])
+		if starts.is_empty():
+			continue
+		var owner: RouteNPC = null
+		for n in npcs():
+			if String(n.npc_id) == str(c.get("owner", "")):
+				owner = n
+		if owner == null:
+			continue
+		var trigger := false
+		var forces := false
+		for t: Dictionary in starts:
+			match str(t.get("tag", "")):
+				"start_reaches":
+					trigger = trigger or (moved and place_has(str(t.get("values", {}).get("place", "")), player.cell))
+				"start_blocked":
+					trigger = trigger or owner.blocked_this_turn
+				"start_forces":
+					forces = true
+		if not trigger:
+			continue
+		var x := {"tm": self, "npc": owner, "convo": c.get("id", ""), "extra_steps": 0}
+		if dialogue.can_start(c, x) and not dialogue.entry_line(c, x).is_empty():
+			dialogue.start(c, owner, forces)
+			return
+
+
+## True if [param cell] is part of the place called [param place_name] (PlaceMarker).
+func place_has(place_name: String, cell: Vector2i) -> bool:
+	for m in get_tree().get_nodes_in_group(PlaceMarker.GROUP):
+		if m.is_called(place_name) and m.has_cell(cell):
+			return true
+	return false
+
+
+## True if [param npc] is at [param place_name]: a PlaceMarker, or the cell of a note
+## on its route with that text (Route Editor notes, e.g. "opens the shop").
+func npc_is_at(npc: RouteNPC, place_name: String) -> bool:
+	if place_has(place_name, npc.cell):
+		return true
+	var r := npc.route()
+	if r:
+		for k in r.notes:
+			if PlaceMarker._norm(str(r.notes[k])) == PlaceMarker._norm(place_name) and r.cell_at_step(int(k)) == npc.cell:
+				return true
+	return false
+
+
+## [param npc] follows the player from now on, also to other areas (today).
+func make_follower(npc: RouteNPC) -> void:
+	npc.following = true
+	npc.state = RouteNPC.State.FOLLOW
+	var e := _follower_entry(npc.npc_id)
+	if e.is_empty():
+		DayState.followers.append({
+			"npc_id": String(npc.npc_id), "display_name": npc.display_name, "color": npc.color,
+			"sprite_data_path": npc.sprite_data_path,
+			"stats_path": npc.stats.resource_path if npc.stats else "",
+			"hp": npc.hp, "origin": _npc_key(npc),
+		})
+		e = DayState.followers[-1]
+	e["following"] = true
+
+
+## The follower called [param npc_id] stops following and stays where it is today
+## (handed over in dialogue: "takes trinas-dog").
+func release_follower(npc_id: StringName, _near: RouteNPC) -> void:
+	for npc in npcs():
+		if npc.npc_id == npc_id and npc.following:
+			npc.following = false
+			var e := _follower_entry(npc_id)
+			e["following"] = false
+			e["scene"] = get_parent().scene_file_path if get_parent() else ""
+			e["cell"] = npc.cell
+			e["hp"] = npc.hp
+
+
+func _follower_entry(npc_id: StringName) -> Dictionary:
+	for e in DayState.followers:
+		if e.get("npc_id", "") == String(npc_id):
+			return e
+	return {}
+
+
+func _forget_follower(npc_id: StringName) -> void:
+	for i in range(DayState.followers.size() - 1, -1, -1):
+		if DayState.followers[i].get("npc_id", "") == String(npc_id):
+			DayState.followers.remove_at(i)
+
+
+## NPCs that left this area with the player (or settled elsewhere) aren't here any more.
+func _take_away_departed() -> void:
+	for npc in npcs():
+		var key := _npc_key(npc)
+		for e in DayState.followers:
+			if e.get("origin", "") == key:
+				npc.remove_from_group(RouteNPC.GROUP)
+				npc.queue_free()
+				break
+
+
+## Followers walk in with the player; ones that settled here are back where they stayed.
+func _spawn_followers() -> void:
+	if player == null:
+		return
+	var here := get_parent().scene_file_path if get_parent() else ""
+	for e in DayState.followers:
+		var at := Vector2i.ZERO
+		if e.get("following", false):
+			if steps_per_action != 1:
+				continue  # not on the world map
+			at = _free_cell_near(player.cell)
+		elif e.get("scene", "") == here:
+			at = e.get("cell", Vector2i.ZERO)
+		else:
+			continue
+		var n := RouteNPC.new()
+		n.name = str(e.npc_id).to_pascal_case()
+		n.npc_id = StringName(e.npc_id)
+		n.display_name = e.get("display_name", "")
+		n.color = e.get("color", Color.WHITE)
+		n.sprite_data_path = e.get("sprite_data_path", "")
+		if e.get("stats_path", "") != "":
+			n.stats = load(e.stats_path)
+		var f := RouteFollower.new()
+		f.name = "RouteFollower"
+		f.snap_on_ready = false
+		n.add_child(f)
+		n.cell = at
+		player.get_parent().add_child(n)
+		n.cell = at
+		n.global_position = f.cell_to_global(at)
+		n.hp = int(e.get("hp", n.hp))
+		n.following = e.get("following", false)
+		n.world = self
+
+
+func _free_cell_near(c: Vector2i) -> Vector2i:
+	for d in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+		var n: Vector2i = c + d
+		if npc_can_step(c, n):
+			return n
+	return c
 
 
 # --- Sight and enemy movement ----------------------------------------------
@@ -477,7 +682,7 @@ func restart_loop() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Debug: K skips 10 steps, so a 100-step day can be tested quickly.
+	# Debug: K skips 10 steps, so a long day can be tested quickly.
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_K:
 		if player and player.input_enabled and not player.moving:
 			advance(10)

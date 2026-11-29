@@ -22,6 +22,7 @@
 [ext_resource type="Script" uid="uid://c6x23tb23mdua" path="res://scripts/world/area_exit.gd" id="28_fnm3k"]
 [ext_resource type="Resource" path="res://data/combat/veronica.tres" id="90_ver"]
 [ext_resource type="Resource" path="res://data/combat/trina.tres" id="91_tri"]
+[ext_resource type="Script" path="res://scripts/world/place_marker.gd" id="90_place"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_i82rm"]
 resource_local_to_scene = true
@@ -283,6 +284,7 @@ route = ExtResource("25_eue4f")
 [node name="TurnManager" type="Node" parent="." unique_id=1868310852 node_paths=PackedStringArray("player")]
 script = ExtResource("26_vrpv3")
 player = NodePath("../Actors/Seth")
+location_id = "starting-town"
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=137733577]
 
@@ -291,7 +293,7 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = 12.0
 offset_bottom = 8.0
-text = "WASD / arrows: move    Space: wait    K: skip 10 steps (debug)    Yellow arrows (south road): to the world map"
+text = "WASD / arrows: move    Space: wait    E: talk    K: skip 10 steps (debug)    Yellow arrows (south road): to the world map"
 
 [node name="LoopHud" type="CanvasLayer" parent="." unique_id=1219815067 node_paths=PackedStringArray("turn_manager", "world_tint")]
 layer = 2
@@ -335,3 +337,9 @@ arrive_cell = Vector2i(23, 22)
 target_arrival = &"stillbrook"
 
 [editable path="Actors/Seth"]
+
+[node name="SethsFrontDoor" type="Node2D" parent="." unique_id=1900000001]
+script = ExtResource("90_place")
+place_name = "front door of Seth's house"
+aliases = PackedStringArray("Seth's front door", "Seth's door")
+cells = Array[Vector2i]([Vector2i(30, 9), Vector2i(30, 10)])

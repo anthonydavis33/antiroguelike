@@ -57,6 +57,10 @@ var last_seen := Vector2i.ZERO
 var left_cell := Vector2i.ZERO
 var left_route_step := 0
 var overlay: NpcOverlay
+## Following the player (dialogue: "npc follows seth"), one step behind them.
+var following := false
+## True for a turn in which the player stood in its way.
+var blocked_this_turn := false
 var sprites: CharacterSprites
 var _tween: Tween
 var _frames_tween: Tween
@@ -118,12 +122,17 @@ func place_at_step(step: int) -> void:
 func take_turn(step: int, player_cell: Vector2i, animate := true) -> void:
 	if dead:
 		return
+	blocked_this_turn = false
+	if following and world and world.player:
+		_follow_turn(player_cell, animate)
+		return
 	if hostile and world and stats and stats.can_attack():
 		if _fight_turn(step, player_cell, animate):
 			return
 	var target := planned_cell(step)
 	if target == player_cell and target != cell:
 		delay += 1
+		blocked_this_turn = true
 		return
 	if target != cell:
 		_move_to(target, animate)
@@ -177,6 +186,29 @@ func _fight_turn(step: int, player_cell: Vector2i, animate: bool) -> bool:
 			_step_toward(left_cell, animate)
 			return true
 	return false
+
+
+## Following: step onto the cell the player just left, or toward them if that's no good.
+func _follow_turn(player_cell: Vector2i, animate: bool) -> void:
+	var d := (player_cell - cell).abs()
+	if cell != player_cell and d.x + d.y == 1:
+		_face(player_cell - cell)
+		return  # right behind them already
+	var prev := world.player.previous_cell
+	var pd := (prev - cell).abs()
+	if prev != player_cell and pd.x + pd.y <= 1 and (cell == player_cell or not world.is_cell_occupied(prev)):
+		if prev != cell:
+			_move_to(prev, animate)
+		return
+	var next := world.next_step(self, player_cell)
+	if next != cell:
+		_move_to(next, animate)
+
+
+## Turn to look at [param target] (someone talking to it).
+func face_toward(target: Vector2i) -> void:
+	if target != cell:
+		_face(target - cell)
 
 
 func _step_toward(goal: Vector2i, animate: bool) -> void:

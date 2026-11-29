@@ -19,6 +19,28 @@ static var npc_hp := {}
 ## NPCs killed today, by key. They stay dead if the player leaves and comes back.
 static var dead := {}
 
+# --- Dialogue and quests (wiki: dialogue templates; lost-dog-quest) ---
+## Lines heard today ("conversation#line"), choices picked today ("conversation#line#choice").
+static var heard := {}
+static var chosen := {}
+## NPC ids talked to today, and how many conversations with each.
+static var met := {}
+static var talked := {}
+## Flags set by dialogue for today (sets flag x).
+static var flags := {}
+## Quests today: {quest id: {"state": "started"|"done"|"failed", "stage": ""}}.
+static var quests := {}
+## Items carried today: {item name: count}. Placeholder until the inventory exists.
+static var items := {}
+## Moods set by dialogue: {npc id: mood}.
+static var moods := {}
+## Conversations and lines marked "once" that were used today.
+static var once := {}
+## NPCs that left their area with the player or settled somewhere else today:
+## [{npc_id, display_name, color, sprite_data_path, stats_path, hp, following,
+##   scene, cell, origin}]. "origin" is the DayState key of the original NPC.
+static var followers: Array[Dictionary] = []
+
 
 ## Key for remembering an NPC today: its scene and id, so two areas can reuse an id.
 static func npc_key(scene_path: String, npc_id: StringName) -> String:
@@ -32,3 +54,6 @@ static func reset() -> void:
 	player_hp = -1
 	npc_hp.clear()
 	dead.clear()
+	for d in [heard, chosen, met, talked, flags, quests, items, moods, once]:
+		d.clear()
+	followers.clear()

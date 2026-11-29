@@ -1,0 +1,781 @@
+{
+ "conversations": {
+  "Pitch-Veronica-Base-Dialogue": {
+   "id": "Pitch-Veronica-Base-Dialogue",
+   "title": "{{Veronica-Base-Dialogue}}",
+   "owner": "veronica",
+   "placeholder": false,
+   "starts": [],
+   "requires": [
+    {
+     "terms": [
+      {
+       "tag": "step",
+       "not": false,
+       "values": {
+        "from": 0,
+        "to": 15
+       }
+      }
+     ],
+     "ops": []
+    }
+   ],
+   "once": "",
+   "ends_if": [],
+   "lines": {
+    "start": {
+     "speakers": [
+      {
+       "name": "Veronica",
+       "npc": "veronica",
+       "text": "Morning, love. You were muttering in your sleep again."
+      }
+     ],
+     "choices": [
+      {
+       "text": "Just a bad dream.",
+       "kind": "say",
+       "target": "dream",
+       "requires": [],
+       "effects": []
+      },
+      {
+       "text": "Anything happening in town today?",
+       "kind": "say",
+       "target": "town-news",
+       "requires": [],
+       "effects": []
+      },
+      {
+       "text": "I have to go.",
+       "kind": "say",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [],
+     "effects": []
+    },
+    "dream": {
+     "speakers": [
+      {
+       "name": "Veronica",
+       "npc": "veronica",
+       "text": "The same one? The fire in the mountains?"
+      }
+     ],
+     "choices": [
+      {
+       "text": "...How do you know about that?",
+       "kind": "say",
+       "target": "end",
+       "requires": [
+        {
+         "terms": [
+          {
+           "tag": "loop",
+           "not": false,
+           "values": {
+            "cmp": ">=",
+            "n": 2
+           }
+          }
+         ],
+         "ops": []
+        }
+       ],
+       "effects": [
+        {
+         "tag": "learns",
+         "not": false,
+         "values": {
+          "fact": "veronica-has-the-same-dream"
+         }
+        }
+       ]
+      },
+      {
+       "text": "Never mind.",
+       "kind": "say",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [],
+     "effects": []
+    },
+    "town-news": {
+     "speakers": [
+      {
+       "name": "Veronica",
+       "npc": "veronica",
+       "text": "Little Trina was crying by the well. Her dog ran off last night. I saw a black dog heading up toward the mountains at dawn."
+      }
+     ],
+     "choices": [
+      {
+       "text": "I'll keep an eye out.",
+       "kind": "say",
+       "target": "end",
+       "requires": [],
+       "effects": [
+        {
+         "tag": "learns",
+         "not": false,
+         "values": {
+          "fact": "dog-went-toward-the-mountains"
+         }
+        }
+       ]
+      }
+     ],
+     "requires": [],
+     "effects": []
+    }
+   },
+   "order": [
+    "start",
+    "dream",
+    "town-news"
+   ],
+   "quests": []
+  },
+  "Pitch-Veronica-NoKiss-Dialogue": {
+   "id": "Pitch-Veronica-NoKiss-Dialogue",
+   "title": "{{Veronica-NoKiss-Dialogue}}",
+   "owner": "veronica",
+   "placeholder": false,
+   "starts": [
+    {
+     "tag": "start_forces",
+     "not": false,
+     "values": {}
+    },
+    {
+     "tag": "start_reaches",
+     "not": false,
+     "values": {
+      "place": "front door of Seth's house"
+     }
+    }
+   ],
+   "requires": [
+    {
+     "terms": [
+      {
+       "tag": "loop",
+       "not": false,
+       "values": {
+        "cmp": ">=",
+        "n": 2
+       }
+      },
+      {
+       "tag": "flag",
+       "not": true,
+       "values": {
+        "flag": "kissed-veronica"
+       }
+      },
+      {
+       "tag": "nearby",
+       "not": false,
+       "values": {
+        "npc": "veronica"
+       }
+      }
+     ],
+     "ops": [
+      "and",
+      "and"
+     ]
+    }
+   ],
+   "once": "yes",
+   "ends_if": [],
+   "lines": {
+    "start": {
+     "speakers": [
+      {
+       "name": "Veronica",
+       "npc": "veronica",
+       "text": "Excuse me sir! Where's my morning kiss?"
+      }
+     ],
+     "choices": [
+      {
+       "text": "Kiss her.",
+       "kind": "action",
+       "target": "kissed",
+       "requires": [],
+       "effects": [
+        {
+         "tag": "set_flag",
+         "not": false,
+         "values": {
+          "flag": "kissed-veronica"
+         }
+        }
+       ]
+      },
+      {
+       "text": "Sorry, I'm in a hurry.",
+       "kind": "say",
+       "target": "hurt",
+       "requires": [],
+       "effects": []
+      },
+      {
+       "text": "Is something wrong?",
+       "kind": "say",
+       "target": "end",
+       "requires": [
+        {
+         "terms": [
+          {
+           "tag": "loop",
+           "not": false,
+           "values": {
+            "cmp": ">=",
+            "n": 3
+           }
+          }
+         ],
+         "ops": []
+        }
+       ],
+       "effects": [],
+       "shown when locked": "no"
+      }
+     ],
+     "requires": [],
+     "effects": [],
+     "mood": "playful"
+    },
+    "kissed": {
+     "speakers": [
+      {
+       "name": "Veronica",
+       "npc": "veronica",
+       "text": "That's better. Off you go."
+      }
+     ],
+     "choices": [
+      {
+       "text": "Bye, love.",
+       "kind": "say",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [],
+     "effects": []
+    },
+    "hurt": {
+     "speakers": [
+      {
+       "name": "Veronica",
+       "npc": "veronica",
+       "text": "...Fine."
+      }
+     ],
+     "choices": [
+      {
+       "text": "(leave)",
+       "kind": "other",
+       "target": "end",
+       "requires": [],
+       "effects": [
+        {
+         "tag": "set_mood",
+         "not": false,
+         "values": {
+          "mood": "upset"
+         }
+        }
+       ]
+      }
+     ],
+     "requires": [],
+     "effects": [],
+     "mood": "sad"
+    }
+   },
+   "order": [
+    "start",
+    "kissed",
+    "hurt"
+   ],
+   "quests": []
+  },
+  "trina-lost-dog-placeholder": {
+   "id": "trina-lost-dog-placeholder",
+   "title": "Trina, lost dog (PLACEHOLDER)",
+   "owner": "trina",
+   "placeholder": true,
+   "starts": [
+    {
+     "tag": "start_player",
+     "not": false,
+     "values": {}
+    }
+   ],
+   "requires": [],
+   "once": "",
+   "ends_if": [],
+   "lines": {
+    "start": {
+     "speakers": [
+      {
+       "name": "Trina",
+       "npc": "trina",
+       "text": "Mister Seth... have you seen my dog? He ran off last night and he never came back."
+      }
+     ],
+     "choices": [
+      {
+       "text": "I'll find him.",
+       "kind": "say",
+       "target": "accepts",
+       "requires": [],
+       "effects": []
+      },
+      {
+       "text": "Where did you last see him?",
+       "kind": "say",
+       "target": "last-seen",
+       "requires": [],
+       "effects": []
+      },
+      {
+       "text": "Veronica saw a black dog heading for the mountains.",
+       "kind": "say",
+       "target": "mountains",
+       "requires": [
+        {
+         "terms": [
+          {
+           "tag": "heard",
+           "not": false,
+           "values": {
+            "ref": {
+             "file": "Pitch-Veronica-Base-Dialogue",
+             "line": "town-news"
+            }
+           }
+          }
+         ],
+         "ops": []
+        }
+       ],
+       "effects": []
+      },
+      {
+       "text": "Sorry, not now.",
+       "kind": "say",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [],
+     "effects": [],
+     "mood": "sad"
+    },
+    "last-seen": {
+     "speakers": [
+      {
+       "name": "Trina",
+       "npc": "trina",
+       "text": "By the well. He chased something down the road and didn't come back."
+      }
+     ],
+     "choices": [
+      {
+       "text": "I'll find him.",
+       "kind": "say",
+       "target": "accepts",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [],
+     "effects": []
+    },
+    "mountains": {
+     "speakers": [
+      {
+       "name": "Trina",
+       "npc": "trina",
+       "text": "The mountains? There's a cave up there... Papa says never to go in it."
+      }
+     ],
+     "choices": [
+      {
+       "text": "I'll go and get him.",
+       "kind": "say",
+       "target": "accepts",
+       "requires": [],
+       "effects": [
+        {
+         "tag": "learns",
+         "not": false,
+         "values": {
+          "fact": "dog-is-in-the-cave"
+         }
+        }
+       ]
+      }
+     ],
+     "requires": [],
+     "effects": []
+    },
+    "accepts": {
+     "speakers": [
+      {
+       "name": "Trina",
+       "npc": "trina",
+       "text": "Really? Thank you, thank you!"
+      }
+     ],
+     "choices": [
+      {
+       "text": "Back soon.",
+       "kind": "say",
+       "target": "end",
+       "requires": [],
+       "effects": [
+        {
+         "tag": "starts_quest",
+         "not": false,
+         "values": {
+          "quest": "lost-dog-quest"
+         }
+        }
+       ]
+      }
+     ],
+     "requires": [],
+     "effects": [],
+     "mood": "happy"
+    },
+    "waiting": {
+     "speakers": [
+      {
+       "name": "Trina",
+       "npc": "trina",
+       "text": "Did you find him yet?"
+      }
+     ],
+     "choices": [
+      {
+       "text": "Not yet. I'm still looking.",
+       "kind": "say",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [
+      {
+       "terms": [
+        {
+         "tag": "quest_state",
+         "not": false,
+         "values": {
+          "quest": "lost-dog-quest",
+          "state": "started"
+         }
+        },
+        {
+         "tag": "has",
+         "not": true,
+         "values": {
+          "item": "trinas-dog"
+         }
+        }
+       ],
+       "ops": [
+        "and"
+       ]
+      }
+     ],
+     "effects": []
+    },
+    "returned": {
+     "speakers": [
+      {
+       "name": "Trina",
+       "npc": "trina",
+       "text": "You found him!! Thank you, thank you so much!"
+      }
+     ],
+     "choices": [
+      {
+       "text": "He was in the cave. Keep him close.",
+       "kind": "say",
+       "target": "end",
+       "requires": [],
+       "effects": [
+        {
+         "tag": "takes",
+         "not": false,
+         "values": {
+          "item": "trinas-dog"
+         }
+        },
+        {
+         "tag": "ends_quest",
+         "not": false,
+         "values": {
+          "quest": "lost-dog-quest",
+          "how": "done"
+         }
+        }
+       ]
+      }
+     ],
+     "requires": [
+      {
+       "terms": [
+        {
+         "tag": "has",
+         "not": false,
+         "values": {
+          "item": "trinas-dog"
+         }
+        }
+       ],
+       "ops": []
+      }
+     ],
+     "effects": [],
+     "priority": "2",
+     "mood": "happy"
+    },
+    "thanks": {
+     "speakers": [
+      {
+       "name": "Trina",
+       "npc": "trina",
+       "text": "He's never leaving my sight again!"
+      }
+     ],
+     "choices": [
+      {
+       "text": "Good.",
+       "kind": "say",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [
+      {
+       "terms": [
+        {
+         "tag": "quest_state",
+         "not": false,
+         "values": {
+          "quest": "lost-dog-quest",
+          "state": "done"
+         }
+        }
+       ],
+       "ops": []
+      }
+     ],
+     "effects": [],
+     "mood": "happy"
+    },
+    "dog-dead": {
+     "speakers": [
+      {
+       "name": "Trina",
+       "npc": "trina",
+       "text": "...He's not coming back, is he?"
+      }
+     ],
+     "choices": [
+      {
+       "text": "(Leave.)",
+       "kind": "other",
+       "target": "end",
+       "requires": [],
+       "effects": [
+        {
+         "tag": "ends_quest",
+         "not": false,
+         "values": {
+          "quest": "lost-dog-quest",
+          "how": "failed"
+         }
+        }
+       ]
+      }
+     ],
+     "requires": [
+      {
+       "terms": [
+        {
+         "tag": "dead",
+         "not": false,
+         "values": {
+          "npc": "trinas_dog"
+         }
+        },
+        {
+         "tag": "quest_state",
+         "not": false,
+         "values": {
+          "quest": "lost-dog-quest",
+          "state": "started"
+         }
+        }
+       ],
+       "ops": [
+        "and"
+       ]
+      }
+     ],
+     "effects": [],
+     "priority": "3",
+     "mood": "crying"
+    }
+   },
+   "order": [
+    "start",
+    "last-seen",
+    "mountains",
+    "accepts",
+    "waiting",
+    "returned",
+    "thanks",
+    "dog-dead"
+   ],
+   "quests": [
+    "lost-dog-quest"
+   ]
+  },
+  "trinas-dog-found-placeholder": {
+   "id": "trinas-dog-found-placeholder",
+   "title": "Trina's dog, found (PLACEHOLDER)",
+   "owner": "trinas_dog",
+   "placeholder": true,
+   "starts": [
+    {
+     "tag": "start_player",
+     "not": false,
+     "values": {}
+    }
+   ],
+   "requires": [],
+   "once": "",
+   "ends_if": [],
+   "lines": {
+    "start": {
+     "speakers": [
+      {
+       "name": "Trina's dog",
+       "npc": "trinas_dog",
+       "text": "*It wags its tail and whimpers.*"
+      }
+     ],
+     "choices": [
+      {
+       "text": "Come on, boy. Let's get you home.",
+       "kind": "action",
+       "target": "end",
+       "requires": [],
+       "effects": [
+        {
+         "tag": "follows",
+         "not": false,
+         "values": {}
+        },
+        {
+         "tag": "gives",
+         "not": false,
+         "values": {
+          "item": "trinas-dog"
+         }
+        },
+        {
+         "tag": "quest_to_stage",
+         "not": false,
+         "values": {
+          "quest": "lost-dog-quest",
+          "stage": "found-the-dog"
+         }
+        }
+       ]
+      }
+     ],
+     "requires": [],
+     "effects": []
+    },
+    "following": {
+     "speakers": [
+      {
+       "name": "Trina's dog",
+       "npc": "trinas_dog",
+       "text": "*It pants happily, sticking close to you.*"
+      }
+     ],
+     "choices": [
+      {
+       "text": "(Leave.)",
+       "kind": "other",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [
+      {
+       "terms": [
+        {
+         "tag": "has",
+         "not": false,
+         "values": {
+          "item": "trinas-dog"
+         }
+        }
+       ],
+       "ops": []
+      }
+     ],
+     "effects": []
+    }
+   },
+   "order": [
+    "start",
+    "following"
+   ],
+   "quests": []
+  }
+ },
+ "quests": {
+  "lost-dog-quest": {
+   "name": "The Lost Dog (first playable quest)",
+   "objectives": [
+    "Talk to Trina, a girl in town who has lost her dog.",
+    "Exit onto the world map and find the cave tile.",
+    "Enter the cave and fight the monsters.",
+    "Find the dog and interact with it; it follows Seth.",
+    "Lead the dog back to Trina."
+   ]
+  }
+ },
+ "characters": {
+  "seth": "Seth",
+  "skeleton": "Skeleton",
+  "trina": "Trina",
+  "trinas_dog": "Trina's dog",
+  "veronica": "Veronica"
+ }
+}

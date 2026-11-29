@@ -11,6 +11,8 @@ Your browser opens at `http://127.0.0.1:8765`. Keep the black window open while 
 
 **Which folder:** the 📁 button at the top left shows the folder it's using and how many conversations are in it. Click it to pick another: paste a path, use **Browse…** (a folder picker opens, sometimes behind the browser), or pick one of the project's folders it lists. The editor remembers your choice on your computer only (`settings.local.json`, not committed), so you and your partner can each use your own. Without a choice it uses `raw/dialogue-pitches/` or `raw/dialogue/`, whichever exists. Any `.md` file name works; new files are named `<npc>-<subject>-dialogue.md` unless you change the name.
 
+**Into the game:** every save also updates the game's copy of all conversations (`Game/anti-roguelike/data/dialogue/dialogue.json`); the status bar says "Sent N conversations to the game". After editing a dialogue file by hand (in Obsidian), run `python tools/dialogue_editor/export_dialogue.py` instead. In the game, press **E** next to someone to talk. The first speaker of a conversation's first line is the character who has it.
+
 ## Using it
 
 | To | Do |

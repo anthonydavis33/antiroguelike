@@ -17,6 +17,9 @@ signal bumped(target: Vector2i)
 ## Emitted when the player attacks the cell [param target] on purpose (Shift +
 ## direction). The TurnManager resolves it.
 signal attack_requested(target: Vector2i)
+## Emitted when the player presses E / Enter, with the cell they face (talking to
+## someone). The TurnManager starts a conversation if someone is there.
+signal interact_requested(target: Vector2i)
 ## Emitted whenever the facing direction changes.
 signal facing_changed(direction: Vector2i)
 ## Emitted whenever a new sprite frame is shown (CharacterGear follows this).
@@ -54,6 +57,8 @@ const ACTION_DIRECTIONS := {
 
 var sprites: CharacterSprites
 var cell := Vector2i.ZERO
+## Where the player stood before their last action (followers step there).
+var previous_cell := Vector2i.ZERO
 var facing := Vector2i.DOWN
 var steps_taken := 0
 var moving := false
@@ -77,6 +82,7 @@ func _ready() -> void:
 	centered = true
 	sprites = CharacterSprites.load_from(sprite_data_path) if sprite_data_path else CharacterSprites.new()
 	cell = start_cell
+	previous_cell = cell
 	position = cell_to_position(cell)
 	if stats:
 		hp = stats.max_hp
@@ -85,6 +91,10 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled:
+		return
+	if event.is_action_pressed(&"interact"):
+		# Not marked handled: the world map also uses E to enter places.
+		interact_requested.emit(cell + facing)
 		return
 	if event.is_action_pressed(&"wait"):
 		try_wait()
@@ -120,6 +130,7 @@ func try_move(direction: Vector2i) -> bool:
 	if not can_enter(target):
 		bumped.emit(target)
 		return false
+	previous_cell = cell
 	cell = target
 	steps_taken += 1
 	stepped.emit(steps_taken, cell)
@@ -153,6 +164,7 @@ func try_attack(direction: Vector2i) -> bool:
 ## Spend one step on an attack toward [param direction]: a quick lunge and back.
 func spend_attack(direction: Vector2i) -> void:
 	face(direction)
+	previous_cell = cell
 	steps_taken += 1
 	stepped.emit(steps_taken, cell)
 	if move_time <= 0.0:
@@ -169,6 +181,7 @@ func spend_attack(direction: Vector2i) -> void:
 func try_wait() -> bool:
 	if moving:
 		return false
+	previous_cell = cell
 	steps_taken += 1
 	stepped.emit(steps_taken, cell)
 	if move_time > 0.0:

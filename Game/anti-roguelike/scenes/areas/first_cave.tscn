@@ -228,6 +228,7 @@ route = ExtResource("22_bqtks")
 [node name="TurnManager" type="Node" parent="." unique_id=487008104 node_paths=PackedStringArray("player")]
 script = ExtResource("23_cn0c8")
 player = NodePath("../Actors/Seth")
+location_id = "first-cave"
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=545073780]
 
@@ -236,7 +237,7 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = 12.0
 offset_bottom = 8.0
-text = "WASD / arrows: move    Space: wait    H: torch    K: skip 10 steps (debug)    Yellow arrows: to the world map"
+text = "WASD / arrows: move    Space: wait    E: talk    H: torch    K: skip 10 steps (debug)    Yellow arrows: to the world map"
 
 [node name="LoopHud" type="CanvasLayer" parent="." unique_id=1234885426 node_paths=PackedStringArray("turn_manager", "world_tint")]
 layer = 2
