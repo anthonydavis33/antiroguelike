@@ -34,6 +34,7 @@ The right side shows the markdown that will be saved, and a list of problems: ch
 - **Characters, quests and places are picked from the wiki**, never typed, so a link always points at a real page. Character menus list only **quest givers**: characters whose wiki page has `quest_giver: true` (now Trina and Veronica). **show every character…** at the bottom of a menu lists everyone, and "Someone is dead" / "Has seen" always list everyone, since enemies count there. To add someone to the menus, set `quest_giver: true` on their wiki page (or ask Claude). A link that isn't in the wiki (from a hand-written file) shows in red and in the problem list. A new character, quest or place needs its wiki page first: ask Claude to compile its pitch.
 - **Speakers** are picked from the quest givers, Seth and people already used; **+ someone else…** adds a minor speaker (e.g. *Old man*) on purpose.
 - **Item, fact and flag names** are tidied to lowercase-with-dashes when you leave the box, and the box suggests names already used, so `Trina's Dog` and `trinas-dog` can't become two different things.
+- **Places** are picked from the game: spots named by PlaceMarker nodes in the Godot scenes (e.g. *outside Seth's house*), and, for "Speaker is at a place", notes on NPC routes. A new spot is added in Godot (a PlaceMarker node with a name and its cells), or ask Claude.
 - **Numbers** only accept whole numbers. **Moods** come from a list; **+ new mood…** adds one on purpose.
 - Lines, stats, comparisons, quest states and line links are all dropdowns.
 

@@ -308,8 +308,30 @@ function field(part, term, siblings) {
     const ph = { item: "item-name", fact: "fact-name", flag: "flag-name" }[t];
     return nameInput(v, set, { list: "dl-" + t, placeholder: ph });
   }
-  const list = { place: "dl-place" }[t];
-  return input(v, set, { class: "txt", list, placeholder: t === "place" ? "place" : "words" });
+  if (t === "place") return placePicker(v, (x) => { set(x); changed(true); }, term.tag === "start_reaches");
+  return input(v, set, { class: "txt", placeholder: "words" });
+}
+
+// Places: named spots in the game's areas (PlaceMarker nodes) and, where it makes sense,
+// notes on NPC routes. Picked, not typed, so the game can always find them.
+// [param spotsOnly]: only PlaceMarkers ("when Seth reaches" needs cells to step on).
+function placePicker(value, onPick, spotsOnly) {
+  const spots = S.cat.markers || [];
+  const notes = spotsOnly ? [] : (S.cat.route_notes || []);
+  const norm = (s) => (s || "").toLowerCase().replace(/^the /, "").trim();
+  const known = [...spots.flatMap((p) => [p.name, ...(p.aliases || [])]), ...notes.map((n) => n.name)].map(norm);
+  const missing = value && !known.includes(norm(value));
+  const el = h("select", { class: "page" + (missing ? " bad" : ""), title: "Spots are PlaceMarker nodes in the Godot scenes; a new one is added in Godot (or ask Claude).",
+    onchange: (e) => onPick(e.target.value) },
+    h("option", { value: "", disabled: true }, "pick a place…"),
+    missing ? h("option", { value, class: "missing" }, `${value} (not in the game)`) : null,
+    h("optgroup", { label: "Spots in the game" },
+      spots.length ? spots.map((p) => h("option", { value: p.name }, `${p.name} (${p.where})`))
+        : h("option", { disabled: true }, "no spots yet")),
+    notes.length ? h("optgroup", { label: "Notes on routes" }, notes.map((n) => h("option", { value: n.name }, `${n.name} (${n.where})`))) : null);
+  el.value = missing ? value : (spots.find((p) => [p.name, ...(p.aliases || [])].map(norm).includes(norm(value)))?.name
+    || notes.find((n) => norm(n.name) === norm(value))?.name || "");
+  return el;
 }
 
 // Wiki pages to pick from. There's no typing, so a link always matches a real page.

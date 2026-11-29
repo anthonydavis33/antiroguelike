@@ -173,14 +173,16 @@ def build_index():
                 if o["key"] == "mood" and isinstance(o["value"], str) and o["value"]:
                     found["mood"].add(o["value"])
     # Route notes ("opens the shop") are places on an NPC's route.
+    route_notes = []
     rd = CONFIG["routes"]
     if rd.exists():
-        for p in rd.glob("*.tres"):
+        for p in sorted(rd.glob("*.tres")):
             m = re.search(r"notes = \{(.*?)\}", _read(p), re.S)
             if m:
                 for note in re.findall(r'"([^"]+)"', m.group(1)):
                     if "placeholder" not in note:
                         found["place"].add(note)
+                        route_notes.append({"name": note, "where": p.stem.replace("__", ": ")})
     chars, quests, places = _pages("characters"), _pages("quests"), _pages("locations")
     return {
         "files": files,
@@ -188,9 +190,31 @@ def build_index():
         "quests": quests,
         "links": chars + quests + places,
         "locations": places,
+        "markers": game_places(),
+        "route_notes": route_notes,
         "speakers": sorted(speakers),
         "suggest": {k: sorted(v) for k, v in found.items()},
     }
+
+
+def game_places():
+    """Named spots in the game's areas (PlaceMarker nodes in the scenes), for
+    "when seth reaches" and "npc at". Each: {"name", "where": area, "aliases"}."""
+    out = []
+    scenes = CONFIG["routes"].parent.parent / "scenes"
+    if not scenes.exists():
+        return out
+    for p in sorted(scenes.rglob("*.tscn")):
+        text = _read(p)
+        if "place_marker.gd" not in text:
+            continue
+        for block in re.split(r"\n(?=\[node )", text):
+            m = re.search(r'^place_name = "((?:[^"\\]|\\.)*)"', block, re.M)
+            if m:
+                al = re.search(r'^aliases = PackedStringArray\((.*)\)', block, re.M)
+                out.append({"name": m.group(1), "where": p.stem,
+                            "aliases": re.findall(r'"([^"]+)"', al.group(1)) if al else []})
+    return out
 
 
 def file_index():
