@@ -298,15 +298,84 @@ function field(part, term, siblings) {
     }
     return input(cur, (x) => set(`"${x}"`), { class: "txt", placeholder: "choice words" });
   }
-  if (["npc", "quest", "link"].includes(t)) {
-    const list = { npc: "dl-npc-ids", quest: "dl-quests", link: "dl-links" }[t];
-    return input(unlink(v), (x) => set(x ? `[[${x.trim()}]]` : ""), { class: "txt", list, placeholder: t === "npc" ? "character" : t });
+  if (["npc", "quest", "link"].includes(t)) return pagePicker(t, v, (x) => { set(`[[${x}]]`); changed(true); });
+  if (t === "mood") return moodPicker(v, (x) => { set(x); changed(true); });
+  if (S.cat.enums[t]) return select(S.cat.enums[t], v, (x) => { set(x); changed(); });
+  if (t === "number") return numberInput(v, set, false);
+  if (t === "signed") return numberInput(v, set, true);
+  if (["item", "fact", "flag"].includes(t)) {
+    const ph = { item: "item-name", fact: "fact-name", flag: "flag-name" }[t];
+    return nameInput(v, set, { list: "dl-" + t, placeholder: ph });
   }
-  if (S.cat.enums[t] && t !== "mood") return select(S.cat.enums[t], v, (x) => { set(x); changed(); });
-  if (t === "number" || t === "signed") return input(v, set, { class: "num", placeholder: t === "signed" ? "+1" : "0" });
-  const list = { item: "dl-item", fact: "dl-fact", flag: "dl-flag", mood: "dl-mood", place: "dl-place" }[t];
-  const ph = { item: "item-name", fact: "fact-name", flag: "flag-name", place: "place", text: "words" }[t] || "";
-  return input(v, set, { class: "txt", list, placeholder: ph });
+  const list = { place: "dl-place" }[t];
+  return input(v, set, { class: "txt", list, placeholder: t === "place" ? "place" : "words" });
+}
+
+// Wiki pages to pick from. There's no typing, so a link always matches a real page.
+function pagePicker(kind, value, onPick) {
+  const groups = kind === "npc" ? [["Characters", S.cat.npcs]]
+    : kind === "quest" ? [["Quests", S.cat.quests]]
+    : [["Characters", S.cat.npcs], ["Places", S.cat.locations], ["Quests", S.cat.quests]];
+  const ids = groups.flatMap(([, ps]) => ps.map((p) => p.id));
+  const cur = unlink(value);
+  const missing = cur && !ids.includes(cur);
+  const el = h("select", { class: "page" + (missing ? " bad" : ""), title: "Pages in the wiki. A new character, quest or place needs its wiki page first.", onchange: (e) => onPick(e.target.value) },
+    h("option", { value: "", disabled: true }, { npc: "pick a character…", quest: "pick a quest…" }[kind] || "pick a page…"),
+    missing ? h("option", { value: cur }, `${cur} (not in the wiki)`) : null,
+    groups.map(([label, ps]) => h("optgroup", { label },
+      ps.length ? ps.map((p) => h("option", { value: p.id }, p.name && p.name !== p.id ? `${p.name} (${p.id})` : p.id))
+        : h("option", { disabled: true }, `no ${label.toLowerCase()} in the wiki yet`))));
+  el.value = cur;
+  return el;
+}
+
+// Moods from the list (tags.py) and ones already used; a new one only on purpose.
+function moodPicker(value, onPick) {
+  const moods = [...new Set([...(S.cat.enums.mood || []), ...(S.cat.suggest.mood || [])])].sort();
+  if (value && !moods.includes(value)) moods.push(value);
+  const el = select([{ value: "", label: "pick a mood…" }, ...moods.map((m) => ({ value: m, label: m })), { value: "__new", label: "+ new mood…" }],
+    value, (x) => {
+      if (x === "__new") {
+        const m = slug(prompt("New mood (one word):", "") || "");
+        if (!m) { render(); return; }
+        S.cat.suggest.mood = [...(S.cat.suggest.mood || []), m];
+        onPick(m);
+      } else onPick(x);
+    });
+  return el;
+}
+
+// Whole numbers only. Signed ones are written +2 / -1.
+function numberInput(value, set, signed) {
+  return h("input", { class: "num", type: "number", step: 1, value: String(value ?? "").replace(/^\+/, ""),
+    oninput: (e) => {
+      const n = e.target.value === "" ? "" : String(Math.trunc(Number(e.target.value)));
+      set(signed && n !== "" && !n.startsWith("-") ? "+" + n : n);
+      changed();
+    } });
+}
+
+// Item, fact and flag names: lowercase-with-dashes, tidied when you leave the box,
+// so "Trina's Dog" and "trinas-dog" can't end up as two different things.
+function nameInput(value, set, attrs) {
+  const el = h("input", { class: "txt", value: value ?? "", ...attrs,
+    oninput: (e) => { set(e.target.value); changed(); },
+    onchange: (e) => { const s = slug(e.target.value.replace(/'/g, "")); e.target.value = s; set(s); changed(); } });
+  return el;
+}
+
+// Who says a line: wiki characters, people already used as speakers, or someone new on purpose.
+function speakerPicker(sp) {
+  const names = [...new Set([...S.cat.npcs.map((n) => n.name), ...S.cat.speakers, ...S.doc.lines.flatMap((l) => l.speakers.map((x) => x.name))].filter(Boolean))].sort();
+  if (sp.name && !names.includes(sp.name)) names.push(sp.name);
+  return select([{ value: "", label: "who…" }, ...names.map((n) => ({ value: n, label: n })), { value: "__new", label: "+ someone else…" }],
+    sp.name, (x) => {
+      if (x === "__new") {
+        const n = (prompt("Name of the speaker (e.g. Old man). For a main character, make their wiki page first.", "") || "").trim();
+        if (n) sp.name = n;
+      } else sp.name = x;
+      changed(true);
+    }, { title: "Wiki characters and speakers already used" });
 }
 
 function termEditor(term, kind, onRemove, withNot) {
@@ -402,15 +471,23 @@ function optionEditor(opt, list) {
     case "starts": body = termList(opt.value, "start", "+ another", ""); break;
     case "yes": body = select(["yes", "no"], opt.value || "yes", (v) => { opt.value = v; changed(); }); break;
     case "yesever": body = select([{ value: "yes", label: "once per loop" }, { value: "ever", label: "once ever (all loops)" }], opt.value || "yes", (v) => { opt.value = v; changed(); }); break;
-    case "mood": body = input(opt.value, (v) => { opt.value = v; }, { list: "dl-mood", class: "txt" }); break;
-    case "number": body = input(opt.value, (v) => { opt.value = v; }, { class: "num" }); break;
-    case "steps": body = input(opt.value, (v) => { opt.value = v; }, { class: "num", placeholder: "1 or free", list: "dl-steps" }); break;
+    case "mood": body = moodPicker(opt.value, (v) => { opt.value = v; changed(true); }); break;
+    case "number": body = numberInput(opt.value, (v) => { opt.value = v; }, false); break;
+    case "steps": {
+      const free = opt.value === "free";
+      body = h("div", { class: "term" },
+        select([{ value: "n", label: "costs" }, { value: "free", label: "free (no steps)" }], free ? "free" : "n",
+          (v) => { opt.value = v === "free" ? "free" : "1"; changed(true); }),
+        free ? null : numberInput(opt.value, (v) => { opt.value = v; }, false),
+        free ? null : h("span", { class: "lit" }, "steps"));
+      break;
+    }
     case "check": {
       if (typeof opt.value === "string") { body = input(opt.value, (v) => { opt.value = v; }, { style: "width:100%" }); break; }
       const c = opt.value;
       body = h("div", { class: "term" },
         select(S.cat.enums.stat, c.stat, (v) => { c.stat = v; changed(); }),
-        input(c.n, (v) => { c.n = v; }, { class: "num" }),
+        numberInput(c.n, (v) => { c.n = v; }, false),
         h("span", { class: "lit" }, "passes → the choice's line; fails"),
         targetSelect(c.fail || "end", (v) => { c.fail = v === "end" ? "" : v; }),
         h("div", { class: "help" }, "Seth tries it. No dice: the same stats always give the same result."));
@@ -519,7 +596,7 @@ function lineEditor(line, i) {
       h("button", { class: "ghost small", type: "button", title: "Move down", onclick: () => move(S.doc.lines, i, 1) }, "↓"),
       h("button", { class: "ghost small", type: "button", title: "Delete line", onclick: () => { if (confirm("Delete line " + line.id + "?")) { S.doc.lines.splice(i, 1); changed(true); } } }, "✕")),
     line.speakers.map((sp, k) => h("div", { class: "speaker" },
-      input(sp.name, (v) => { sp.name = v; }, { list: "dl-speakers", placeholder: "Who" }),
+      speakerPicker(sp),
       area(sp.text, (v) => { sp.text = v; sp.quoted = true; }, { placeholder: "What they say" }),
       h("button", { class: "ghost small", type: "button", title: "Remove", onclick: () => { line.speakers.splice(k, 1); changed(true); } }, "✕"))),
     h("div", { class: "addbar" },

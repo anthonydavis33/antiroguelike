@@ -20,7 +20,7 @@ term:    {"tag": id or None, "not": bool, "values": {...}, "text": str (when tag
 
 import re
 
-from tags import OPTION_KEYS, OPTIONS, match, render
+from tags import FIELD_TYPES, OPTION_KEYS, OPTIONS, match, render
 
 OPTION_TYPE = {o["key"]: o["type"] for o in OPTIONS}
 
@@ -468,7 +468,7 @@ def _all_terms(doc):
             yield from from_opts(c["options"], "line %s, choice %d" % (line["id"], i + 1))
 
 
-def check(doc, index=None):
+def check(doc, index=None, pages=None):
     """Problems worth showing: broken targets and links, unreachable or duplicate lines."""
     warns = []
     ids = [l["id"] for l in doc.get("lines", [])]
@@ -494,6 +494,17 @@ def check(doc, index=None):
                     reached.add(f)
                     if f != "end" and f not in ids:
                         warns.append("Line '%s': a check fails to '%s', which doesn't exist." % (line["id"], f))
+    def check_opts(opts, where):
+        for o in opts:
+            typ, v = OPTION_TYPE.get(o["key"]), o["value"]
+            if typ == "number" and not re.fullmatch(r"-?\d+", str(v).strip()):
+                warns.append("%s: %s should be a whole number (got '%s')." % (where, o["key"], v))
+            if typ == "steps" and not re.fullmatch(r"\d+|free", str(v).strip()):
+                warns.append("%s: steps should be a number or 'free' (got '%s')." % (where, v))
+    for line in doc.get("lines", []):
+        check_opts(line["options"], "Line '%s'" % line["id"])
+        for k, c in enumerate(line["choices"]):
+            check_opts(c["options"], "Line '%s', choice %d" % (line["id"], k + 1))
     for i in ids:
         if i not in reached:
             warns.append("Nothing leads to line '%s'." % i)
@@ -507,6 +518,14 @@ def check(doc, index=None):
                 warns.append("%s: '%s' still needs: %s." % (where.capitalize(), render_term(t).strip(), ", ".join(empty)))
         if t.get("tag") is None and t.get("text"):
             warns.append("%s: '%s' isn't a known tag (kept as written)." % (where.capitalize(), t["text"]))
+        if pages is not None and t.get("tag"):
+            kinds = {"npc": "character", "quest": "quest", "link": "page"}
+            for k, typ in FIELD_TYPES.get(t["tag"], {}).items():
+                if typ in kinds:
+                    v = (t.get("values") or {}).get(k, "")
+                    page = re.sub(r"^\[\[|\]\]$", "", v).split("|")[0].strip()
+                    if page and page not in pages.get(typ, set()):
+                        warns.append("%s: [[%s]] isn't a %s in the wiki. Pick one from the list (or make its wiki page first)." % (where.capitalize(), page, kinds[typ]))
         ref = (t.get("values") or {}).get("ref")
         if ref and index is not None:
             m = re.match(r"^\[\[([^#\]|]+)(?:#([^\]|]+))?", ref)

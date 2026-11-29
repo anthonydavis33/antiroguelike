@@ -101,3 +101,6 @@ dialog input { width: 100%; margin-top: 3px; }
 dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; }
 .hint { color: var(--muted); font-size: 12px; }
 code { color: var(--accent); }
+select.bad { border-color: var(--bad); color: var(--bad); }
+select.page { min-width: 170px; }
+.speaker select { width: 100%; }

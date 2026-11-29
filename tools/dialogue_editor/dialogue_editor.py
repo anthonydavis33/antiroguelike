@@ -180,6 +180,7 @@ def build_index():
         "npcs": chars,
         "quests": quests,
         "links": chars + quests + places,
+        "locations": places,
         "speakers": sorted(speakers | {c["name"] for c in chars} | {"Seth"}),
         "suggest": {k: sorted(v) for k, v in found.items()},
     }
@@ -187,6 +188,14 @@ def build_index():
 
 def file_index():
     return {f: set(info["lines"].keys()) for f, info in build_index()["files"].items()}
+
+
+def wiki_pages():
+    """Page ids by kind, to check links against."""
+    chars = {p["id"] for p in _pages("characters")}
+    quests = {p["id"] for p in _pages("quests")}
+    places = {p["id"] for p in _pages("locations")}
+    return {"npc": chars, "quest": quests, "link": chars | quests | places}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -222,7 +231,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "No such file: %s" % name})
             doc = fmt.parse(_read(p))
             return self._send(200, {"name": name, "doc": doc, "mtime": p.stat().st_mtime,
-                                    "warnings": fmt.check(doc, file_index())})
+                                    "warnings": fmt.check(doc, file_index(), wiki_pages())})
         # Static files
         rel = "index.html" if url.path in ("/", "") else url.path.lstrip("/")
         p = (STATIC / rel).resolve()
@@ -247,7 +256,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, folder_info())
         if url.path == "/api/render":
             doc = body.get("doc") or {}
-            return self._send(200, {"markdown": fmt.render_doc(doc), "warnings": fmt.check(doc, file_index())})
+            return self._send(200, {"markdown": fmt.render_doc(doc), "warnings": fmt.check(doc, file_index(), wiki_pages())})
         if url.path == "/api/new":
             title = body.get("title") or "Untitled"
             return self._send(200, {"doc": fmt.new_doc(title)})

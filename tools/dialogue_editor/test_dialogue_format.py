@@ -108,5 +108,14 @@ check(any("Nothing leads to line 'kissed'" in w for w in warns) is False, "kisse
 doc["lines"][0]["options"].append({"key": "requires", "value": {"terms": [{"tag": "stat", "not": False, "values": {"stat": "strength", "cmp": ">=", "n": ""}}], "ops": []}})
 check(any("still needs" in w for w in fmt.check(doc)), "a tag with an empty value is flagged")
 
+# Links to characters and quests must be wiki pages.
+pages = {"npc": {"veronica"}, "quest": set(), "link": {"veronica"}}
+doc = fmt.parse(hand)
+check(fmt.check(doc, None, pages) == [], "[[veronica]] is a known character")
+doc["convo"]["options"][1]["value"]["terms"][2]["values"]["npc"] = "[[Pitch-Veronica]]"
+check(any("isn't a character in the wiki" in w for w in fmt.check(doc, None, pages)), "a link to a page that isn't in the wiki is flagged")
+doc["lines"][0]["options"].append({"key": "priority", "value": "high"})
+check(any("whole number" in w for w in fmt.check(doc)), "a priority that isn't a number is flagged")
+
 print("%d failure(s)" % fails)
 sys.exit(1 if fails else 0)
