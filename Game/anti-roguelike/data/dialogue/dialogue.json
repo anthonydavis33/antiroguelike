@@ -6,21 +6,7 @@
    "owner": "veronica",
    "placeholder": false,
    "starts": [],
-   "requires": [
-    {
-     "terms": [
-      {
-       "tag": "step",
-       "not": false,
-       "values": {
-        "from": 0,
-        "to": 15
-       }
-      }
-     ],
-     "ops": []
-    }
-   ],
+   "requires": [],
    "once": "",
    "ends_if": [],
    "lines": {
@@ -53,6 +39,43 @@
        "target": "end",
        "requires": [],
        "effects": []
+      },
+      {
+       "text": "**Kiss Veronica**",
+       "kind": "say",
+       "target": "end",
+       "requires": [
+        {
+         "terms": [
+          {
+           "tag": "flag",
+           "not": true,
+           "values": {
+            "flag": "kissed-veronica"
+           }
+          },
+          {
+           "tag": "npc_mood",
+           "not": true,
+           "values": {
+            "mood": "upset"
+           }
+          }
+         ],
+         "ops": [
+          "and"
+         ]
+        }
+       ],
+       "effects": [
+        {
+         "tag": "set_flag",
+         "not": false,
+         "values": {
+          "flag": "kissed-veronica"
+         }
+        }
+       ]
       }
      ],
      "requires": [],

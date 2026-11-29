@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_check(DialogueDB.for_npc(&"veronica").size() >= 2, "Veronica has her conversations")
 	_check(DialogueDB.for_npc(&"trina").size() >= 1, "Trina has a conversation")
 	await _veronica()
+	_back()
 	await _quest()
 	await _no_kiss()
 	print("FAILS: %d" % _fails)
@@ -118,6 +119,26 @@ func _veronica() -> void:
 	tm.advance(20)
 	_talk(_npc(&"veronica"))
 	_check(not _box().is_open(), "after step 15 her morning chat is gone")
+
+
+## "-> back" returns to the line before and its choices, still talking.
+func _back() -> void:
+	var say := func(t: String) -> Array: return [{"name": "Veronica", "npc": "veronica", "text": t}]
+	var c := {"id": "test-back", "owner": "veronica", "starts": [], "requires": [], "order": ["start", "dream"], "lines": {
+		"start": {"speakers": say.call("Morning."), "choices": [
+			{"text": "About that dream...", "kind": "say", "target": "dream"},
+			{"text": "Bye.", "kind": "say", "target": "end"}]},
+		"dream": {"speakers": say.call("The fire again?"), "choices": [
+			{"text": "Never mind.", "kind": "say", "target": "back"}]},
+	}}
+	var step := _tm().step
+	_box().start(c, _npc(&"veronica"), false)
+	_choose("About that dream")
+	_choose("Never mind")
+	_check(_box().is_open() and _box()._line_id == "start", "'back' returns to the first line, still talking")
+	_check(_labels().any(func(t: String) -> bool: return t.contains("About that dream")), "with its choices shown again")
+	_choose("Bye")
+	_check(not _box().is_open() and _tm().step == step + 2, "going back costs no extra step (%d -> %d)" % [step, _tm().step])
 
 
 func _quest() -> void:

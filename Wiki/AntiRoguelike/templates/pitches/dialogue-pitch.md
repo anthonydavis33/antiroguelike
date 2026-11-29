@@ -27,7 +27,7 @@ _Under each line:_
 - _What is said (the speaker and their words)._
 - _The player's **choices**. Each one gets:_
   - _the words;_
-  - _where it leads (`-> line-id`, or `-> end`);_
+  - _where it leads (`-> line-id`; `-> back` to return to the line before and keep talking; or `-> end` to close the conversation);_
   - _any **requires:** that hides or locks it until a condition is met;_
   - _any **effects:** (starts a quest, gives an item, sets something other conversations can check)._
   - _**shown when locked: yes** if the player should see it greyed out while they can't pick it yet (otherwise it's hidden)._

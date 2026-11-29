@@ -29,8 +29,14 @@
   - **requires:** ...                        ← when the choice is available
   - **effects:** ...                         ← what picking it changes
   - **shown when locked:** yes               ← show it greyed out while locked
+- "Something else..." -> back                ← "-> back" returns to the line before, still talking
 - "Not now." -> end                          ← "-> end" closes the conversation
 ```
+
+- **Where a choice leads:** a line id, `back` or `end`.
+  - `-> back` goes back to the line before this one and shows its choices again, so the conversation carries on (e.g. "Never mind." after asking about a dream). It costs no step, and the earlier line's effects don't happen twice. In the Dialogue Editor it's **↩ back (keep talking)** in the arrow menu.
+  - `-> start` goes all the way back to the first line (its words are said again).
+  - `-> end` closes the conversation.
 
 - A **line** can have its own `**requires:**` (it's only said when that's true) and `**effects:**` (it changes something just by being said).
 - Point at a line in another file with `[[file-name#line-id]]`, e.g. `[[veronica-morning-dialogue#town-news]]`.

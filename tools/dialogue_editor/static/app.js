@@ -460,9 +460,9 @@ function termList(list, kind, label, cls) {
 
 function targetSelect(value, onChange, extra = []) {
   const ids = S.doc.lines.map((l) => l.id);
-  const opts = [...ids.map((i) => ({ value: i, label: "→ " + i })), { value: "end", label: "→ end" },
+  const opts = [...ids.map((i) => ({ value: i, label: "→ " + i })), { value: "back", label: "↩ back (keep talking)" }, { value: "end", label: "→ end" },
     { value: "__new", label: "+ new line…" }, ...extra];
-  if (value && !ids.includes(value) && value !== "end") opts.unshift({ value, label: "→ " + value + " (missing)" });
+  if (value && !ids.includes(value) && value !== "end" && value !== "back") opts.unshift({ value, label: "→ " + value + " (missing)" });
   return select(opts, value || "end", (v) => {
     if (v === "__new") {
       const id = prompt("Id for the new line (lowercase, dashes):", "");

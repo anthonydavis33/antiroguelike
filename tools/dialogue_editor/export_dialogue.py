@@ -173,7 +173,7 @@ class Exporter:
             for c in l["choices"]:
                 co = self.options(c["options"])
                 target = c.get("target") or "end"
-                if target != "end" and target not in ids:
+                if target not in ("end", "back") and target not in ids:
                     self.warnings.append("%s: line '%s' has a choice to '%s', which doesn't exist; it ends the conversation." % (stem, l["id"], target))
                     target = "end"
                 choices.append({"text": c["text"], "kind": c["kind"], "target": target, **co})

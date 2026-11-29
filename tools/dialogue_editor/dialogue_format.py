@@ -486,13 +486,13 @@ def check(doc, index=None, pages=None):
         for c in line["choices"]:
             t = c.get("target") or "end"
             reached.add(t)
-            if t != "end" and t not in ids:
+            if t not in ("end", "back") and t not in ids:
                 warns.append("Line '%s': a choice goes to '%s', which doesn't exist." % (line["id"], t))
             for o in c["options"]:
                 if o["key"] == "check" and isinstance(o["value"], dict) and o["value"].get("fail"):
                     f = o["value"]["fail"]
                     reached.add(f)
-                    if f != "end" and f not in ids:
+                    if f not in ("end", "back") and f not in ids:
                         warns.append("Line '%s': a check fails to '%s', which doesn't exist." % (line["id"], f))
     def check_opts(opts, where):
         for o in opts:

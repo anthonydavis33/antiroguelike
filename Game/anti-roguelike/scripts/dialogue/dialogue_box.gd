@@ -26,6 +26,8 @@ var _steps := 0
 var _line_id := ""
 var _page := 0
 var _log: Array[String] = []
+## Lines visited in this conversation, for "-> back".
+var _history: Array[String] = []
 
 var _panel: PanelContainer
 var _name: Label
@@ -138,6 +140,8 @@ func start(c: Dictionary, who: RouteNPC, is_forced: bool) -> bool:
 	forced = is_forced
 	_steps = 0
 	_log.clear()
+	_history.clear()
+	_line_id = ""
 	if c.get("once", "") != "":
 		DayState.once[c.id] = true
 		if c.once == "ever":
@@ -161,8 +165,18 @@ func _line() -> Dictionary:
 	return convo.get("lines", {}).get(_line_id, {})
 
 
+## Go to line [param id]. "end" ends the conversation; "back" returns to the line
+## before this one and shows its choices again (still talking, no new step).
 func _show_line(id: String) -> void:
 	var lines: Dictionary = convo.get("lines", {})
+	if id == "back":
+		if _history.is_empty() or _ends_now():
+			finish()
+			return
+		_line_id = _history.pop_back()
+		_page = maxi(0, _line().get("speakers", []).size() - 1)
+		_show_page()
+		return
 	if id == "end" or not lines.has(id):
 		finish()
 		return
@@ -170,6 +184,8 @@ func _show_line(id: String) -> void:
 	if not DialogueRules.check_all(line.get("requires", []), ctx) or _ends_now():
 		finish()
 		return
+	if _line_id != "" and _line_id != id:
+		_history.append(_line_id)
 	_line_id = id
 	_page = 0
 	var key := "%s#%s" % [convo.id, id]
