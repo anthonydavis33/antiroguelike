@@ -109,6 +109,50 @@ async function loadCatalog() {
   sel.replaceChildren(h("option", { value: "" }, files.length ? "Open a conversation…" : "No conversations yet: press New"),
     ...files.map((f) => h("option", { value: f + ".md" }, `${S.cat.files[f].title || f}  (${f})`)));
   if (S.name) sel.value = S.name;
+  const f = S.cat.folder;
+  $("folder-name").textContent = f.dialogue.split(/[\\/]/).slice(-2).join("/") + ` (${f.count})`;
+  $("folder-btn").title = "Dialogue folder: " + f.dialogue + " (click to choose another)";
+  if (!S.doc) showEmpty();
+}
+function showEmpty() {
+  const f = S.cat.folder;
+  $("editor").replaceChildren(
+    f.exists
+      ? h("p", { class: "empty" }, f.count ? `Pick a conversation from the list (${f.count} in this folder), or press New.` : "No conversations in this folder yet. Press New to start one, or choose another folder.")
+      : h("p", { class: "empty" }, "This folder doesn't exist yet. It will be made when you save, or choose another folder."),
+    h("p", { class: "hint" }, "Folder: " + f.dialogue),
+    h("button", { type: "button", onclick: chooseFolder }, "📁 Choose folder…"));
+}
+async function useFolder(body) {
+  const r = await api("/api/folder", body);
+  if (r.cancelled) return null;
+  Object.assign(S, { name: null, doc: null, mtime: null, dirty: false, isNew: false });
+  await loadCatalog();
+  render(); updateStatus(); $("preview").textContent = ""; $("warnings").replaceChildren();
+  return r;
+}
+async function chooseFolder() {
+  if (S.dirty && !confirm("You have unsaved changes. Switch folders anyway?")) return;
+  const dlg = $("folder-dialog");
+  const f = S.cat.folder;
+  $("folder-path").value = f.dialogue;
+  $("folder-error").textContent = "";
+  $("folder-suggested").replaceChildren(
+    f.suggested.length ? h("p", { class: "hint" }, "Folders in this project:") : null,
+    ...f.suggested.map((p) => h("button", { type: "button", onclick: () => { $("folder-path").value = p; } }, p)));
+  $("folder-browse").onclick = async () => {
+    $("folder-error").textContent = "A folder picker opened (it may be behind this window)…";
+    try {
+      const r = await useFolder({ browse: true });
+      if (r) { dlg.close("cancel"); } else $("folder-error").textContent = "";
+    } catch (e) { $("folder-error").textContent = e.message; }
+  };
+  $("folder-ok").onclick = async (e) => {
+    e.preventDefault();
+    try { await useFolder({ path: $("folder-path").value.trim() }); dlg.close("cancel"); }
+    catch (err) { $("folder-error").textContent = err.message; }
+  };
+  dlg.showModal();
 }
 function buildDatalists() {
   const dl = (id, values) => h("datalist", { id }, values.map((v) => h("option", { value: v })));
@@ -150,11 +194,12 @@ function newFileName() { return `${slug($("new-npc").value)}-${slug($("new-subje
 async function newConversation() {
   if (S.dirty && !confirm("You have unsaved changes. Start a new conversation anyway?")) return;
   const dlg = $("new-dialog");
-  $("new-npc").value = ""; $("new-subject").value = ""; $("new-file").textContent = "";
+  $("new-npc").value = ""; $("new-subject").value = ""; $("new-file").value = "";
   dlg.showModal();
   dlg.onclose = async () => {
     if (dlg.returnValue !== "ok") return;
-    const name = newFileName();
+    let name = $("new-file").value.trim() || newFileName();
+    if (!name.endsWith(".md")) name += ".md";
     if (S.cat.files[name.replace(/\.md$/, "")]) { alert(name + " already exists. Open it from the list."); return; }
     const npc = $("new-npc").value.trim(), subject = $("new-subject").value.trim();
     const title = npc.charAt(0).toUpperCase() + npc.slice(1) + ", " + subject;
@@ -518,11 +563,11 @@ function sectionField(key, label) {
 function render() {
   const ed = $("editor");
   const scroll = ed.scrollTop;
-  if (!S.doc) { ed.replaceChildren(h("p", { class: "empty" }, "Open a conversation, or press New.")); return; }
+  if (!S.doc) { showEmpty(); renderOutline(); return; }
   const d = S.doc;
   ed.replaceChildren(
     h("input", { class: "title-input", value: d.title, placeholder: "Title, e.g. Trina, lost dog", oninput: (e) => { d.title = e.target.value; changed(); } }),
-    h("div", { class: "hint" }, S.name ? "File: raw/dialogue/" + S.name : ""),
+    h("div", { class: "hint" }, S.name ? "File: " + S.cat.folder.dialogue.replace(/[\\/]+$/, "") + (S.cat.folder.dialogue.includes("\\") ? "\\" : "/") + S.name : ""),
     h("section", { class: "card" },
       h("h3", {}, "About this conversation"),
       sectionField("who", "Who and where"),
@@ -565,7 +610,8 @@ $("file-select").addEventListener("change", (e) => openFile(e.target.value));
 $("save-btn").addEventListener("click", () => save());
 $("new-btn").addEventListener("click", newConversation);
 $("preview-toggle").addEventListener("change", (e) => $("layout").classList.toggle("no-preview", !e.target.checked));
-for (const id of ["new-npc", "new-subject"]) $(id).addEventListener("input", () => { $("new-file").textContent = newFileName(); });
+for (const id of ["new-npc", "new-subject"]) $(id).addEventListener("input", () => { $("new-file").value = newFileName(); });
+$("folder-btn").addEventListener("click", chooseFolder);
 document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); } });
 window.addEventListener("beforeunload", (e) => { if (S.dirty) { e.preventDefault(); e.returnValue = ""; } });
 loadCatalog().then(() => {

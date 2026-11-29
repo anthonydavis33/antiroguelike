@@ -8,6 +8,7 @@
 <body>
 <header id="topbar">
   <strong class="brand">Dialogue Editor</strong>
+  <button id="folder-btn" title="Choose the folder your dialogue files are in">📁 <span id="folder-name"></span></button>
   <select id="file-select" title="Open a conversation"></select>
   <button id="new-btn" title="Start a new conversation">New</button>
   <button id="save-btn" class="primary" title="Save (Ctrl+S)">Save</button>
@@ -28,8 +29,19 @@
     <h3>New conversation</h3>
     <label>Who speaks <input id="new-npc" list="dl-npc-ids" placeholder="trina" required></label>
     <label>About <input id="new-subject" placeholder="lost dog" required></label>
-    <p class="hint">File: <code id="new-file"></code></p>
+    <label>File name <input id="new-file" required></label>
     <menu><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary">Create</button></menu>
+  </form>
+</dialog>
+<dialog id="folder-dialog">
+  <form method="dialog" id="folder-form">
+    <h3>Dialogue folder</h3>
+    <p class="hint">The folder your conversation files are in. The editor remembers it for next time (on this computer only).</p>
+    <label>Folder <input id="folder-path" spellcheck="false"></label>
+    <p><button type="button" id="folder-browse">Browse…</button></p>
+    <div id="folder-suggested"></div>
+    <p class="hint" id="folder-error"></p>
+    <menu><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary" id="folder-ok">Use this folder</button></menu>
   </form>
 </dialog>
 <div id="datalists"></div>

@@ -45,7 +45,9 @@ _template_prompts = set()
 def load_template_prompts(template_text):
     """Remember the template's hint paragraphs so files copied from it read clean."""
     _template_prompts.clear()
-    for para in _paragraphs(template_text):
+    # Headings sit right above their hint with no blank line, so take them out first.
+    text = re.sub(r"^#.*$", "\n", template_text.replace("\r\n", "\n"), flags=re.M)
+    for para in _paragraphs(text):
         p = para.strip()
         if p.startswith("_") or p.startswith(">") or p.startswith("- _"):
             _template_prompts.add(_norm(p))
@@ -376,7 +378,7 @@ def parse(text):
                     doc["convo"]["options"].append(parse_option(k, om.group(2)))
                 elif key == "how" and re.match(r"^`?starts:", r.strip()):
                     doc["convo"]["options"].append(parse_option("starts", r.strip().strip("`")[7:]))
-                elif key == "reqs" and re.fullmatch(r"`[^`]+`", r.strip()):
+                elif key == "reqs" and _is_requirement(r):
                     doc["convo"]["options"].append(parse_option("requires", r.strip()))
                 else:
                     rest.append(r)
@@ -385,6 +387,15 @@ def parse(text):
         doc["sections"].append({"key": key or "extra", "heading": heading,
                                 "text": _drop_prompts("\n\n".join(keep))})
     return doc
+
+
+def _is_requirement(row):
+    """A row in "Requirements to start it" written as tags (in backticks or not)."""
+    r = row.strip()
+    if re.fullmatch(r"`[^`]+`", r):
+        return True
+    e = parse_expr(r)
+    return bool(e.get("terms")) and all(t.get("tag") for t in e["terms"])
 
 
 def render_doc(doc):

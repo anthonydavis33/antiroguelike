@@ -48,3 +48,4 @@ $RECYCLE.BIN/
 *.swp
 .vscode/
 .idea/
+tools/dialogue_editor/settings.local.json

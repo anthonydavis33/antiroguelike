@@ -1,6 +1,6 @@
 # Dialogue Editor
 
-A small app for writing dialogue pitches without typing the markdown by hand. It opens in your web browser, but runs only on your own computer, and it reads and writes the same files as before: `Wiki/AntiRoguelike/raw/dialogue/<npc>-<subject>-dialogue.md`. Files made in the editor and files written by hand (or in Obsidian) are interchangeable.
+A small app for writing dialogue pitches without typing the markdown by hand. It opens in your web browser, but runs only on your own computer, and it reads and writes the same markdown files as before, in your dialogue folder (by default `Wiki/AntiRoguelike/raw/dialogue-pitches/`). Files made in the editor and files written by hand (or in Obsidian) are interchangeable.
 
 ## Start it
 
@@ -8,6 +8,8 @@ A small app for writing dialogue pitches without typing the markdown by hand. It
 - **Anywhere:** from the repo root, run `python tools/dialogue_editor/dialogue_editor.py`.
 
 Your browser opens at `http://127.0.0.1:8765`. Keep the black window open while you work; close it to stop the editor. Needs Python 3.9 or newer, nothing else.
+
+**Which folder:** the 📁 button at the top left shows the folder it's using and how many conversations are in it. Click it to pick another: paste a path, use **Browse…** (a folder picker opens, sometimes behind the browser), or pick one of the project's folders it lists. The editor remembers your choice on your computer only (`settings.local.json`, not committed), so you and your partner can each use your own. Without a choice it uses `raw/dialogue-pitches/` or `raw/dialogue/`, whichever exists. Any `.md` file name works; new files are named `<npc>-<subject>-dialogue.md` unless you change the name.
 
 ## Using it
 

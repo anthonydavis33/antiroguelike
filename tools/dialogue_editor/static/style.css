@@ -91,7 +91,10 @@ details summary { cursor: pointer; color: var(--muted); margin: 6px 0; }
 .notes textarea { font-style: italic; color: #d9cfe4; }
 .variants .vrow { display: grid; grid-template-columns: 80px 1fr auto; gap: 5px; margin: 2px 0; }
 
-dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; min-width: 360px; }
+#folder-btn { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#folder-suggested button { display: block; width: 100%; text-align: left; margin: 4px 0; font-size: 12.5px; }
+#folder-error { color: var(--bad); }
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; min-width: 360px; max-width: 640px; width: 90vw; }
 dialog::backdrop { background: rgba(0,0,0,.5); }
 dialog label { display: block; margin: 8px 0; color: var(--muted); }
 dialog input { width: 100%; margin-top: 3px; }

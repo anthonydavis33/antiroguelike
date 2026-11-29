@@ -10,7 +10,8 @@ are interchangeable. Only Python 3.9+ is needed; nothing to install.
 
 Options:
     --vault PATH     the Obsidian vault (default: Wiki/AntiRoguelike next to this repo's tools/)
-    --dialogue PATH  the folder of dialogue files (default: <vault>/raw/dialogue)
+    --dialogue PATH  the folder of dialogue files (default: the one you last picked in the
+                     editor, else <vault>/raw/dialogue or <vault>/raw/dialogue-pitches)
     --port N         port to use (default 8765; the next free one is used if it's taken)
     --no-browser     don't open the browser
 """
@@ -34,12 +35,74 @@ import tags  # noqa: E402
 
 REPO = HERE.parent.parent
 STATIC = HERE / "static"
-NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*\.md$")
+# Any .md file name without folders in it. New files are named lowercase-with-dashes.
+NAME_RE = re.compile(r'^[^/\\:*?"<>|.][^/\\:*?"<>|]*\.md$')
 CONFIG = {"vault": REPO / "Wiki" / "AntiRoguelike", "dialogue": None, "routes": REPO / "Game" / "anti-roguelike" / "data" / "routes"}
+# Your own choice of folder, remembered between runs. Not committed (each person's own).
+SETTINGS = HERE / "settings.local.json"
 
 
 def dialogue_dir() -> Path:
-    return CONFIG["dialogue"] or CONFIG["vault"] / "raw" / "dialogue"
+    if CONFIG["dialogue"]:
+        return CONFIG["dialogue"]
+    raw = CONFIG["vault"] / "raw"
+    for name in ("dialogue", "dialogue-pitches"):
+        if (raw / name).is_dir():
+            return raw / name
+    return raw / "dialogue"
+
+
+def find_vault(folder: Path):
+    """The vault a dialogue folder belongs to: the nearest parent with wiki/ and raw/ in it."""
+    for p in [folder, *folder.parents]:
+        if (p / "wiki").is_dir() and (p / "raw").is_dir():
+            return p
+    return None
+
+
+def set_folder(folder: Path, remember=True):
+    folder = folder.resolve()
+    CONFIG["dialogue"] = folder
+    vault = find_vault(folder)
+    if vault:
+        CONFIG["vault"] = vault
+        load_template()
+    if remember:
+        try:
+            SETTINGS.write_text(json.dumps({"dialogue": str(folder)}, indent=2), encoding="utf-8")
+        except OSError:
+            pass
+
+
+def load_settings():
+    try:
+        data = json.loads(SETTINGS.read_text(encoding="utf-8"))
+        p = Path(data.get("dialogue", ""))
+        if data.get("dialogue") and p.is_dir():
+            set_folder(p, remember=False)
+    except (OSError, ValueError):
+        pass
+
+
+def folder_info():
+    d = dialogue_dir()
+    return {"dialogue": str(d), "exists": d.is_dir(), "count": len(dialogue_files()),
+            "vault": str(CONFIG["vault"]),
+            "suggested": [str(p) for p in [CONFIG["vault"] / "raw" / "dialogue-pitches", CONFIG["vault"] / "raw" / "dialogue",
+                                           CONFIG["vault"] / "templates" / "pitches" / "examples"] if p.is_dir()]}
+
+
+def browse_folder(start: str):
+    """Show the system's folder picker on this computer. Returns a path or ""."""
+    import tkinter
+    from tkinter import filedialog
+    root = tkinter.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    try:
+        return filedialog.askdirectory(initialdir=start or str(CONFIG["vault"]), title="Folder with your dialogue files", parent=root) or ""
+    finally:
+        root.destroy()
 
 
 def _read(p: Path) -> str:
@@ -147,7 +210,9 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         q = parse_qs(url.query)
         if url.path == "/api/catalog":
-            return self._send(200, {**tags.catalog(), **build_index(), "dir": str(dialogue_dir())})
+            return self._send(200, {**tags.catalog(), **build_index(), "folder": folder_info()})
+        if url.path == "/api/folder":
+            return self._send(200, folder_info())
         if url.path == "/api/files":
             return self._send(200, [{"name": p.name, "title": fmt.parse(_read(p))["title"]} for p in dialogue_files()])
         if url.path == "/api/file":
@@ -169,6 +234,17 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         url = urlparse(self.path)
         body = self._body()
+        if url.path == "/api/folder":
+            path = body.get("path", "")
+            if body.get("browse"):
+                path = browse_folder(str(dialogue_dir()))
+                if not path:
+                    return self._send(200, {**folder_info(), "cancelled": True})
+            p = Path(path).expanduser()
+            if not path or not p.is_dir():
+                return self._send(400, {"error": "That folder doesn't exist: %s" % path})
+            set_folder(p)
+            return self._send(200, folder_info())
         if url.path == "/api/render":
             doc = body.get("doc") or {}
             return self._send(200, {"markdown": fmt.render_doc(doc), "warnings": fmt.check(doc, file_index())})
@@ -180,7 +256,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/save":
             name = body.get("name", "")
             if not NAME_RE.match(name):
-                return self._send(400, {"error": "File names are lowercase words with dashes, ending in .md, e.g. trina-lost-dog-dialogue.md"})
+                return self._send(400, {"error": "A file name ends in .md and has no folders or special characters in it, e.g. trina-lost-dog-dialogue.md"})
             d = dialogue_dir()
             d.mkdir(parents=True, exist_ok=True)
             p = d / name
@@ -206,9 +282,11 @@ def main():
     a = ap.parse_args()
     if a.vault:
         CONFIG["vault"] = a.vault.resolve()
-    if a.dialogue:
-        CONFIG["dialogue"] = a.dialogue.resolve()
     load_template()
+    if a.dialogue:
+        set_folder(a.dialogue, remember=False)
+    elif not a.vault:
+        load_settings()
     server = None
     for port in range(a.port, a.port + 20):
         try:
