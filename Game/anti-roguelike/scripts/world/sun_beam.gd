@@ -29,13 +29,25 @@ extends PointLight2D
 		_rebuild()
 
 
+var _queued := false
+
+
 func _ready() -> void:
-	_rebuild()
+	_build()
 
 
+## Settings change while the scene loads too (one setter after another): build once,
+## when the node is ready, and batch later changes into one rebuild. Swapping a light's
+## texture before it's set up makes Godot print 'Parameter "t" is null'.
 func _rebuild() -> void:
-	if not is_inside_tree() and not Engine.is_editor_hint():
+	if not is_node_ready() or _queued:
 		return
+	_queued = true
+	_build.call_deferred()
+
+
+func _build() -> void:
+	_queued = false
 	var pad := int(softness) + 2
 	var w := int(maxf(window_width, floor_width) + absf(lean)) + pad * 2
 	var h := int(length) + pad * 2
