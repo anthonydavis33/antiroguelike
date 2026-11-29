@@ -202,6 +202,7 @@ Write these in the pitch's "How it starts" section, or on a line.
 | `starts: npc calls out` **(new)** | The NPC calls Seth over when he's within a few cells. He can ignore it. |
 | `starts: npc forces` **(new)** | The NPC starts it, and the player can't walk away first. The GDD's "force conversation if they are blocked" case. |
 | `starts: when blocked` **(new)** | Starts when Seth stands in the NPC's path. |
+| `starts: when seth reaches <place>` **(new)** | Starts when Seth steps onto a spot: a door, an area exit, a cell. Seth is stopped on that spot until it's over, so he can't walk out mid-sentence. Combine with `npc forces` to make it unskippable, e.g. `starts: npc forces, when seth reaches front door of Seth's house`. |
 | `interrupt: [[npc]] <line>` **(new)** | Another NPC cuts in partway (e.g. Trina's mother calls her home). Needs `[[npc]] nearby` or a step. |
 | `ends if: <requirement>` **(new)** | The conversation stops early when this becomes true, e.g. `ends if npc at store` when her route moves on, or `ends if after catastrophe`. |
 
