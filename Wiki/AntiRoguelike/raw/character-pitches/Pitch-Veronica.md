@@ -37,9 +37,9 @@ They do not change over time. They are the same at all time.
 
 ## Route Paste
 route_resource: "res://data/routes/stillbrook__veronica.tres"
-Route: 62 steps, loop mode REPEAT.
-Starts at cell (27, 11), ends at cell (30, 11).
-- step 0 at cell (27, 11): placeholder route (tools/build_stillbrook.gd); redraw with the Route Editor
-
+Route: 71 steps, loop mode REPEAT.
+Starts at cell (27, 11), ends at cell (27, 11).
+- step 0 at cell (27, 11): Initial Route set
+- step 70 at cell (27, 11): faces up
 
 ## Anything else

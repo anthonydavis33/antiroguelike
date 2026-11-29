@@ -1,9 +1,9 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://cma6vccv0j7c"]
 
-[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/ground/grass_dirt.png" id="1_l70h0"]
-[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/ground/grass_cobblestone.png" id="2_3dcqo"]
-[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/ground/grass_water.png" id="3_r2lmh"]
-[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/ground/dirt_cobblestone.png" id="4_12hcg"]
+[ext_resource type="Texture2D" uid="uid://bpfmkkpmkipyg" path="res://art/tilesets/stillbrook/ground/grass_dirt.png" id="1_l70h0"]
+[ext_resource type="Texture2D" uid="uid://dxner0kk3wxol" path="res://art/tilesets/stillbrook/ground/grass_cobblestone.png" id="2_3dcqo"]
+[ext_resource type="Texture2D" uid="uid://baqm5qflmt2vw" path="res://art/tilesets/stillbrook/ground/grass_water.png" id="3_r2lmh"]
+[ext_resource type="Texture2D" uid="uid://blvwhteto4vd5" path="res://art/tilesets/stillbrook/ground/dirt_cobblestone.png" id="4_12hcg"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_diwrc"]
 texture = ExtResource("1_l70h0")
