@@ -4,6 +4,7 @@ id: "{{title}}"            # = file name, lowercase-kebab-case
 name: ""
 status: draft              # draft | canon (only a human promotes to canon)
 role: ""                   # e.g. protagonist, quest giver, merchant, enemy, boss
+quest_giver: false        # true = gives quests / has conversations; listed in the Dialogue Editor's character menus
 faction: ""                # "[[faction-id]]" or ""
 home_location: ""          # "[[location-id]]" or ""
 relationships: []          # - character: "[[other-id]]"

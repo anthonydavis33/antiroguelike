@@ -46,7 +46,7 @@ S, L, M = "scalar", "list", "map"
 COMMON = {"type": S, "id": S, "name": S, "status": S, "sources": L, "last_reviewed": S}
 SCHEMA = {
     "character": {
-        "role": S, "faction": S, "home_location": S, "relationships": L,
+        "role": S, "quest_giver": S, "faction": S, "home_location": S, "relationships": L,
         "abilities": L, "stats": M, "personality": S, "arc": S, "voice_notes": S,
         "route_resource": S, "schedule": L, "vision": M, "weaknesses": L, "loot": L, "loop_knowledge": L,
         "art": M,

@@ -4,6 +4,7 @@ id: veronica
 name: "Veronica"
 status: draft
 role: townsperson
+quest_giver: true
 faction: ""
 home_location: "[[starting-town]]"
 relationships:

@@ -4,6 +4,7 @@ id: trina
 name: "Trina"
 status: draft
 role: quest giver
+quest_giver: true
 faction: ""
 home_location: "[[starting-town]]"
 relationships: []           # her parents have no page yet; see Relationships

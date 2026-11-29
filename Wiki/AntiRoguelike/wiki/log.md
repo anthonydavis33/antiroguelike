@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-29 — review — quest_giver field on characters
+- **Base commit:** 4f765ba
+- **Raw sources:** none (owner request in chat: mark which characters give quests, so the Dialogue Editor lists only them)
+- **Pages created:** none
+- **Pages updated:** [[trina]], [[veronica]] (quest_giver: true); [[seth]], [[skeleton]], [[trinas-dog]] (quest_giver: false)
+- **Schema:** new required character field `quest_giver` (templates/character.md, tools/lint_wiki.py, example page)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-11-28 — ingest — Veronica's route; route turns
 - **Base commit:** ea41b17
 - **Raw sources:** raw/character-pitches/Pitch-Veronica.md (route summary)

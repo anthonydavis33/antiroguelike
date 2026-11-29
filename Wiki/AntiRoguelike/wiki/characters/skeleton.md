@@ -4,6 +4,7 @@ id: skeleton
 name: "Skeleton"
 status: draft
 role: enemy
+quest_giver: false
 faction: ""
 home_location: "[[first-cave]]"
 relationships: []

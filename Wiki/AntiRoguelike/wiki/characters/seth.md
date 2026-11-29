@@ -4,6 +4,7 @@ id: seth
 name: "Seth"
 status: draft
 role: protagonist
+quest_giver: false
 faction: ""
 home_location: "[[starting-town]]"
 relationships:

@@ -298,7 +298,7 @@ function field(part, term, siblings) {
     }
     return input(cur, (x) => set(`"${x}"`), { class: "txt", placeholder: "choice words" });
   }
-  if (["npc", "quest", "link"].includes(t)) return pagePicker(t, v, (x) => { set(`[[${x}]]`); changed(true); });
+  if (["npc", "quest", "link"].includes(t)) return pagePicker(t, v, (x) => { set(`[[${x}]]`); changed(true); }, ALL_CHARACTER_TAGS.includes(term.tag));
   if (t === "mood") return moodPicker(v, (x) => { set(x); changed(true); });
   if (S.cat.enums[t]) return select(S.cat.enums[t], v, (x) => { set(x); changed(); });
   if (t === "number") return numberInput(v, set, false);
@@ -312,20 +312,34 @@ function field(part, term, siblings) {
 }
 
 // Wiki pages to pick from. There's no typing, so a link always matches a real page.
-function pagePicker(kind, value, onPick) {
-  const groups = kind === "npc" ? [["Characters", S.cat.npcs]]
-    : kind === "quest" ? [["Quests", S.cat.quests]]
-    : [["Characters", S.cat.npcs], ["Places", S.cat.locations], ["Quests", S.cat.quests]];
-  const ids = groups.flatMap(([, ps]) => ps.map((p) => p.id));
+// Character menus list quest givers (quest_giver: true on their wiki page). These tags
+// list every character, since enemies and animals count there (e.g. "skeleton dead").
+const ALL_CHARACTER_TAGS = ["dead", "seen"];
+function pagePicker(kind, value, onPick, allCharacters) {
   const cur = unlink(value);
+  const givers = S.cat.npcs.filter((n) => n.quest_giver || n.id === cur);
+  const chars = allCharacters ? S.cat.npcs : givers;
+  const charLabel = allCharacters ? "Characters" : "Quest givers";
+  const groups = kind === "npc" ? [[charLabel, chars]]
+    : kind === "quest" ? [["Quests", S.cat.quests]]
+    : [[charLabel, chars], ["Places", S.cat.locations], ["Quests", S.cat.quests]];
+  const ids = groups.flatMap(([, ps]) => ps.map((p) => p.id));
   const missing = cur && !ids.includes(cur);
-  const el = h("select", { class: "page" + (missing ? " bad" : ""), title: "Pages in the wiki. A new character, quest or place needs its wiki page first.", onchange: (e) => onPick(e.target.value) },
+  const el = h("select", { class: "page" + (missing ? " bad" : ""), title: "Pages in the wiki. A new character, quest or place needs its wiki page first.", onchange: (e) => { if (e.target.value !== "__all") onPick(e.target.value); } },
     h("option", { value: "", disabled: true }, { npc: "pick a character…", quest: "pick a quest…" }[kind] || "pick a page…"),
     missing ? h("option", { value: cur, class: "missing" }, `${cur} (not in the wiki)`) : null,
     groups.map(([label, ps]) => h("optgroup", { label },
       ps.length ? ps.map((p) => h("option", { value: p.id }, p.name && p.name !== p.id ? `${p.name} (${p.id})` : p.id))
-        : h("option", { disabled: true }, `no ${label.toLowerCase()} in the wiki yet`))));
+        : h("option", { disabled: true }, `no ${label.toLowerCase()} in the wiki yet`))),
+    !allCharacters && kind !== "quest" ? h("option", { value: "__all" }, "show every character…") : null);
   el.value = cur;
+  el.addEventListener("change", () => {
+    if (el.value !== "__all") return;
+    const full = pagePicker(kind, value, onPick, true);
+    el.replaceWith(full);
+    full.focus();
+    if (full.showPicker) try { full.showPicker(); } catch (e) { /* not allowed without a click */ }
+  }, true);
   return el;
 }
 
@@ -366,7 +380,7 @@ function nameInput(value, set, attrs) {
 
 // Who says a line: wiki characters, people already used as speakers, or someone new on purpose.
 function speakerPicker(sp) {
-  const names = [...new Set([...S.cat.npcs.map((n) => n.name), ...S.cat.speakers, ...S.doc.lines.flatMap((l) => l.speakers.map((x) => x.name))].filter(Boolean))].sort();
+  const names = [...new Set([...S.cat.npcs.filter((n) => n.quest_giver).map((n) => n.name), "Seth", ...S.cat.speakers, ...S.doc.lines.flatMap((l) => l.speakers.map((x) => x.name))].filter(Boolean))].sort();
   if (sp.name && !names.includes(sp.name)) names.push(sp.name);
   return select([{ value: "", label: "who…" }, ...names.map((n) => ({ value: n, label: n })), { value: "__new", label: "+ someone else…" }],
     sp.name, (x) => {

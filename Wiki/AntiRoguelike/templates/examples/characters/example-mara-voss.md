@@ -4,6 +4,7 @@ id: example-mara-voss
 name: "Mara Voss (EXAMPLE)"
 status: draft
 role: companion
+quest_giver: true
 faction: "[[example-iron-pact]]"
 home_location: "[[example-greyharbor]]"
 relationships: []

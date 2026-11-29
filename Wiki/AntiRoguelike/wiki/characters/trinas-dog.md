@@ -4,6 +4,7 @@ id: trinas-dog
 name: "Trina's dog"
 status: draft
 role: quest target
+quest_giver: false
 faction: ""
 home_location: "[[starting-town]]"
 relationships:

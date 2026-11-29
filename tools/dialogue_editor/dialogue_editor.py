@@ -124,7 +124,14 @@ def _pages(folder: str):
     d = CONFIG["vault"] / "wiki" / folder
     if not d.exists():
         return []
-    return [{"id": p.stem, "name": _frontmatter_name(p)} for p in sorted(d.glob("*.md"))]
+    out = []
+    for p in sorted(d.glob("*.md")):
+        page = {"id": p.stem, "name": _frontmatter_name(p)}
+        if folder == "characters":
+            # quest_giver: true marks the people you talk to (wiki character pages).
+            page["quest_giver"] = bool(re.search(r"^quest_giver:\s*true\s*$", _read(p), re.M | re.I))
+        out.append(page)
+    return out
 
 
 def dialogue_files():
@@ -181,7 +188,7 @@ def build_index():
         "quests": quests,
         "links": chars + quests + places,
         "locations": places,
-        "speakers": sorted(speakers | {c["name"] for c in chars} | {"Seth"}),
+        "speakers": sorted(speakers),
         "suggest": {k: sorted(v) for k, v in found.items()},
     }
 
