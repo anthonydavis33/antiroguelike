@@ -5,6 +5,7 @@
 > Name the file `<npc>-<subject>-dialogue.md` (e.g. `trina-lost-dog-dialogue.md`). Wiki page names must be unique across the vault, and the `-dialogue` ending keeps this file from taking a character's or quest's name.
 > Skip anything you don't know yet. Rough notes are fine. Claude compiles it into the wiki and asks about gaps.
 > Filled-in examples: `templates/pitches/examples/` (Veronica's morning chat, and Trina's conversation that depends on it).
+> **All the tags** (requirements, effects, line options, variety, who starts it, steps): `templates/pitches/dialogue-tags.md`.
 
 ## Who and where
 _Who speaks? Where does the conversation take place?_
@@ -67,7 +68,7 @@ _Can the player anger them, lock themselves out, or miss it for this loop? What 
 ---
 
 ## Requirement words
-_Use these in **requires:** lines, so Claude can turn them into game data. Combine them with "and" / "or", and write "not" in front to invert. If none fits, describe it in plain words: Claude adds a new word and asks._
+_The most common ones. The full list, with effects and line options, is in `templates/pitches/dialogue-tags.md`. Use these in **requires:** lines, so Claude can turn them into game data. Combine them with "and" / "or", and write "not" in front to invert. If none fits, describe it in plain words: Claude adds a new word and asks._
 
 | Write | Meaning | Example |
 |---|---|---|
@@ -77,7 +78,7 @@ _Use these in **requires:** lines, so Claude can turn them into game data. Combi
 | `knows <fact>` | Learned something by any means (seeing it, reading it, being told). | `knows dog is in the first cave` |
 | `quest [[quest-page]] <state>` | Quest is not started, started, at a stage, done or failed (this loop). | `quest [[lost-dog-quest]] started` |
 | `has <item>` / `wearing <item>` | Carrying or equipped right now. | `has trinas-dog` |
-| `stat <name> >= N` | A character stat check. | `stat strength >= 3` |
+| `stat <name> >= N` | A character stat check (counts potion and item buffs). | `stat strength >= 10` |
 | `step <from>–<to>` | Only during these steps of the day. | `step 0–40` |
 | `loop >= N` | Only from the Nth loop on. | `loop >= 2` |
 | `met [[npc]]` | Has spoken to them before (any loop). | `met [[veronica]]` |
