@@ -1,37 +1,33 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://dsm7frvj3rfh"]
 
 [ext_resource type="TileSet" path="res://art/tilesets/world/world_tiles.tres" id="1_f1ewu"]
 [ext_resource type="PackedScene" path="res://scenes/characters/seth.tscn" id="2_n7hni"]
-[ext_resource type="Shader" path="res://shaders/gear_recolor.gdshader" id="3_488tg"]
-[ext_resource type="Texture2D" path="res://art/characters/seth/idle_south.png" id="4_pjfit"]
-[ext_resource type="Script" path="res://scripts/player/grid_player.gd" id="5_nkg2b"]
-[ext_resource type="Texture2D" path="res://art/items/torch.png" id="6_rts1l"]
-[ext_resource type="Script" path="res://scripts/player/character_gear.gd" id="7_xbltn"]
-[ext_resource type="Script" path="res://scripts/core/turn_manager.gd" id="8_vaxo0"]
-[ext_resource type="Script" path="res://scripts/ui/loop_hud.gd" id="9_6od58"]
-[ext_resource type="Script" path="res://scripts/world/world_map.gd" id="10_xryxx"]
+[ext_resource type="Shader" uid="uid://dbdviwqliruhv" path="res://shaders/gear_recolor.gdshader" id="3_488tg"]
+[ext_resource type="Script" uid="uid://c7dv77tu31rvq" path="res://scripts/core/turn_manager.gd" id="8_vaxo0"]
+[ext_resource type="Script" uid="uid://b2n3dpit8u4jo" path="res://scripts/ui/loop_hud.gd" id="9_6od58"]
+[ext_resource type="Script" uid="uid://causcbrghn7oi" path="res://scripts/world/world_map.gd" id="10_xryxx"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ctj7u"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s8rr4"]
 resource_local_to_scene = true
 shader = ExtResource("3_488tg")
-shader_parameter/recolor_on = null
-shader_parameter/mask_only = null
-shader_parameter/tone_dark = null
-shader_parameter/tone_mid = null
-shader_parameter/tone_light = null
-shader_parameter/dark_below = null
-shader_parameter/light_above = null
+shader_parameter/recolor_on = false
+shader_parameter/mask_only = false
+shader_parameter/tone_dark = Color(0.3, 0.18, 0.1, 1)
+shader_parameter/tone_mid = Color(0.48, 0.3, 0.16, 1)
+shader_parameter/tone_light = Color(0.65, 0.45, 0.25, 1)
+shader_parameter/dark_below = 0.575
+shader_parameter/light_above = 0.763
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_438mn"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4pwm7"]
 resource_local_to_scene = true
 shader = ExtResource("3_488tg")
-shader_parameter/recolor_on = null
+shader_parameter/recolor_on = false
 shader_parameter/mask_only = true
-shader_parameter/tone_dark = null
-shader_parameter/tone_mid = null
-shader_parameter/tone_light = null
-shader_parameter/dark_below = null
-shader_parameter/light_above = null
+shader_parameter/tone_dark = Color(0.3, 0.18, 0.1, 1)
+shader_parameter/tone_mid = Color(0.48, 0.3, 0.16, 1)
+shader_parameter/tone_light = Color(0.65, 0.45, 0.25, 1)
+shader_parameter/dark_below = 0.575
+shader_parameter/light_above = 0.763
 
 [node name="WorldMap" type="Node2D" unique_id=104804093]
 
@@ -45,34 +41,15 @@ tile_set = ExtResource("1_f1ewu")
 y_sort_enabled = true
 
 [node name="Seth" parent="Actors" unique_id=1525375605 instance=ExtResource("2_n7hni")]
-material = SubResource("ShaderMaterial_ctj7u")
+material = SubResource("ShaderMaterial_s8rr4")
 scale = Vector2(0.55, 0.55)
-texture = ExtResource("4_pjfit")
-script = ExtResource("5_nkg2b")
-sprite_data_path = "res://art/characters/seth/sprites.json"
 start_cell = Vector2i(4, 4)
 bounds = Rect2i(0, 0, 14, 7)
 
-[node name="HandR" parent="Actors/Seth" index="0"]
-position = Vector2(-17, 10)
-
-[node name="HeldItem" parent="Actors/Seth/HandR" index="0"]
-texture = ExtResource("6_rts1l")
-centered = false
-offset = Vector2(-3, -15)
-
 [node name="HandOverlay" parent="Actors/Seth" index="1"]
-material = SubResource("ShaderMaterial_438mn")
-texture = ExtResource("4_pjfit")
-
-[node name="Gear" parent="Actors/Seth" index="2" node_paths=PackedStringArray("hand_point", "held_item", "hand_overlay")]
-script = ExtResource("7_xbltn")
-hand_point = NodePath("../HandR")
-held_item = NodePath("../HandR/HeldItem")
-hand_overlay = NodePath("../HandOverlay")
+material = SubResource("ShaderMaterial_4pwm7")
 
 [node name="Camera2D" parent="Actors/Seth" index="3"]
-zoom = Vector2(2, 2)
 limit_left = 0
 limit_top = 0
 limit_right = 896

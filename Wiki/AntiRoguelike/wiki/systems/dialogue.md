@@ -49,10 +49,11 @@ See frontmatter `parameters`.
 Built 2026-11-29.
 - **From pitches to the game:** `tools/dialogue_editor/export_dialogue.py` turns every dialogue pitch into `data/dialogue/dialogue.json`. The Dialogue Editor runs it on every save; after editing a pitch by hand, run it yourself.
 - **Placeholders:** `data/dialogue/placeholders/` holds stand-in conversations written by Claude so the [[lost-dog-quest]] can be played: Trina's quest conversation and the dog's ("Come on, boy"). They're not canon and are dropped automatically once a real conversation for that character starts the same quest (or, for one that starts none, once the character has any real conversation).
-- **Scripts** (`scripts/dialogue/`): `DialogueDB` loads the data; `DialogueRules` checks requirements and applies effects; `DialogueBox` shows and runs a conversation (keys 1–9, arrows, Enter/E/Space, Escape); `QuestHud` lists today's quests.
-- **Places:** `PlaceMarker` nodes name cells in an area ("front door of Seth's house" in Stillbrook, cells (30, 9) and (30, 10)). "npc at" also matches the cell of a Route Editor note with that text.
+- **Scripts** (`scripts/dialogue/`): `DialogueDB` loads the data; `DialogueRules` checks requirements and applies effects; `DialogueBox` shows and runs a conversation (W/S or the arrow keys move between choices, E/Enter/Space or 1–9 pick, Escape leaves); `QuestHud` lists today's quests.
+- **Places:** `PlaceMarker` nodes name cells in an area (in Stillbrook: "front door of Seth's house", the cell inside the door, (30, 9); "outside Seth's house", the cell just outside, (30, 10)). "npc at" also matches the cell of a Route Editor note with that text.
 - **Followers:** "npc follows seth" makes an NPC walk one step behind Seth, also into other areas (not on the world map). Seth swaps places with a follower instead of bumping into it. Taking an item named after a follower ("takes trinas-dog") ends the following: it stays where it is for the rest of the day.
 - **Nearby** means within 3 cells.
+- Someone whose mood today is upset, angry, sad or crying and has no conversation left says they won't talk to Seth.
 - Not built yet: "npc calls out" (counts as the player starting it), "npc walks to", "npc leaves", stat buffs from dialogue, "interrupt", "bark", "reacts to". They're ignored with a warning in Godot's output.
 
 ## Open questions

@@ -11,7 +11,8 @@ extends CanvasLayer
 ##   (placeholder rule).
 ## - From loop 2, choices never picked before show "?" (GDD).
 ## - Locked choices are hidden, or greyed out with "shown when locked".
-## Keys: 1-9 pick a choice; Up/Down and Enter/E/Space; Esc leaves (unless the NPC forces it).
+## Keys: 1-9 pick a choice; W/S or Up/Down move between choices; Enter/E/Space pick;
+## Esc leaves (unless the NPC forces it).
 
 signal started(conversation_id: String)
 signal finished(conversation_id: String)
@@ -51,7 +52,11 @@ func talk_to(who: RouteNPC) -> bool:
 	if c.is_empty():
 		var name := who.display_name if who.display_name else String(who.npc_id)
 		if turn_manager:
-			turn_manager.combat_message.emit("%s has nothing to say right now." % name)
+			var mood := str(DayState.moods.get(String(who.npc_id), ""))
+			if mood in ["upset", "angry", "sad", "crying"]:
+				turn_manager.combat_message.emit("%s won't talk to you (%s)." % [name, mood])
+			else:
+				turn_manager.combat_message.emit("%s has nothing to say right now." % name)
 		return false
 	return start(c, who, false)
 
@@ -225,7 +230,7 @@ func _show_page() -> void:
 		shown_any = true
 	if not shown_any:
 		_add_button("Leave", finish, true)
-	_hint.text = "1-%d choose • Esc leave" % maxi(1, n) if not forced else "1-%d choose" % maxi(1, n)
+	_hint.text = "W/S move • E pick • 1-%d • Esc leave" % maxi(1, n) if not forced else "W/S move • E pick • 1-%d" % maxi(1, n)
 	_focus_first()
 
 
@@ -316,6 +321,9 @@ func _input(event: InputEvent) -> void:
 	elif k.keycode == KEY_ESCAPE and not forced:
 		finish()
 		get_viewport().set_input_as_handled()
+	elif k.keycode in [KEY_W, KEY_UP, KEY_S, KEY_DOWN]:
+		_move_focus(buttons, -1 if k.keycode in [KEY_W, KEY_UP] else 1)
+		get_viewport().set_input_as_handled()
 	elif k.keycode in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		var f := get_viewport().gui_get_focus_owner()
 		if f is Button and buttons.has(f) and not f.disabled:
@@ -380,6 +388,16 @@ func _add_button(text: String, action: Callable, enabled: bool) -> void:
 	b.pressed.connect(action)
 	_choices.add_child(b)
 	_hint.text = ""
+
+
+## W / Up and S / Down: the previous or next choice that can be picked (wraps around).
+func _move_focus(buttons: Array, dir: int) -> void:
+	var usable := buttons.filter(func(b: Button) -> bool: return not b.disabled)
+	if usable.is_empty():
+		return
+	var i := usable.find(get_viewport().gui_get_focus_owner())
+	i = (0 if dir > 0 else usable.size() - 1) if i < 0 else posmod(i + dir, usable.size())
+	(usable[i] as Button).grab_focus()
 
 
 func _focus_first() -> void:

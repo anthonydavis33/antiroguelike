@@ -342,4 +342,10 @@ target_arrival = &"stillbrook"
 script = ExtResource("90_place")
 place_name = "front door of Seth's house"
 aliases = PackedStringArray("Seth's front door", "Seth's door")
-cells = Array[Vector2i]([Vector2i(30, 9), Vector2i(30, 10)])
+cells = Array[Vector2i]([Vector2i(30, 9)])
+
+[node name="OutsideSethsHouse" type="Node2D" parent="." unique_id=1900000002]
+script = ExtResource("90_place")
+place_name = "outside Seth's house"
+aliases = PackedStringArray("outside the house", "Seth's doorstep")
+cells = Array[Vector2i]([Vector2i(30, 10)])

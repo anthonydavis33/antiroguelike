@@ -92,6 +92,15 @@ func _veronica() -> void:
 	_check(_box().is_open() and _box().convo.id == VERONICA, "E next to Veronica opens her morning chat")
 	_check(_box()._text.text.contains("Morning, love"), "her first line is shown")
 	_check(not _seth().input_enabled, "Seth can't move while talking")
+	await process_frame
+	for key in [KEY_S, KEY_S, KEY_W]:
+		var ev := InputEventKey.new()
+		ev.keycode = key
+		ev.pressed = true
+		root.push_input(ev)
+	var focused := root.gui_get_focus_owner()
+	_check(focused is Button and (focused as Button).text.contains("Anything happening"), "S, S, W moves the selection to the second choice (%s)" % [(focused as Button).text if focused is Button else focused])
+	_check(not _seth().cell != _seth().previous_cell, "and doesn't move Seth")
 	_check(_choose("Just a bad dream"), "pick 'Just a bad dream'")
 	var dream := _labels()
 	_check(not dream.any(func(t: String) -> bool: return t.contains("How do you know")), "loop 1: the loop-2 choice is hidden (%s)" % [dream])
