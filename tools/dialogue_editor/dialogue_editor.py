@@ -1,0 +1,234 @@
+"""Dialogue Editor: a small local app for writing dialogue pitches.
+
+Run it from the repo root:
+    python tools/dialogue_editor/dialogue_editor.py
+
+It opens in your browser at http://127.0.0.1:8765. It reads and writes the markdown
+files in Wiki/AntiRoguelike/raw/dialogue/ (the same format as
+templates/pitches/dialogue-pitch.md), so files made with it and files written by hand
+are interchangeable. Only Python 3.9+ is needed; nothing to install.
+
+Options:
+    --vault PATH     the Obsidian vault (default: Wiki/AntiRoguelike next to this repo's tools/)
+    --dialogue PATH  the folder of dialogue files (default: <vault>/raw/dialogue)
+    --port N         port to use (default 8765; the next free one is used if it's taken)
+    --no-browser     don't open the browser
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import dialogue_format as fmt  # noqa: E402
+import tags  # noqa: E402
+
+REPO = HERE.parent.parent
+STATIC = HERE / "static"
+NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*\.md$")
+CONFIG = {"vault": REPO / "Wiki" / "AntiRoguelike", "dialogue": None, "routes": REPO / "Game" / "anti-roguelike" / "data" / "routes"}
+
+
+def dialogue_dir() -> Path:
+    return CONFIG["dialogue"] or CONFIG["vault"] / "raw" / "dialogue"
+
+
+def _read(p: Path) -> str:
+    return p.read_text(encoding="utf-8")
+
+
+def load_template():
+    t = CONFIG["vault"] / "templates" / "pitches" / "dialogue-pitch.md"
+    if t.exists():
+        fmt.load_template_prompts(_read(t))
+
+
+def _frontmatter_name(p: Path) -> str:
+    m = re.search(r"^name:\s*\"?([^\"\n]+)\"?\s*$", _read(p), re.M)
+    return m.group(1).strip() if m else p.stem
+
+
+def _pages(folder: str):
+    d = CONFIG["vault"] / "wiki" / folder
+    if not d.exists():
+        return []
+    return [{"id": p.stem, "name": _frontmatter_name(p)} for p in sorted(d.glob("*.md"))]
+
+
+def dialogue_files():
+    d = dialogue_dir()
+    return sorted(d.glob("*.md")) if d.exists() else []
+
+
+def build_index():
+    """Everything the pickers offer: other conversations' lines and choices, pages, and
+    the facts, flags, items, moods and places already used somewhere."""
+    files = {}
+    found = {"fact": set(), "flag": set(), "item": set(), "mood": set(tags.MOODS), "place": set()}
+    speakers = set()
+    for p in dialogue_files():
+        try:
+            doc = fmt.parse(_read(p))
+        except Exception as e:  # keep going; the file is shown with an error
+            files[p.stem] = {"title": p.stem, "error": str(e), "lines": {}}
+            continue
+        lines = {}
+        for line in doc["lines"]:
+            first = line["speakers"][0] if line["speakers"] else {"name": "", "text": ""}
+            lines[line["id"]] = {
+                "speaker": first.get("name", ""),
+                "text": first.get("text", ""),
+                "choices": [c["text"] for c in line["choices"]],
+            }
+            for sp in line["speakers"]:
+                if sp.get("name"):
+                    speakers.add(sp["name"])
+        files[p.stem] = {"title": doc["title"], "lines": lines}
+        for t, _ in fmt._all_terms(doc):
+            for k, v in (t.get("values") or {}).items():
+                typ = tags.FIELD_TYPES.get(t.get("tag"), {}).get(k)
+                if typ in found and v:
+                    found[typ].add(v)
+        for line in doc["lines"]:
+            for o in line["options"]:
+                if o["key"] == "mood" and isinstance(o["value"], str) and o["value"]:
+                    found["mood"].add(o["value"])
+    # Route notes ("opens the shop") are places on an NPC's route.
+    rd = CONFIG["routes"]
+    if rd.exists():
+        for p in rd.glob("*.tres"):
+            m = re.search(r"notes = \{(.*?)\}", _read(p), re.S)
+            if m:
+                for note in re.findall(r'"([^"]+)"', m.group(1)):
+                    if "placeholder" not in note:
+                        found["place"].add(note)
+    chars, quests, places = _pages("characters"), _pages("quests"), _pages("locations")
+    return {
+        "files": files,
+        "npcs": chars,
+        "quests": quests,
+        "links": chars + quests + places,
+        "speakers": sorted(speakers | {c["name"] for c in chars} | {"Seth"}),
+        "suggest": {k: sorted(v) for k, v in found.items()},
+    }
+
+
+def file_index():
+    return {f: set(info["lines"].keys()) for f, info in build_index()["files"].items()}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def _send(self, code, body, ctype="application/json; charset=utf-8"):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return json.loads(self.rfile.read(n) or b"{}")
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        q = parse_qs(url.query)
+        if url.path == "/api/catalog":
+            return self._send(200, {**tags.catalog(), **build_index(), "dir": str(dialogue_dir())})
+        if url.path == "/api/files":
+            return self._send(200, [{"name": p.name, "title": fmt.parse(_read(p))["title"]} for p in dialogue_files()])
+        if url.path == "/api/file":
+            name = (q.get("name") or [""])[0]
+            p = dialogue_dir() / name
+            if not NAME_RE.match(name) or not p.exists():
+                return self._send(404, {"error": "No such file: %s" % name})
+            doc = fmt.parse(_read(p))
+            return self._send(200, {"name": name, "doc": doc, "mtime": p.stat().st_mtime,
+                                    "warnings": fmt.check(doc, file_index())})
+        # Static files
+        rel = "index.html" if url.path in ("/", "") else url.path.lstrip("/")
+        p = (STATIC / rel).resolve()
+        if STATIC not in p.parents or not p.exists():
+            return self._send(404, b"not found", "text/plain")
+        ctype = {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}.get(p.suffix, "application/octet-stream")
+        return self._send(200, p.read_bytes(), ctype + "; charset=utf-8")
+
+    def do_POST(self):
+        url = urlparse(self.path)
+        body = self._body()
+        if url.path == "/api/render":
+            doc = body.get("doc") or {}
+            return self._send(200, {"markdown": fmt.render_doc(doc), "warnings": fmt.check(doc, file_index())})
+        if url.path == "/api/new":
+            title = body.get("title") or "Untitled"
+            return self._send(200, {"doc": fmt.new_doc(title)})
+        if url.path == "/api/parse":
+            return self._send(200, {"doc": fmt.parse(body.get("markdown", ""))})
+        if url.path == "/api/save":
+            name = body.get("name", "")
+            if not NAME_RE.match(name):
+                return self._send(400, {"error": "File names are lowercase words with dashes, ending in .md, e.g. trina-lost-dog-dialogue.md"})
+            d = dialogue_dir()
+            d.mkdir(parents=True, exist_ok=True)
+            p = d / name
+            if p.exists() and not body.get("force"):
+                known = body.get("mtime")
+                if known is None:
+                    return self._send(409, {"error": "%s already exists. Open it instead, or pick another name." % name})
+                if abs(p.stat().st_mtime - float(known)) > 0.001:
+                    return self._send(409, {"error": "%s changed on disk since you opened it (your partner, git, or another window). Save anyway to overwrite it, or reopen it to see the other version." % name, "conflict": True})
+            text = fmt.render_doc(body.get("doc") or {})
+            with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+            return self._send(200, {"name": name, "mtime": p.stat().st_mtime})
+        return self._send(404, {"error": "unknown"})
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Dialogue Editor for Antiroguelike dialogue pitches.")
+    ap.add_argument("--vault", type=Path)
+    ap.add_argument("--dialogue", type=Path)
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--no-browser", action="store_true")
+    a = ap.parse_args()
+    if a.vault:
+        CONFIG["vault"] = a.vault.resolve()
+    if a.dialogue:
+        CONFIG["dialogue"] = a.dialogue.resolve()
+    load_template()
+    server = None
+    for port in range(a.port, a.port + 20):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+            break
+        except OSError:
+            continue
+    if server is None:
+        sys.exit("No free port found from %d." % a.port)
+    url = "http://127.0.0.1:%d/" % server.server_address[1]
+    print("Dialogue Editor running at %s" % url)
+    print("Dialogue files: %s" % dialogue_dir())
+    print("Close this window (or press Ctrl+C) to stop it.")
+    if not a.no_browser:
+        threading.Timer(0.5, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

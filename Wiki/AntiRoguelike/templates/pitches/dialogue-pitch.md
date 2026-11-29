@@ -1,6 +1,7 @@
 # Dialogue pitch: {{title}}
 
 > One file per conversation: one NPC (or a group) on one subject, e.g. Trina asking about her dog.
+> **Easier:** the Dialogue Editor (`tools/dialogue_editor/Dialogue Editor.bat`) writes this format for you.
 > Copy into `raw/dialogue/` (or insert with Obsidian's Templates plugin) and fill in what you can.
 > Name the file `<npc>-<subject>-dialogue.md` (e.g. `trina-lost-dog-dialogue.md`). Wiki page names must be unique across the vault, and the `-dialogue` ending keeps this file from taking a character's or quest's name.
 > Skip anything you don't know yet. Rough notes are fine. Claude compiles it into the wiki and asks about gaps.

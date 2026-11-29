@@ -36,6 +36,7 @@ Wiki/AntiRoguelike/          # Obsidian vault = all design Markdown
   templates/                 # page templates, pitches/ (human fill-in prompts), examples/ (lint testing)
 Game/anti-roguelike/         # Godot 4.7 project (res://): scenes/ scripts/ data/ art/{characters,tilesets,ui}/
 tools/lint_wiki.py           # wiki lint
+tools/dialogue_editor/        # local app for writing raw/dialogue pitches (see its README)
 .github/pull_request_template.md
 ```
 

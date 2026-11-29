@@ -1,6 +1,7 @@
 # Dialogue tags: reference
 
 > Every word you can use in a dialogue pitch (`dialogue-pitch.md`), in one place. Keep this open while writing.
+> **The Dialogue Editor** (`tools/dialogue_editor/`) offers all of these as buttons and menus. When a tag is added here, add it to `tools/dialogue_editor/tags.py` too.
 > Not a template: don't copy it into `raw/`. Nothing here is built in the game yet; this is the writing format Claude turns into game data later.
 > **Missing a tag?** Describe what you want in plain words in your pitch. Claude adds a tag for it here and asks you to confirm it.
 > Tags marked **(new)** were added after the first version of the pitch template. They're suggestions until you've used them and are happy with them.
@@ -44,32 +45,32 @@ Use after `**requires:**`, on a line, a choice, or the whole conversation ("Requ
 
 ### Knowledge and history
 
-| Write | Meaning | Example |
-|---|---|---|
-| `heard [[file#line]]` | Heard that line in **any loop**. It's knowledge, so it carries over. | `heard [[veronica-morning-dialogue#town-news]]` |
-| `heard this loop [[file#line]]` | Heard it **today**. Earlier loops don't count. | `heard this loop [[veronica-morning-dialogue#town-news]]` |
-| `chose [[file#line]] "words"` | Picked that choice in any loop. Add `this loop` for today only. | `chose [[trina-lost-dog-dialogue#start]] "I'll find him."` |
-| `knows <fact>` | Learned a fact by any means: told, seen, read or inspected. | `knows dog-in-first-cave` |
-| `met [[npc]]` | Has talked to them before, in any loop. Add `this loop` for today only. | `met [[veronica]] this loop` |
-| `seen [[npc-or-place]]` **(new)** | Has seen them or been there, in any loop. | `seen [[first-cave]]` |
-| `talked <N> times [[npc]]` **(new)** | Number of conversations with them today. | `talked 3 times [[veronica]]` |
+| Write                                | Meaning                                                                 | Example                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `heard [[file#line]]`                | Heard that line in **any loop**. It's knowledge, so it carries over.    | `heard [[veronica-morning-dialogue#town-news]]`            |
+| `heard this loop [[file#line]]`      | Heard it **today**. Earlier loops don't count.                          | `heard this loop [[veronica-morning-dialogue#town-news]]`  |
+| `chose [[file#line]] "words"`        | Picked that choice in any loop. Add `this loop` for today only.         | `chose [[trina-lost-dog-dialogue#start]] "I'll find him."` |
+| `knows <fact>`                       | Learned a fact by any means: told, seen, read or inspected.             | `knows dog-in-first-cave`                                  |
+| `met [[npc]]`                        | Has talked to them before, in any loop. Add `this loop` for today only. | `met [[veronica]] this loop`                               |
+| `seen [[npc-or-place]]` **(new)**    | Has seen them or been there, in any loop.                               | `seen [[first-cave]]`                                      |
+| `talked <N> times [[npc]]` **(new)** | Number of conversations with them today.                                | `talked 3 times [[veronica]]`                              |
 
 ### Loops and time
 
-| Write | Meaning | Example |
-|---|---|---|
-| `loop >= N` | From the Nth loop on. Also `loop = N`, `loop <= N`. | `loop >= 2` |
-| `step <from>–<to>` | Only during these steps of the day. | `step 0–40` |
-| `steps left <= N` **(new)** | Close to the catastrophe. | `steps left <= 10` |
-| `after catastrophe` | Once the demons are out. | `after catastrophe` |
+| Write                       | Meaning                                             | Example             |
+| --------------------------- | --------------------------------------------------- | ------------------- |
+| `loop >= N`                 | From the Nth loop on. Also `loop = N`, `loop <= N`. | `loop >= 2`         |
+| `step <from>–<to>`          | Only during these steps of the day.                 | `step 0–40`         |
+| `steps left <= N` **(new)** | Close to the catastrophe.                           | `steps left <= 10`  |
+| `after catastrophe`         | Once the demons are out.                            | `after catastrophe` |
 
 ### Character stats
 
-| Write | Meaning | Example |
-|---|---|---|
-| `stat <name> >= N` | Seth's stat right now, **including** temporary buffs from potions or items. Also `>`, `<`, `<=`, `=`. | `stat strength >= 10` |
-| `base stat <name> >= N` **(new)** | The stat **without** buffs. Use it when a potion shouldn't be enough. | `base stat intelligence >= 4` |
-| `hp >= N` / `hp <= N` **(new)** | Seth's current hit points. Also `hp full` and `hp below half`. | `hp below half` |
+| Write                             | Meaning                                                                                               | Example                       |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `stat <name> >= N`                | Seth's stat right now, **including** temporary buffs from potions or items. Also `>`, `<`, `<=`, `=`. | `stat strength >= 10`         |
+| `base stat <name> >= N` **(new)** | The stat **without** buffs. Use it when a potion shouldn't be enough.                                 | `base stat intelligence >= 4` |
+| `hp >= N` / `hp <= N` **(new)**   | Seth's current hit points. Also `hp full` and `hp below half`.                                        | `hp below half`               |
 
 Stat names: `strength`, `agility`, `intelligence`, `luck` (see [[combat]]).
 

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dialogue Editor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <strong class="brand">Dialogue Editor</strong>
+  <select id="file-select" title="Open a conversation"></select>
+  <button id="new-btn" title="Start a new conversation">New</button>
+  <button id="save-btn" class="primary" title="Save (Ctrl+S)">Save</button>
+  <span id="status"></span>
+  <span class="spacer"></span>
+  <label class="toggle"><input type="checkbox" id="preview-toggle" checked> Markdown</label>
+</header>
+<div id="layout">
+  <nav id="outline"></nav>
+  <main id="editor"><p class="empty">Open a conversation, or press <b>New</b>.</p></main>
+  <aside id="side">
+    <div id="warnings"></div>
+    <pre id="preview"></pre>
+  </aside>
+</div>
+<dialog id="new-dialog">
+  <form method="dialog" id="new-form">
+    <h3>New conversation</h3>
+    <label>Who speaks <input id="new-npc" list="dl-npc-ids" placeholder="trina" required></label>
+    <label>About <input id="new-subject" placeholder="lost dog" required></label>
+    <p class="hint">File: <code id="new-file"></code></p>
+    <menu><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary">Create</button></menu>
+  </form>
+</dialog>
+<div id="datalists"></div>
+<script src="app.js"></script>
+</body>
+</html>
