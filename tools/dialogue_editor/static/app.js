@@ -321,7 +321,7 @@ function pagePicker(kind, value, onPick) {
   const missing = cur && !ids.includes(cur);
   const el = h("select", { class: "page" + (missing ? " bad" : ""), title: "Pages in the wiki. A new character, quest or place needs its wiki page first.", onchange: (e) => onPick(e.target.value) },
     h("option", { value: "", disabled: true }, { npc: "pick a character…", quest: "pick a quest…" }[kind] || "pick a page…"),
-    missing ? h("option", { value: cur }, `${cur} (not in the wiki)`) : null,
+    missing ? h("option", { value: cur, class: "missing" }, `${cur} (not in the wiki)`) : null,
     groups.map(([label, ps]) => h("optgroup", { label },
       ps.length ? ps.map((p) => h("option", { value: p.id }, p.name && p.name !== p.id ? `${p.name} (${p.id})` : p.id))
         : h("option", { disabled: true }, `no ${label.toLowerCase()} in the wiki yet`))));
