@@ -23,6 +23,28 @@
 [ext_resource type="Resource" path="res://data/combat/veronica.tres" id="90_ver"]
 [ext_resource type="Resource" path="res://data/combat/trina.tres" id="91_tri"]
 [ext_resource type="Script" path="res://scripts/world/place_marker.gd" id="90_place"]
+[ext_resource type="PackedScene" path="res://scenes/props/house/bed.tscn" id="h0_bed"]
+[ext_resource type="PackedScene" path="res://scenes/props/house/rug.tscn" id="h1_rug"]
+[ext_resource type="PackedScene" path="res://scenes/props/house/wardrobe.tscn" id="h2_wardrobe"]
+[ext_resource type="PackedScene" path="res://scenes/props/house/stove_counter.tscn" id="h3_stove_counter"]
+[ext_resource type="PackedScene" path="res://scenes/props/house/kitchen_table.tscn" id="h4_kitchen_table"]
+[ext_resource type="PackedScene" path="res://scenes/props/house/house_plant.tscn" id="h5_house_plant"]
+[ext_resource type="PackedScene" path="res://scenes/props/house/window.tscn" id="h6_window"]
+[ext_resource type="Script" path="res://scripts/world/sun_beam.gd" id="h20_sun"]
+[ext_resource type="Script" path="res://scripts/world/interior_lighting.gd" id="h21_interior"]
+[ext_resource type="Script" path="res://scripts/story/opening_scene.gd" id="h22_opening"]
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_i82rm"]
 resource_local_to_scene = true
@@ -76,11 +98,12 @@ tile_map_data = PackedByteArray("AAABAAMAAAAAAAAAAAABAAQAAAAAAAAAAAABAAUAAAAAAAA
 tile_set = ExtResource("5_xnc22")
 
 [node name="Buildings" type="Node2D" parent="." unique_id=2146587738 node_paths=PackedStringArray("paint_layer", "wall_parent", "watch")]
-visible = false
 script = ExtResource("6_n0pmq")
 paint_layer = NodePath("../BuildingPaint")
 wall_parent = NodePath("../Actors")
 watch = NodePath("../Actors/Seth")
+
+[node name="FloorDecor" type="Node2D" parent="." unique_id=1910000030]
 
 [node name="PathPreview" type="Node2D" parent="." unique_id=265870890 node_paths=PackedStringArray("turn_manager")]
 script = ExtResource("7_mks56")
@@ -349,3 +372,64 @@ script = ExtResource("90_place")
 place_name = "outside Seth's house"
 aliases = PackedStringArray("outside the house", "Seth's doorstep")
 cells = Array[Vector2i]([Vector2i(30, 10)])
+
+[node name="Bed" parent="FloorDecor" unique_id=1910000000 instance=ExtResource("h0_bed")]
+position = Vector2(2016, 576)
+
+[node name="Rug" parent="FloorDecor" unique_id=1910000001 instance=ExtResource("h1_rug")]
+position = Vector2(1920, 544)
+
+[node name="Wardrobe" parent="Actors" unique_id=1910000002 instance=ExtResource("h2_wardrobe")]
+position = Vector2(2080, 568)
+
+[node name="StoveCounter" parent="Actors" unique_id=1910000003 instance=ExtResource("h3_stove_counter")]
+position = Vector2(1696, 760)
+
+[node name="KitchenTable" parent="Actors" unique_id=1910000004 instance=ExtResource("h4_kitchen_table")]
+position = Vector2(1824, 760)
+
+[node name="HousePlant" parent="Actors" unique_id=1910000005 instance=ExtResource("h5_house_plant")]
+position = Vector2(2080, 696)
+
+[node name="Window" parent="Actors" unique_id=1910000006 instance=ExtResource("h6_window")]
+position = Vector2(1920, 530)
+
+[node name="SunBeam" type="PointLight2D" parent="." unique_id=1910000020]
+position = Vector2(1920, 474)
+color = Color(1, 0.9, 0.68, 1)
+energy = 1.3
+height = 60.0
+script = ExtResource("h20_sun")
+window_width = 40.0
+floor_width = 90.0
+length = 170.0
+lean = 70.0
+
+[node name="StoveGlow" type="PointLight2D" parent="." unique_id=1910000021]
+position = Vector2(1696, 714)
+color = Color(1, 0.6, 0.32, 1)
+energy = 0.9
+height = 40.0
+texture = SubResource("GradientTexture2D_glow")
+texture_scale = 1.4
+
+[node name="HouseFill" type="PointLight2D" parent="." unique_id=1910000022]
+position = Vector2(1888, 608)
+color = Color(1, 0.86, 0.7, 1)
+energy = 0.35
+height = 90.0
+texture = SubResource("GradientTexture2D_glow")
+texture_scale = 2.6
+
+[node name="InteriorLighting" type="Node" parent="." unique_id=1910000023 node_paths=PackedStringArray("buildings", "tint", "turn_manager", "lights")]
+script = ExtResource("h21_interior")
+buildings = NodePath("../Buildings")
+tint = NodePath("../WorldTint")
+turn_manager = NodePath("../TurnManager")
+lights = [NodePath("../SunBeam"), NodePath("../StoveGlow"), NodePath("../HouseFill")]
+
+[node name="OpeningScene" type="Node" parent="." unique_id=1910000024 node_paths=PackedStringArray("turn_manager", "player", "veronica")]
+script = ExtResource("h22_opening")
+turn_manager = NodePath("../TurnManager")
+player = NodePath("../Actors/Seth")
+veronica = NodePath("../Actors/Veronica")

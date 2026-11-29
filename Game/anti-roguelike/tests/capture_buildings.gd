@@ -12,6 +12,7 @@ var _fails := 0
 
 
 func _initialize() -> void:
+	OpeningScene.skip = true  # the loop-1 opening would move Seth by itself
 	var args := OS.get_cmdline_user_args()
 	var out_dir: String = args[0] if args.size() > 0 else "user://"
 	var root_node := Node2D.new()

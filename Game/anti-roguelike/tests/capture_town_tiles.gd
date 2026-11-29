@@ -12,6 +12,7 @@ const WATER := 3
 
 
 func _initialize() -> void:
+	OpeningScene.skip = true  # the loop-1 opening would move Seth by itself
 	var args := OS.get_cmdline_user_args()
 	var out_png: String = args[0] if args.size() > 0 else "user://tile_test.png"
 	var root_node := Node2D.new()

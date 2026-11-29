@@ -1,4 +1,4 @@
-# Dialogue pitch: {{Veronica-NoKiss-Dialogue}}
+# Dialogue pitch: Veronica, No Kiss
 
 ## Who and where
 Veronica is speaking and it will be either in or near their house in Stillbrook
@@ -14,22 +14,8 @@ Veronica is speaking and it will be either in or near their house in Stillbrook
 ### start
 **Veronica:** "Excuse me sir! Where's my morning kiss?"
 **mood:** playful
-- *Kiss her.* -> kissed
-  - **effects:** sets flag kissed-veronica
-- "Sorry, I'm in a hurry." -> hurt
-- "Is something wrong?" -> wrong
-  - **requires:** loop >= 3
-  - **shown when locked:** no
-
-### kissed
-**Veronica:** "That's better. Off you go."
-- "Bye, love." -> end
-
-### hurt
-**Veronica:** "...Fine."
-**mood:** sad
-- (leave) -> end
-  - **effects:** npc mood upset
+- *Be right there!* -> end
+- "**Say Nothing**" -> end
 
 ## What it unlocks
 

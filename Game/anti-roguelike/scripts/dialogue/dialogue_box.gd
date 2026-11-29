@@ -170,10 +170,12 @@ func _line() -> Dictionary:
 func _show_line(id: String) -> void:
 	var lines: Dictionary = convo.get("lines", {})
 	if id == "back":
-		if _history.is_empty() or _ends_now():
+		if _ends_now() or _line_id == "":
 			finish()
 			return
-		_line_id = _history.pop_back()
+		# No line before this one (e.g. a choice on the first line): stay on it.
+		if not _history.is_empty():
+			_line_id = _history.pop_back()
 		_page = maxi(0, _line().get("speakers", []).size() - 1)
 		_show_page()
 		return
@@ -252,7 +254,12 @@ func _show_page() -> void:
 
 func _choice_label(ch: Dictionary, ok: bool) -> String:
 	var text := str(ch.get("text", ""))
-	match str(ch.get("kind", "say")):
+	var kind := str(ch.get("kind", "say"))
+	# Buttons can't show bold: drop the **. All in bold reads as something Seth does.
+	if text.begins_with("**") and text.ends_with("**") and text.length() > 4:
+		kind = "action"
+	text = text.replace("**", "")
+	match kind:
 		"say":
 			text = "\"%s\"" % text
 		"action":

@@ -205,6 +205,17 @@ func _follow_turn(player_cell: Vector2i, animate: bool) -> void:
 		_move_to(next, animate)
 
 
+## Play [param anim] (e.g. "kiss") once in the current facing, then stand idle. Await it.
+func play_anim(anim: String, fps := 8.0) -> void:
+	if sprites == null:
+		return
+	var n := sprites.frame_count(anim, facing)
+	for i in n:
+		_show(anim, i)
+		await get_tree().create_timer(1.0 / fps).timeout
+	_show("idle", 0)
+
+
 ## Turn to look at [param target] (someone talking to it).
 func face_toward(target: Vector2i) -> void:
 	if target != cell:

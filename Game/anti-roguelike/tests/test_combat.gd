@@ -9,6 +9,7 @@ var _fails := 0
 
 
 func _initialize() -> void:
+	OpeningScene.skip = true  # the loop-1 opening would move Seth by itself
 	LoopState.reset()
 	DayState.reset()
 	_rules()

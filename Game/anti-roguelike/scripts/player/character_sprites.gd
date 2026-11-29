@@ -42,8 +42,9 @@ static func _strip_load(out: CharacterSprites, key: String, s: Dictionary, base:
 static func _textures(paths: Array, base: String) -> Array:
 	var out := []
 	for p: Variant in paths:
-		out.append(load(base.path_join(p)) if p else null)
+		out.append(LitTexture.load_lit(base.path_join(p)) if p else null)
 	return out
+
 
 
 func has(anim: String, direction: Vector2i) -> bool:

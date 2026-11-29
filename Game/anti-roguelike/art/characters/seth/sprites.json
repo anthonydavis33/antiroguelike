@@ -219,6 +219,19 @@
      14
     ]
    ]
+  },
+  "kiss_west": {
+   "frames": [
+    "kiss_west_0.png",
+    "kiss_west_1.png",
+    "kiss_west_2.png",
+    "kiss_west_3.png",
+    "kiss_west_4.png",
+    "kiss_west_5.png",
+    "kiss_west_6.png",
+    "kiss_west_7.png",
+    "kiss_west_8.png"
+   ]
   }
  }
 }

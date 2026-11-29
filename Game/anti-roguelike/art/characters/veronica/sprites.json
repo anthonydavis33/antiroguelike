@@ -51,6 +51,19 @@
     "walk_west_2.png",
     "walk_west_3.png"
    ]
+  },
+  "kiss_east": {
+   "frames": [
+    "kiss_east_0.png",
+    "kiss_east_1.png",
+    "kiss_east_2.png",
+    "kiss_east_3.png",
+    "kiss_east_4.png",
+    "kiss_east_5.png",
+    "kiss_east_6.png",
+    "kiss_east_7.png",
+    "kiss_east_8.png"
+   ]
   }
  }
 }

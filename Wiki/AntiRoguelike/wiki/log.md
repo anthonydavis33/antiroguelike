@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-29 — ingest — Loop-1 opening; Seth's house furnished and lit; normal maps
+- **Base commit:** 40621f9
+- **Raw sources:** raw/dialogue-pitches/Pitch-Veronica-Base-Dialogue.md, Pitch-Veronica-NoKiss-Dialogue.md, veronica-upset-dialogue.md (owner's rewrite); chat 2026-11-29 (opening: boxers, wardrobe, kiss, dialogue; furniture; normals; window sunlight)
+- **Pages created:** none
+- **Pages updated:** [[seth]] (opening, boxers walk, kiss), [[veronica]] (kiss, kiss flow), [[starting-town]] (house interior), [[art-style]] (normal maps in practice), [[dusk-lighting]] (indoor light), [[dialogue]] (back on the first line, bold choices)
+- **Art (draft):** wardrobe, bed, rug, window, stove counter, kitchen table, plant; Seth boxers walk; Seth and Veronica kiss; normal maps for Seth, Veronica, props and the building kit
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 4 ([[seth]] 2, [[veronica]] 2)
+
 ## 2026-11-29 — ingest — Dialogue and the lost dog quest in the game; 150-step day
 - **Base commit:** 7fa3146
 - **Raw sources:** raw/dialogue-pitches/Pitch-Veronica-Base-Dialogue.md, raw/dialogue-pitches/Pitch-Veronica-NoKiss-Dialogue.md, raw/quest-pitches/qp-trina-dog.md; chat 2026-11-29 (steps up to 150)

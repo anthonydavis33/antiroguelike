@@ -23,7 +23,7 @@ dependencies:
 parameters: {character_canvas_px: 64, figure_height_heads: 3, directions: 4, tones_per_material: "2-3", tile_size_px: 32}
 godot_notes: "Sprites get normal maps (Pixellab create_normal_map, OpenGL convention) through CanvasTexture so 2D lights can shade them; see Implementation notes."
 sources: [raw/notes/art-direction.md, raw/gdd.md]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-29
 ---
 
 # Art Style Guide
@@ -137,6 +137,13 @@ Lesson: to keep the cast consistent, generate in **pro mode with `style_characte
 - **Objects:** `create_map_object`, low top-down, single colour outline, medium shading. Each has a prop scene in `scenes/props/` with its origin at its base, for y-sorting.
 - Give each sprite a `CanvasTexture` with its diffuse and normal map, and light the scene with `DirectionalLight2D` / `PointLight2D`. That gives the Eastward-like depth.
 - Outlines on layered characters: composite the body and gear layers first, then outline the combined result, so overlapping parts don't get internal lines. Options include rendering each character into a `SubViewport` or using a canvas-group shader. Prototype this before committing to a method.
+
+## Normal maps in practice (2026-11-29)
+- `tools/normal_maps.py gifs` turns a character's finished 64x64 frames into one animated GIF per facing; Pixellab `create_normal_map` (lite, kind character, 0.1 generation per GIF) returns a strip; `split` saves `<frame>_n.png` next to each frame. Props: `create_normal_map` on the object id, then `single`. Building kit pieces went through as three GIFs (kind topdown).
+- In Godot, `LitTexture.load_lit` (used by CharacterSprites and BuildingBuilder) pairs a PNG with its `_n.png` as a CanvasTexture; prop scenes use a CanvasTexture directly.
+- **Floors skip their normal map:** the kit floor's map bevelled every 32px tile into a pyramid under lights.
+- Normals only show where there are lights (inside Seth's house for now).
+- Done so far: Seth (dressed, boxers, kiss), Veronica, Seth's house furniture, the building kit. Not yet: Trina, the dog, skeletons, ground tiles, trees and other outdoor props.
 
 ## Open questions
 - **Outline method:** shader on the combined sprite, or drawn outlines with a fallback?

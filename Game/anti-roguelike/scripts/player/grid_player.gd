@@ -233,6 +233,23 @@ func show_frame(anim: String, index: int) -> void:
 	frame_shown.emit(current_anim, facing, current_frame)
 
 
+## Change how the character looks (another sprites.json, e.g. Seth in his boxers).
+func set_look(json_path: String) -> void:
+	sprite_data_path = json_path
+	sprites = CharacterSprites.load_from(json_path)
+	show_frame("idle", 0)
+
+
+## Play [param anim] (e.g. "kiss") once in the current facing, then stand idle.
+## Await it. Does nothing (returns at once) if there are no frames for this facing.
+func play_anim(anim: String, fps := 8.0) -> void:
+	var n := sprites.frame_count(anim, facing)
+	for i in n:
+		show_frame(anim, i)
+		await get_tree().create_timer(1.0 / fps).timeout
+	show_frame("idle", 0)
+
+
 func _on_step_finished() -> void:
 	moving = false
 	show_frame("idle", 0)

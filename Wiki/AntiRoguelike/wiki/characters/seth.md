@@ -36,8 +36,10 @@ art:
     - Game/anti-roguelike/art/characters/seth/boxers_east.png
     - Game/anti-roguelike/art/characters/seth/boxers_north.png
     - Game/anti-roguelike/art/characters/seth/boxers_west.png
+    - Game/anti-roguelike/art/characters/seth/boxers/
+    - Game/anti-roguelike/art/characters/seth/kiss_west_0.png
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Seth.md]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-29
 ---
 
 # Seth
@@ -84,5 +86,12 @@ Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + 
 - The rejected v3 test was `5d5c7311-3641-4306-848d-8f19275c9efd`.
 - **Polish list:** the repo owner tracks art polish in `raw/notes/polish-pass.md` (e.g. one eye half-closes in a frame of the down walk).
 
+## The first loop's opening (in Godot, 2026-11-29)
+Built as asked by the owner (2026-11-29): on loop 1, at the start of the day, Seth wakes in bed **in his boxers**, walks to the **wardrobe** and **dresses** (a quick flash, then his usual clothes), walks to [[veronica]], **kisses her on the cheek** (both play a kiss animation, a heart floats up, and the flag `kissed-veronica` is set), and her morning conversation opens. When it ends, the player has Seth. Every action spends steps as usual (about 8 by the time she talks); holding Escape speeds the opening up. Later loops start with the player in control, dressed. `scripts/story/opening_scene.gd`, `tests/test_opening.gd`.
+- **Art (draft — awaiting approval):** boxers walk, Pixellab skeleton-v3 `walking-4-frames` on the "Boxers v2" state, group `a26b7291-61f4-4eac-b475-5241a36af8a7` (8 directions, 4 used), in `art/characters/seth/boxers/`. Kiss: v3 custom "leaning forward and giving a quick gentle kiss on someone's cheek", **west only**, group `cde9300f-760c-4eae-bc19-d0d1f9125bb7`, frames `kiss_west_<i>.png`.
+- **Normal maps:** every frame of his idle, walk, boxers and kiss has a `_n.png` next to it (Pixellab `create_normal_map`, lite), so lights shade him ([[art-style]]).
+
 ## Open questions
+- On later loops, does he also wake in his boxers (and have to dress himself at the wardrobe), or start dressed as now?
+- The kiss is only drawn facing west (Seth) and east (Veronica); other ways round they just stand close.
 - Are his starting shirt and trousers equipped items that can be swapped out ([[inventory-and-equipment]])?

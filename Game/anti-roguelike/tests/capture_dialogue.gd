@@ -8,6 +8,7 @@ var _out := ""
 
 
 func _initialize() -> void:
+	OpeningScene.skip = true  # the loop-1 opening would move Seth by itself
 	var args := OS.get_cmdline_user_args()
 	_out = args[0] if args.size() > 0 else "user://"
 	LoopState.reset()

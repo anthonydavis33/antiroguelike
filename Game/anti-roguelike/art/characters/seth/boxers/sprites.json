@@ -1,0 +1,56 @@
+{
+ "strips": {
+  "idle_south": {
+   "frames": [
+    "idle_south.png"
+   ]
+  },
+  "walk_south": {
+   "frames": [
+    "walk_south_0.png",
+    "walk_south_1.png",
+    "walk_south_2.png",
+    "walk_south_3.png"
+   ]
+  },
+  "idle_east": {
+   "frames": [
+    "idle_east.png"
+   ]
+  },
+  "walk_east": {
+   "frames": [
+    "walk_east_0.png",
+    "walk_east_1.png",
+    "walk_east_2.png",
+    "walk_east_3.png"
+   ]
+  },
+  "idle_north": {
+   "frames": [
+    "idle_north.png"
+   ]
+  },
+  "walk_north": {
+   "frames": [
+    "walk_north_0.png",
+    "walk_north_1.png",
+    "walk_north_2.png",
+    "walk_north_3.png"
+   ]
+  },
+  "idle_west": {
+   "frames": [
+    "idle_west.png"
+   ]
+  },
+  "walk_west": {
+   "frames": [
+    "walk_west_0.png",
+    "walk_west_1.png",
+    "walk_west_2.png",
+    "walk_west_3.png"
+   ]
+  }
+ }
+}

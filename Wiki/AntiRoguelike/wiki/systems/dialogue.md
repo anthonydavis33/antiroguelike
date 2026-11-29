@@ -33,7 +33,8 @@ Conversations are written as dialogue pitches (one file per conversation, in `ra
 - **NPCs can start it:** "when seth reaches a place" (named places are PlaceMarkers in the area) or "when blocked". "npc forces" means Escape doesn't leave it.
 - **Steps (GDD):** a line heard for the first time ever costs 1 step ("steps:" on a line or choice changes that). Lines heard in an earlier loop are free. The steps are spent when the conversation ends (placeholder rule, see open questions).
 - **"?" (GDD):** from loop 2, choices never picked show a "?".
-- **Keep talking:** a choice that leads to `back` returns to the line before and its choices (no step, its effects don't repeat); `end` closes the conversation.
+- **Keep talking:** a choice that leads to `back` returns to the line before and its choices (no step, its effects don't repeat); on the first line it stays there (e.g. Veronica's "Kiss Veronica"). `end` closes the conversation.
+- **Bold choices:** buttons can't show bold, so `**` is dropped; a choice written all in bold shows as an action (*Say Nothing*).
 - **Locked choices** are hidden, or greyed out with "shown when locked: yes" (showing the "locked text" if there is one).
 - **Kept forever:** lines heard, choices picked, facts learned ("player learns"), people talked to, flags set "forever", quests finished. **Reset with the day:** quests in progress, items, flags, moods.
 

@@ -82,7 +82,14 @@ Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + 
 - Walk: `animate_character` skeleton-v3, template walk clip, 4 directions (12 generations). Imported with `tools/import_pixellab_character.py` into `idle_<dir>.png`, `walk_<dir>_<i>.png` and `sprites.json`. Walk group `89c4711b-c382-4917-a786-fb674395beb1`.
 - She shows her sprites in `scenes/areas/stillbrook.tscn` (and the old `scenes/sandbox.tscn`).
 
+## The kiss (2026-11-29)
+- In the loop-1 opening Seth kisses her on the cheek before her morning chat ([[seth]]). Her half of the kiss is a Pixellab v3 animation facing **east** ("tilting her head to receive a kiss on the cheek, smiling"), group `4665d0d5-5b9d-4206-b379-982133c076d3`, frames `kiss_east_<i>.png` (draft — awaiting approval).
+- Her morning chat (owner's rewrite, 2026-11-29) offers "Kiss Veronica" on its first line (leads `back`, so she keeps talking); the door scene asks for the kiss; walking out without it sets her mood to upset ("Fine. Go.", `raw/dialogue-pitches/veronica-upset-dialogue.md`).
+- Normal maps on all her frames ([[art-style]]).
+
 ## Open questions
+- When she's upset, should she refuse to talk at all? Today only the kiss choice checks her mood; her morning chat still opens.
+- The upset scene has no "once" and doesn't check that she asked for the kiss, so it plays each time Seth steps outside unkissed, on any loop. Intended?
 - Which chores does she give? To be written up.
 - Where does she go after the player leaves town and comes back? Is she somewhere the player can find her?
 - Her route repeats, but its last cell (30, 11) is 3 cells from its first (27, 11), so she jumps back to the kitchen each time it starts again. Add the walk back, or set it to "Stay put" at the end? The step 0 note in the route still says "placeholder route".

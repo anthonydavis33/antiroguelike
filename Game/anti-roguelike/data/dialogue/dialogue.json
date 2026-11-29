@@ -2,7 +2,7 @@
  "conversations": {
   "Pitch-Veronica-Base-Dialogue": {
    "id": "Pitch-Veronica-Base-Dialogue",
-   "title": "{{Veronica-Base-Dialogue}}",
+   "title": "Veronica, Base",
    "owner": "veronica",
    "placeholder": false,
    "starts": [],
@@ -20,30 +20,9 @@
      ],
      "choices": [
       {
-       "text": "Just a bad dream.",
-       "kind": "say",
-       "target": "dream",
-       "requires": [],
-       "effects": []
-      },
-      {
-       "text": "Anything happening in town today?",
-       "kind": "say",
-       "target": "town-news",
-       "requires": [],
-       "effects": []
-      },
-      {
-       "text": "I have to go.",
-       "kind": "say",
-       "target": "end",
-       "requires": [],
-       "effects": []
-      },
-      {
        "text": "**Kiss Veronica**",
        "kind": "say",
-       "target": "end",
+       "target": "back",
        "requires": [
         {
          "terms": [
@@ -76,6 +55,27 @@
          }
         }
        ]
+      },
+      {
+       "text": "Just a bad dream.",
+       "kind": "say",
+       "target": "dream",
+       "requires": [],
+       "effects": []
+      },
+      {
+       "text": "Anything happening in town today?",
+       "kind": "say",
+       "target": "town-news",
+       "requires": [],
+       "effects": []
+      },
+      {
+       "text": "I have to go.",
+       "kind": "say",
+       "target": "end",
+       "requires": [],
+       "effects": []
       }
      ],
      "requires": [],
@@ -86,12 +86,12 @@
       {
        "name": "Veronica",
        "npc": "veronica",
-       "text": "The same one? The fire in the mountains?"
+       "text": "Me too, the mountain ridge is all on fire. "
       }
      ],
      "choices": [
       {
-       "text": "...How do you know about that?",
+       "text": "...Same with me. How strange!",
        "kind": "say",
        "target": "end",
        "requires": [
@@ -120,9 +120,9 @@
        ]
       },
       {
-       "text": "Never mind.",
+       "text": "Huh! I'll have to keep an eye out.",
        "kind": "say",
-       "target": "end",
+       "target": "back",
        "requires": [],
        "effects": []
       }
@@ -140,7 +140,7 @@
      ],
      "choices": [
       {
-       "text": "I'll keep an eye out.",
+       "text": "I'll go have a chat with her. Maybe I can go have a look.",
        "kind": "say",
        "target": "end",
        "requires": [],
@@ -168,7 +168,7 @@
   },
   "Pitch-Veronica-NoKiss-Dialogue": {
    "id": "Pitch-Veronica-NoKiss-Dialogue",
-   "title": "{{Veronica-NoKiss-Dialogue}}",
+   "title": "Veronica, No Kiss",
    "owner": "veronica",
    "placeholder": false,
    "starts": [
@@ -230,65 +230,77 @@
      ],
      "choices": [
       {
-       "text": "Kiss her.",
+       "text": "Be right there!",
        "kind": "action",
-       "target": "kissed",
-       "requires": [],
-       "effects": [
-        {
-         "tag": "set_flag",
-         "not": false,
-         "values": {
-          "flag": "kissed-veronica"
-         }
-        }
-       ]
-      },
-      {
-       "text": "Sorry, I'm in a hurry.",
-       "kind": "say",
-       "target": "hurt",
+       "target": "end",
        "requires": [],
        "effects": []
       },
       {
-       "text": "Is something wrong?",
+       "text": "**Say Nothing**",
        "kind": "say",
        "target": "end",
-       "requires": [
-        {
-         "terms": [
-          {
-           "tag": "loop",
-           "not": false,
-           "values": {
-            "cmp": ">=",
-            "n": 3
-           }
-          }
-         ],
-         "ops": []
-        }
-       ],
-       "effects": [],
-       "shown when locked": "no"
+       "requires": [],
+       "effects": []
       }
      ],
      "requires": [],
      "effects": [],
      "mood": "playful"
+    }
+   },
+   "order": [
+    "start"
+   ],
+   "quests": []
+  },
+  "veronica-upset-dialogue": {
+   "id": "veronica-upset-dialogue",
+   "title": "Veronica, Upset",
+   "owner": "veronica",
+   "placeholder": false,
+   "starts": [
+    {
+     "tag": "start_forces",
+     "not": false,
+     "values": {}
     },
-    "kissed": {
+    {
+     "tag": "start_reaches",
+     "not": false,
+     "values": {
+      "place": "outside Seth's house"
+     }
+    }
+   ],
+   "requires": [
+    {
+     "terms": [
+      {
+       "tag": "flag",
+       "not": true,
+       "values": {
+        "flag": "kissed-veronica"
+       }
+      }
+     ],
+     "ops": []
+    }
+   ],
+   "once": "",
+   "ends_if": [],
+   "lines": {
+    "start": {
      "speakers": [
       {
        "name": "Veronica",
        "npc": "veronica",
-       "text": "That's better. Off you go."
+       "text": "Fine. Go."
       }
      ],
      "choices": [
       {
-       "text": "Bye, love.",
+       "text": "**Leave.**",
        "kind": "say",
        "target": "end",
        "requires": [],
@@ -296,42 +308,19 @@
       }
      ],
      "requires": [],
-     "effects": []
-    },
-    "hurt": {
-     "speakers": [
+     "effects": [
       {
-       "name": "Veronica",
-       "npc": "veronica",
-       "text": "...Fine."
+       "tag": "set_mood",
+       "not": false,
+       "values": {
+        "mood": "upset"
+       }
       }
-     ],
-     "choices": [
-      {
-       "text": "(leave)",
-       "kind": "other",
-       "target": "end",
-       "requires": [],
-       "effects": [
-        {
-         "tag": "set_mood",
-         "not": false,
-         "values": {
-          "mood": "upset"
-         }
-        }
-       ]
-      }
-     ],
-     "requires": [],
-     "effects": [],
-     "mood": "sad"
+     ]
     }
    },
    "order": [
-    "start",
-    "kissed",
-    "hurt"
+    "start"
    ],
    "quests": []
   },

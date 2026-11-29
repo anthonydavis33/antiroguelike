@@ -27,6 +27,7 @@ func load_sandbox() -> Node:
 
 
 func _initialize() -> void:
+	OpeningScene.skip = true  # the loop-1 opening would move Seth by itself
 	LoopState.reset()
 	var sandbox: Node = await load_sandbox()
 	var tm: TurnManager = sandbox.get_node("TurnManager")

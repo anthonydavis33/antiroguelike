@@ -40,7 +40,7 @@ art:
     - "Game/anti-roguelike/art/tilesets/stillbrook/objects/dock.png"
     - "Game/anti-roguelike/scenes/areas/stillbrook.tscn"
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Seth.md, raw/character-pitches/Pitch-Veronica.md]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-29
 ---
 
 # Stillbrook
@@ -94,6 +94,15 @@ Ground tiles and objects: **approved by the owner as starting art** (2026-11-27,
 - **Buildings** (`create_building_kit`, square top-down, 32px, materials layout, `wall_tiles` 3, `tile_view_angle` 90 so the floor is a true 32x32 square, `wall_angle` 48.6, gable roof): grey fieldstone walls with warm mortar and a timber top beam, warm plank floor, **wooden shingle roof** (decided 2026-11-27). `6e521e70-ee69-43a3-993a-20eae08128e8`. 80 pieces on 52x124 canvases; roles and anchor in `walls/kit.json`. Wired into Godot with `BuildingBuilder` (paint floors and doors; walls, doors and roofs are built for you). It replaces an earlier kit (`8573e5ff-124e-438b-9533-9cc4ccd88793`) whose floor was squashed to 32x24 and whose roof was stone.
 - **Dock** (draft — awaiting approval, 2026-11-28): `create_map_object`, 128x256, low top-down, environment prefix + "small wooden fishing pier seen from above, weathered warm-brown planks, round posts, a coiled rope". `94e69413-713f-4c9a-b662-24e08d5f459b`. It covers 2x4 cells of water; those cells are made walkable with the ground's `walkable_cells`.
 
+
+## Seth's house inside (2026-11-29)
+Furnished and lit (draft art — awaiting approval). Pixellab `create_map_object`, low top-down, medium detail, environment prefix; each has a normal map (`_n.png`). Files in `Game/anti-roguelike/art/props/house/`, scenes in `scenes/props/house/`, placed by `tools/furnish_seths_house.py` on cells off Veronica's route:
+- **Bed** (31,8)–(31,9), Seth wakes on it: `c3d3456e-0f04-43ba-8c5b-a290690ffe8a`.
+- **Wardrobe** (32,8), blocks the way; Seth dresses at (32,9): `a495080b-6438-43cd-81be-1cfba8bf8989`.
+- **Rug** (29,8)–(30,8): `910780ae-b8fd-44f6-88f8-6b1b02205791`.
+- **Window** on the north wall above the rug: `90a1b847-1cfd-4303-a39e-85cdf134fbda`.
+- **Stove counter** (26,11): `8422e06f-908a-40f5-9821-f798fc81ea0b`. **Kitchen table** (28,11): `f000f6e4-b9b4-4273-9989-80e27f4aad21`. **Plant** (32,10): `04d5d266-ef31-4cab-94dd-4c12222032e2`.
+- **Light:** inside, the area dims (InteriorLighting) and three lights come on: morning sun through the window falling across the rug (SunBeam), the stove's warm glow, and a soft fill. Outside is plain daylight. The house's floors and roof show again (the Buildings node had been hidden in the editor).
 
 ## Open questions
 - Who lives in Houses 2 and 3, and what's inside the town hall and the general store? (Later, after the core loop.)

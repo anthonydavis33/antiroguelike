@@ -205,7 +205,7 @@ func _load_kit() -> bool:
 
 func _tex(index: int) -> Texture2D:
 	if not _textures.has(index):
-		_textures[index] = load(kit_dir.path_join(_kit.file % index))
+		_textures[index] = LitTexture.load_lit(kit_dir.path_join(_kit.file % index))
 	return _textures[index]
 
 
@@ -324,7 +324,8 @@ func _roof_piece(tiles: Dictionary, t: Vector2i, missing: String) -> int:
 
 func _add_floor(top_left: Vector2) -> void:
 	var s := Sprite2D.new()
-	s.texture = _tex(_kit.floor)
+	# Plain texture on purpose: floors are flat, so they skip the normal map.
+	s.texture = load(kit_dir.path_join(_kit.file % _kit.floor))
 	s.centered = false
 	s.region_enabled = true
 	s.region_rect = Rect2(Vector2(_kit.floor_origin[0], _kit.floor_origin[1]), Vector2(_kit.tile_size, _kit.tile_size))

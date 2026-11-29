@@ -1,0 +1,12 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://art/props/house/wardrobe.png" id="1_tex"]
+[ext_resource type="Texture2D" path="res://art/props/house/wardrobe_n.png" id="2_nrm"]
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_lit"]
+diffuse_texture = ExtResource("1_tex")
+normal_texture = ExtResource("2_nrm")
+
+[node name="Wardrobe" type="Sprite2D" groups=["solid"]]
+texture = SubResource("CanvasTexture_lit")
+offset = Vector2(0, -56)

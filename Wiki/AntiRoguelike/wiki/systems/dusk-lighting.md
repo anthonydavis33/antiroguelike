@@ -18,7 +18,7 @@ dependencies:
 parameters: {start_light_angle: "", end_light_angle: "", start_colour: "", dusk_colour: ""}
 godot_notes: "Drive a DirectionalLight2D (rotation, colour, energy) from steps_used / step_budget; sprites use CanvasTexture normal maps."
 sources: [raw/notes/art-direction.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-29
 ---
 
 # Dusk Lighting
@@ -44,6 +44,9 @@ Start and end light angle, start colour and dusk colour. None decided.
 
 ## Implementation notes (Godot)
 Each world turn, compute `t = steps_used / step_budget` and interpolate a `DirectionalLight2D`'s rotation, colour and energy (or use a `Gradient` / `Curve`). Normal maps come from Pixellab's `create_normal_map`, OpenGL convention, assigned through `CanvasTexture`.
+
+### Built so far (2026-11-29)
+Only indoor light, not the dusk shift yet: `InteriorLighting` dims the area's CanvasModulate inside a building and fades in that house's lights (Seth's house: sun through the window as a slanted beam, `SunBeam`; the stove's glow; a soft fill). Outside stays white daylight (reddened after the catastrophe).
 
 ## Open questions
 - Is the change linear, or does it speed up near the end?

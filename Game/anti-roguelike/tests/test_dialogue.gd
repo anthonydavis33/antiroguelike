@@ -13,6 +13,7 @@ var _fails := 0
 
 
 func _initialize() -> void:
+	OpeningScene.skip = true  # the loop-1 opening would move Seth by itself
 	LoopState.reset()
 	DayState.reset()
 	DialogueDB.reload()
@@ -100,25 +101,33 @@ func _veronica() -> void:
 		ev.pressed = true
 		root.push_input(ev)
 	var focused := root.gui_get_focus_owner()
-	_check(focused is Button and (focused as Button).text.contains("Anything happening"), "S, S, W moves the selection to the second choice (%s)" % [(focused as Button).text if focused is Button else focused])
+	_check(focused is Button and (focused as Button).text.begins_with("2."), "S, S, W moves the selection to the second choice (%s)" % [(focused as Button).text if focused is Button else focused])
 	_check(not _seth().cell != _seth().previous_cell, "and doesn't move Seth")
+	# Owner's lines (raw/dialogue-pitches/Pitch-Veronica-Base-Dialogue.md): kissing her is a
+	# choice on the first line that leads "back", so the conversation carries on.
+	_check(_choose("Kiss Veronica"), "pick 'Kiss Veronica'")
+	_check(_box().is_open() and _box()._line_id == "start" and DayState.flags.has("kissed-veronica"), "the kiss sets the flag and she keeps talking")
+	_check(not _labels().any(func(t: String) -> bool: return t.contains("Kiss Veronica")), "the kiss isn't offered twice")
 	_check(_choose("Just a bad dream"), "pick 'Just a bad dream'")
 	var dream := _labels()
-	_check(not dream.any(func(t: String) -> bool: return t.contains("How do you know")), "loop 1: the loop-2 choice is hidden (%s)" % [dream])
-	_choose("Never mind")
+	_check(not dream.any(func(t: String) -> bool: return t.contains("Same with me")), "loop 1: the loop-2 choice is hidden (%s)" % [dream])
+	_choose("keep an eye out")
+	_check(_box().is_open() and _box()._line_id == "start", "'back' returns to her first line")
+	_choose("I have to go")
 	_check(not _box().is_open(), "the conversation ends")
 	_check(tm.step == 2, "two new lines cost two steps (step %d)" % tm.step)
 	_check(LoopState.heard.has(VERONICA + "#dream"), "heard lines are remembered")
 	# Again: start is heard already (free), town-news is new.
 	_talk(_npc(&"veronica"))
 	_choose("Anything happening in town")
-	_choose("keep an eye out")
+	_choose("have a chat with her")
 	_check(tm.step == 3, "only the new line costs a step (step %d)" % tm.step)
 	_check(LoopState.facts.has("dog-went-toward-the-mountains"), "she taught Seth a fact")
-	# After step 15 she has nothing to say (her conversation is for steps 0-15).
+	# She can be talked to all day (no step window any more).
 	tm.advance(20)
 	_talk(_npc(&"veronica"))
-	_check(not _box().is_open(), "after step 15 her morning chat is gone")
+	_check(_box().is_open(), "she still talks after step 15")
+	_box().finish()
 
 
 ## "-> back" returns to the line before and its choices, still talking.
@@ -212,12 +221,32 @@ func _no_kiss() -> void:
 	_check(_box()._text.text.contains("morning kiss"), "'Where's my morning kiss?'")
 	var labels := _labels()
 	_check(labels.any(func(t: String) -> bool: return t.contains("? ")), "loop 2: choices never picked show '?' (%s)" % [labels])
-	_choose("Kiss her")
-	_choose("Bye, love")
+	_check(labels.any(func(t: String) -> bool: return t.contains("*Say Nothing*") and not t.contains("**")), "a choice written in bold shows as an action, without the asterisks (%s)" % [labels])
+	# Owner's flow: Seth goes back in and kisses her (her morning chat offers the kiss).
+	_choose("Be right there")
+	_check(not _box().is_open() and not DayState.flags.has("kissed-veronica"), "no kiss yet")
+	_talk(v, Vector2i.RIGHT)
+	_check(_choose("Kiss Veronica"), "back inside, her chat offers the kiss")
 	_check(DayState.flags.has("kissed-veronica"), "kissing her sets the flag")
+	_box().finish()
+	seth.cell = Vector2i(30, 9)
+	seth.previous_cell = seth.cell
+	seth.position = seth.cell_to_position(seth.cell)
 	seth.try_move(Vector2i.DOWN)
-	seth.try_move(Vector2i.UP)
-	_check(not _box().is_open(), "once kissed she doesn't stop him again")
+	_check(seth.cell == Vector2i(30, 10) and not _box().is_open(), "kissed, he leaves the house and she lets him go")
+
+	# Another morning: he walks out without the kiss, and she's upset.
+	LoopState.end_loop()
+	DayState.reset()
+	await _go(TOWN)
+	seth = _seth()
+	seth.cell = Vector2i(30, 9)
+	seth.previous_cell = seth.cell
+	seth.position = seth.cell_to_position(seth.cell)
+	seth.try_move(Vector2i.DOWN)
+	_check(_box().is_open() and _box().convo.id == "veronica-upset-dialogue", "leaving without the kiss: 'Fine. Go.'")
+	_choose("Leave")
+	_check(DayState.moods.get("veronica", "") == "upset", "she's upset for the rest of the day")
 
 
 func _check(ok: bool, what: String) -> void:
