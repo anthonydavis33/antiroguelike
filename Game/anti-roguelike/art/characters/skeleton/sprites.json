@@ -51,6 +51,46 @@
     "walk_west_2.png",
     "walk_west_3.png"
    ]
+  },
+  "attack_south": {
+   "frames": [
+    "attack_south_0.png",
+    "attack_south_1.png",
+    "attack_south_2.png",
+    "attack_south_3.png",
+    "attack_south_4.png",
+    "attack_south_5.png"
+   ]
+  },
+  "attack_east": {
+   "frames": [
+    "attack_east_0.png",
+    "attack_east_1.png",
+    "attack_east_2.png",
+    "attack_east_3.png",
+    "attack_east_4.png",
+    "attack_east_5.png"
+   ]
+  },
+  "attack_north": {
+   "frames": [
+    "attack_north_0.png",
+    "attack_north_1.png",
+    "attack_north_2.png",
+    "attack_north_3.png",
+    "attack_north_4.png",
+    "attack_north_5.png"
+   ]
+  },
+  "attack_west": {
+   "frames": [
+    "attack_west_0.png",
+    "attack_west_1.png",
+    "attack_west_2.png",
+    "attack_west_3.png",
+    "attack_west_4.png",
+    "attack_west_5.png"
+   ]
   }
  }
 }

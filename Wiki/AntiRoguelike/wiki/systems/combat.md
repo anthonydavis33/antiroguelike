@@ -41,7 +41,7 @@ parameters:
   mvp: "melee only first"
 godot_notes: "scripts/combat/ (CombatStats resource, Combat rules, CombatHud, NpcOverlay); data/combat/*.tres placeholder stats; TurnManager resolves attacks, sight and enemy pathing; RouteNPC hostile/vision/chase; tests/test_combat.gd"
 sources: [raw/gdd.md, raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-30
 ---
 
 # Combat
@@ -112,6 +112,10 @@ Built 2026-11-28 (melee, draft). **All numbers are placeholders**, and three rul
 - **Showing vision:** from the loop after you've seen a hostile NPC, the cells it can see are tinted red (with its path preview), so you can sneak past. GDD: "vision could be one of the things turned on after loop one".
 - **HUD:** HP and a short combat log (bottom left), floating damage numbers, health bars over hurt or fighting NPCs. Placeholder visuals.
 - Not built yet: loot drops, Trina running to her parents when hurt (and them coming after the player), ranged and magic, weapons and armour from the inventory.
+
+## Attack animations (2026-11-30)
+- An attack plays the attacker's **attack animation** with a small lunge, where it has one; others still just lunge. Seth: Pixellab skeleton-v3 `cross-punch`, 6 frames, 4 directions, group `b02169ec-9a3c-4953-a1e3-023fe3d0d718`, with normal maps. Skeleton: the same clip, group `78f7cab0-1e6e-4abf-9392-078dcbc0a658` (a first try with a custom slash, `75153f33-d88e-4f7d-b18c-a4927ed60df1`, had artefacts and isn't used). Frames `attack_<dir>_<i>.png`, played at 14 frames a second (`attack_fps`). Drafts — awaiting approval.
+- Demons ([[cinder-demon]], [[hollow-stalker]], [[magma-brute]], [[arcane-wraith]]) get theirs once their designs are approved.
 
 ## Open questions
 - Is there an attack stat, or only damage from the weapon plus character stats? (There is no hit chance.) The skeleton pitch lists "attack" as something to learn; the draft treats it as the enemy's weapon damage.

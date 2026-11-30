@@ -33,14 +33,17 @@ const SIGHT_RULES_GROUP := &"sight_rules"
 const BLOCKS_SIGHT_GROUP := &"blocks_sight"
 ## How many cells an enemy searches for a way to its goal.
 const PATH_SEARCH_LIMIT := 400
+## Hunting demons search the whole area.
+const HUNT_SEARCH_LIMIT := 4000
 
 @export var player: GridPlayer
 ## Steps in a day before the catastrophe. 150 for now (wiki: time-loop).
 @export var step_budget := 150
-## Steps between the catastrophe and the demons reaching the player. Per the GDD this
-## depends on how far the area is from the Maw (longer further away), so each area
-## sets its own. 10 for the sandbox.
-@export var steps_to_overrun := 10
+## Steps between the catastrophe and the overrun (death), whether or not the demons
+## have caught the player by then. Per the GDD this depends on how far the area is
+## from the Maw (longer further away), so each area may set its own. 40 for now: the
+## demons (DemonSpawner) take about 30 steps to reach the player.
+@export var steps_to_overrun := 40
 ## How far the player can see, in cells either side of them, for learning NPC paths.
 ## Roughly the camera's view.
 @export var sight_half_extents := Vector2i(5, 3)
@@ -62,6 +65,8 @@ var is_over := false
 var combat_hud: CombatHud
 var dialogue: DialogueBox
 var quest_hud: QuestHud
+## Spawns the demons after the catastrophe (not on the world map).
+var demons: DemonSpawner
 var _travelling := false
 
 
@@ -90,6 +95,11 @@ func _ready() -> void:
 		quest_hud.name = "QuestHud"
 		add_child(quest_hud)
 		quests_changed.connect(quest_hud.refresh)
+		if steps_per_action == 1:
+			demons = DemonSpawner.new()
+			demons.name = "DemonSpawner"
+			demons.turn_manager = self
+			add_child(demons)
 	if location_id != "":
 		LoopState.visited[location_id] = true
 	_take_away_departed()
@@ -619,6 +629,18 @@ func _sight_blocked_between(a: Vector2i, b: Vector2i) -> bool:
 	return false
 
 
+## True if the ground lets anyone step from [param a] to [param b]: inside the area, no
+## wall, water, rock or solid prop. Ignores who is standing there.
+func terrain_allows(a: Vector2i, b: Vector2i) -> bool:
+	if player:
+		if player.bounds.size != Vector2i.ZERO and not player.bounds.has_point(b):
+			return false
+		for rule in player.move_rules:
+			if rule.is_valid() and rule.call(a, b):
+				return false
+	return not _solid_at(b)
+
+
 ## True if an NPC may step from [param a] to the neighbouring cell [param b]: inside the
 ## area, no wall, water or rock (the same rules as the player), nobody standing there.
 func npc_can_step(a: Vector2i, b: Vector2i) -> bool:
@@ -635,22 +657,26 @@ func npc_can_step(a: Vector2i, b: Vector2i) -> bool:
 
 ## The next cell on the shortest way for [param npc] toward [param goal] (the goal may
 ## be the player's cell). Its own cell if there's no way or the goal is next to it.
-func next_step(npc: RouteNPC, goal: Vector2i) -> Vector2i:
+## [param through_crowds]: plan as if other NPCs weren't there (only the first step
+## must be free).
+func next_step(npc: RouteNPC, goal: Vector2i, limit := PATH_SEARCH_LIMIT, through_crowds := false) -> Vector2i:
 	var start := npc.cell
 	var came := {start: start}
 	var queue: Array[Vector2i] = [start]
 	var found := false
-	while not queue.is_empty() and not found and came.size() < PATH_SEARCH_LIMIT:
+	var can := func(a: Vector2i, b: Vector2i) -> bool:
+		return terrain_allows(a, b) if through_crowds else npc_can_step(a, b)
+	while not queue.is_empty() and not found and came.size() < limit:
 		var c: Vector2i = queue.pop_front()
 		for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
 			var n: Vector2i = c + d
 			if came.has(n):
 				continue
-			if n == goal and (n == player.cell or npc_can_step(c, n)):
+			if n == goal and (n == player.cell or can.call(c, n)):
 				came[n] = c
 				found = true
 				break
-			if not npc_can_step(c, n):
+			if not can.call(c, n):
 				continue
 			came[n] = c
 			queue.append(n)

@@ -39,7 +39,7 @@ art:
     - Game/anti-roguelike/art/characters/seth/boxers/
     - Game/anti-roguelike/art/characters/seth/kiss_west_0.png
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Seth.md]
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 ---
 
 # Seth
@@ -90,6 +90,8 @@ Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + 
 Built as asked by the owner (2026-11-29): on loop 1, at the start of the day, Seth wakes in bed **in his boxers**, walks to the **wardrobe** and **dresses** (a quick flash, then his usual clothes), walks to [[veronica]], **kisses her on the cheek** (both play a kiss animation, a heart floats up, and the flag `kissed-veronica` is set), and her morning conversation opens. When it ends, the player has Seth. Every action spends steps as usual (about 8 by the time she talks); holding Escape speeds the opening up. Later loops start with the player in control, dressed. `scripts/story/opening_scene.gd`, `tests/test_opening.gd`.
 - **Art (draft — awaiting approval):** boxers walk, Pixellab skeleton-v3 `walking-4-frames` on the "Boxers v2" state, group `a26b7291-61f4-4eac-b475-5241a36af8a7` (8 directions, 4 used), in `art/characters/seth/boxers/`. Kiss: v3 custom "leaning forward and giving a quick gentle kiss on someone's cheek", **west only**, group `cde9300f-760c-4eae-bc19-d0d1f9125bb7`, frames `kiss_west_<i>.png`.
 - **Normal maps:** every frame of his idle, walk, boxers and kiss has a `_n.png` next to it (Pixellab `create_normal_map`, lite), so lights shade him ([[art-style]]).
+
+- **Attack (draft — awaiting approval, 2026-11-30):** punch, Pixellab skeleton-v3 `cross-punch`, 4 directions, group `b02169ec-9a3c-4953-a1e3-023fe3d0d718`, frames `attack_<dir>_<i>.png` with normal maps ([[combat]]). Facing east, the fist just touches the edge of the 64px frame on the last frame.
 
 ## Open questions
 - On later loops, does he also wake in his boxers (and have to dress himself at the wardrobe), or start dressed as now?

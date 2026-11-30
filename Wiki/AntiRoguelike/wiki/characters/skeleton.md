@@ -31,7 +31,7 @@ art:
   asset_paths:
     - "Game/anti-roguelike/art/characters/skeleton/"
 sources: [raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-30
 ---
 
 # Skeleton
@@ -68,9 +68,11 @@ Mostly bones, maybe some tattered clothing. Variety comes from colour variations
 - Walk: `animate_character` skeleton-v3, template walk clip, 4 directions (12 generations). Imported with `tools/import_pixellab_character.py` into `idle_<dir>.png`, `walk_<dir>_<i>.png` and `sprites.json`. Walk group `bad55484-a9f9-447d-8fc8-17671586cf18`.
 - Three skeletons walk placeholder patrols in [[first-cave]].
 
+- **Attack (draft — awaiting approval, 2026-11-30):** Pixellab skeleton-v3 `cross-punch` (its sprite has no sword), 4 directions, group `78f7cab0-1e6e-4abf-9392-078dcbc0a658`, frames `attack_<dir>_<i>.png` ([[combat]]).
+
 ## Open questions
 - Stats for the melee skeleton (HP, defence, dodge, damage)? Draft numbers above.
 - Vision cone size? (Draft: 90 degrees, 5 cells.)
-- What does it attack with? (Draft: "rusty sword", slashing.)
+- What does it attack with? (Draft: "rusty sword", slashing.) Its sprite has no sword, so the attack animation is a punch for now.
 - What does it drop?
 - Confirm the `visual_description` (written from the pitch's art notes), and which parts vary between skeletons.

@@ -5,11 +5,15 @@ Every wiki page, grouped by type, as `- [[page-name]] — one-line summary`. Cla
 See also: [[log]] · [[open-questions]]
 
 ## Characters
+- [[arcane-wraith]] — Demon (draft): floating horned-skull spirit under a red arcane sigil; immune to fists.
+- [[cinder-demon]] — Demon (draft): fire demon: a plated obsidian humanoid with a blade of flame for an arm.
+- [[hollow-stalker]] — Demon (draft): gaunt, long-limbed shadow demon with glowing eyes; hard to hit.
+- [[magma-brute]] — Demon (draft): hulking lava demon under a spiked rock mantle; tough, hits hard.
 - [[seth]] — Seth: fisherman from Stillbrook, the first playable main character; caught in the loop.
-- [[veronica]] — Veronica: Seth's wife; does chores around the house all loop; doesn't fight.
+- [[skeleton]] — Basic enemy; melee version first, for the cave; weak to bludgeoning.
 - [[trina]] — 10-year-old girl who lost her dog; wanders Stillbrook; gives the lost dog quest.
 - [[trinas-dog]] — Trina's happy black dog, lost in the cave; follows Seth once found.
-- [[skeleton]] — Basic enemy; melee version first, for the cave; weak to bludgeoning.
+- [[veronica]] — Veronica: Seth's wife; does chores around the house all loop; doesn't fight.
 
 ## Factions
 

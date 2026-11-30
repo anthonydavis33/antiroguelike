@@ -4,6 +4,15 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-30 — ingest — Demons after the catastrophe; attack animations
+- **Base commit:** 679091d
+- **Raw sources:** raw/notes/art-direction.md (Demon art, 4 reference images); chat 2026-11-30 (demons spawn at the catastrophe and reach the player in about 30 steps; attack animations for Seth, skeletons, later demons)
+- **Pages created:** [[cinder-demon]], [[hollow-stalker]], [[magma-brute]], [[arcane-wraith]]
+- **Pages updated:** [[the-catastrophe]] (DemonSpawner), [[time-loop]] (overrun 40 steps), [[combat]] (attack animations), [[seth]], [[skeleton]] (attack art)
+- **Art (draft):** 4 demon characters (idle, 4 directions); Seth and skeleton attack (cross-punch, 4 directions; Seth's with normal maps)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 2 (see [[open-questions]])
+
 ## 2026-11-29 — ingest — Loop-1 opening; Seth's house furnished and lit; normal maps
 - **Base commit:** 40621f9
 - **Raw sources:** raw/dialogue-pitches/Pitch-Veronica-Base-Dialogue.md, Pitch-Veronica-NoKiss-Dialogue.md, veronica-upset-dialogue.md (owner's rewrite); chat 2026-11-29 (opening: boxers, wardrobe, kiss, dialogue; furniture; normals; window sunlight)

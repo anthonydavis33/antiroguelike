@@ -10,7 +10,7 @@ related:
   - "[[broken-time]]"
   - "[[the-maw]]"
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-30
 ---
 
 # The Catastrophe
@@ -25,10 +25,18 @@ The catastrophic event that ends every loop, and part of the story. When the pla
 - On the [[world-map]], the player sees tiles turn into demon lands. At player level, demons pour into the area.
 - The player can fight the demons, but they will overtake them.
 
+## In Godot (2026-11-30)
+- When the step budget runs out, a `DemonSpawner` in every area (not the world map) sends in **2 demons**, out of the player's sight and about **30 steps' walk** away, from different sides. Then **one more every 6 steps**, each a little closer, up to **6** in the area.
+- Demons hunt: no route, they always know where Seth is and take the shortest way (round houses, through doors), and attack when next to him. Standing still in the middle of Stillbrook, the first reaches Seth after about 24 steps (the town is smaller than 30 steps across).
+- Nothing is random: where they appear depends only on the area and where Seth stands.
+- The **overrun** still ends the day **40 steps** after the catastrophe (20 on the world map), whether the demons have caught him or not; they can also kill him sooner in a fight.
+- Kinds so far (drafts): [[cinder-demon]], [[hollow-stalker]], [[magma-brute]], [[arcane-wraith]], taken in turn.
+
 ## Connections
 Likely tied to why time is broken ([[broken-time]]). That link is not stated in the GDD.
 
 ## Open questions
 - Who are the mages, and why do they open the doorway?
 - Does the catastrophe itself break time, or is it a symptom ([[broken-time]])?
-- Are the demons a faction with their own page?
+- Are the demons a faction with their own page? (Each kind has a character page for now.)
+- Should demons follow Seth between areas? Today each area sends its own, and leaving an area loses the ones chasing him.

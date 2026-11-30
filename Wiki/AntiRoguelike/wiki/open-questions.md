@@ -50,6 +50,16 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Source:** raw/notes/art-direction.md (Directions and animation)
 - **Decision:** _pending_
 
+### Demon designs and names  (opened 2026-11-30)
+- **Pages:** [[cinder-demon]], [[hollow-stalker]], [[magma-brute]], [[arcane-wraith]]
+- **Question:** Four demons were drawn from the four references in `raw/notes/art-direction.md`, with working names. Approve (or redo) each before their walk and attack animations are made. Are the names right?
+- **Decision:** _pending_
+
+### Time between the catastrophe and the overrun  (opened 2026-11-30)
+- **Pages:** [[time-loop]], [[the-catastrophe]]
+- **Question:** For now 40 steps at player level (demons reach the player in about 30), 20 on the world map. The GDD says it depends on distance from [[the-maw]]; the owner said roughly 30 turns for now, to be timed properly later.
+- **Decision:** _pending_
+
 ## Resolved
 
 ### Placeholder rules in the turn core  (opened 2026-11-27, resolved 2026-11-27)

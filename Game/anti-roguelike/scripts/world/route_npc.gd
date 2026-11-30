@@ -38,6 +38,8 @@ enum State { FOLLOW, CHASE, RETURN }
 @export var vision_range := 5
 ## Steps without seeing the player before it gives up the chase.
 @export var give_up_steps := 3
+## Frames per second of its "attack" animation, when its sprites have one.
+@export var attack_fps := 14.0
 
 var cell := Vector2i.ZERO
 ## Steps this NPC has lost to being blocked. It walks route step (world step - delay),
@@ -61,6 +63,9 @@ var overlay: NpcOverlay
 var following := false
 ## True for a turn in which the player stood in its way.
 var blocked_this_turn := false
+## Hunting (the demons after the catastrophe): no route; it always knows where the
+## player is and walks the shortest way to them, attacking when next to them.
+var hunter := false
 var sprites: CharacterSprites
 var _tween: Tween
 var _frames_tween: Tween
@@ -123,6 +128,9 @@ func take_turn(step: int, player_cell: Vector2i, animate := true) -> void:
 	if dead:
 		return
 	blocked_this_turn = false
+	if hunter and world and world.player:
+		_hunt_turn(player_cell, animate)
+		return
 	if following and world and world.player:
 		_follow_turn(player_cell, animate)
 		return
@@ -186,6 +194,24 @@ func _fight_turn(step: int, player_cell: Vector2i, animate: bool) -> bool:
 			_step_toward(left_cell, animate)
 			return true
 	return false
+
+
+## Hunting: attack the player if next to them, else take the next step of the
+## shortest way to them. If other creatures block every way, it heads for the
+## nearest gap as though they weren't there.
+func _hunt_turn(player_cell: Vector2i, animate: bool) -> void:
+	state = State.CHASE
+	var d := (player_cell - cell).abs()
+	if d.x + d.y == 1:
+		_face(player_cell - cell)
+		if stats and stats.can_attack():
+			world.npc_attack(self)
+		return
+	var next := world.next_step(self, player_cell, TurnManager.HUNT_SEARCH_LIMIT)
+	if next == cell:
+		next = world.next_step(self, player_cell, TurnManager.HUNT_SEARCH_LIMIT, true)
+	if next != cell:
+		_move_to(next, animate)
 
 
 ## Following: step onto the cell the player just left, or toward them if that's no good.
@@ -265,14 +291,18 @@ func take_hit(result: Dictionary) -> bool:
 	return false
 
 
-## A short lunge toward the cell it attacks.
+## Attack toward [param direction]: its attack animation (if it has one) with a small
+## lunge, or just a short lunge.
 func lunge(direction: Vector2i) -> void:
 	var home := follower.cell_to_global(cell)
 	if _tween:
 		_tween.kill()
+	var n := sprites.frame_count("attack", facing) if sprites else 0
 	_tween = create_tween()
-	_tween.tween_property(self, "global_position", home + Vector2(direction) * 14.0, 0.1)
+	_tween.tween_property(self, "global_position", home + Vector2(direction) * (8.0 if n > 0 else 14.0), 0.1)
 	_tween.tween_property(self, "global_position", home, 0.18)
+	if n > 0:
+		_play_frames("attack", attack_fps)
 
 
 ## Killed: leaves the turn order and fades away.
@@ -296,6 +326,20 @@ func _show(anim: String, index: int, direction := Vector2i.ZERO) -> void:
 		frames = sprites.strip("idle", dir).get("frames", [])
 	if not frames.is_empty():
 		_body.texture = frames[clampi(index, 0, frames.size() - 1)]
+
+
+## Play [param anim] once in the current facing (not awaited), then stand idle.
+func _play_frames(anim: String, fps: float) -> void:
+	if _body == null:
+		return
+	if _frames_tween:
+		_frames_tween.kill()
+	var dir := facing
+	_frames_tween = create_tween()
+	for i in sprites.frame_count(anim, dir):
+		_frames_tween.tween_callback(_show.bind(anim, i, dir))
+		_frames_tween.tween_interval(1.0 / fps)
+	_frames_tween.tween_callback(_show.bind("idle", 0))
 
 
 func _play_walk() -> void:

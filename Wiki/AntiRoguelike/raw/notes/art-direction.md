@@ -22,6 +22,10 @@ Here is another character image from Witchbrook which I think is just nice to lo
 ![[Pasted image 20261127072303.png]]
 Witchbrook again. the environment is very near to what I could like to use. But as you can see, the lighting is quite flat. If we can pull off the lighting from eastward, that would be amazing.
 
+### Demon art
+![[Pasted image 20261130162715.png]]![[Pasted image 20261130162724.png]]![[Pasted image 20261130162807.png]]![[Pasted image 20261130162835.png]]
+The demons in this should be elemental types of demons. Pure magic and arcane abominations. This is some examples of styling we can go with.
+
 ## Camera and scale
 View angle will follow the embedded images. 3/4 top down roughly 
 Tile sizes can very. However, for the main characters we should stick with 64x64 as much as possible. This is primarily because we want to have customization of the look of the character for what we have equipped. We also don't need as many angles. The game will be played on a grid of up/down/left/right. This will be for every character. 

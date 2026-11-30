@@ -54,6 +54,8 @@ const ACTION_DIRECTIONS := {
 @export var move_time := 0.32
 ## Combat numbers (data/combat/seth.tres). Empty = can't fight or be hurt.
 @export var stats: CombatStats
+## Frames per second of the "attack" animation, when the sprites have one.
+@export var attack_fps := 14.0
 
 var sprites: CharacterSprites
 var cell := Vector2i.ZERO
@@ -161,7 +163,8 @@ func try_attack(direction: Vector2i) -> bool:
 	return true
 
 
-## Spend one step on an attack toward [param direction]: a quick lunge and back.
+## Spend one step on an attack toward [param direction]: the attack animation (if the
+## character has one for this facing) with a small lunge, else just a quick lunge and back.
 func spend_attack(direction: Vector2i) -> void:
 	face(direction)
 	previous_cell = cell
@@ -171,10 +174,18 @@ func spend_attack(direction: Vector2i) -> void:
 		return
 	moving = true
 	var home := cell_to_position(cell)
+	var n := sprites.frame_count("attack", facing)
+	var length := maxf(move_time, n / attack_fps) if n > 0 else move_time
+	var reach := 8.0 if n > 0 else 14.0
 	_tween = create_tween()
-	_tween.tween_property(self, "position", home + Vector2(direction) * 14.0, move_time * 0.35)
-	_tween.tween_property(self, "position", home, move_time * 0.65)
-	_tween.finished.connect(func() -> void: moving = false)
+	_tween.tween_property(self, "position", home + Vector2(direction) * reach, length * 0.35)
+	_tween.tween_property(self, "position", home, length * 0.65)
+	_tween.finished.connect(_on_step_finished)
+	if n > 0:
+		var frames_tween := create_tween()
+		for i in n:
+			frames_tween.tween_callback(show_frame.bind("attack", i))
+			frames_tween.tween_interval(1.0 / attack_fps)
 
 
 ## Spend one step standing still. Takes as long as a move, so the world's turn can play out.
