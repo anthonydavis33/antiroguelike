@@ -333,6 +333,54 @@ func npc_attack(npc: RouteNPC) -> void:
 		_killed()
 
 
+## [param demon] attacks [param target], another character next to it. Enemies that
+## can fight strike back. Told in the combat log only if the player can see it.
+func demon_attack(demon: RouteNPC, target: RouteNPC) -> void:
+	if is_over or target.dead:
+		return
+	demon.lunge(target.cell - demon.cell)
+	var seen := _in_view(target.cell) or _in_view(demon.cell)
+	var died := false
+	if target.stats == null:
+		died = target.take_hit({"damage": maxi(1, target.hp)})
+		if seen:
+			combat_message.emit("%s strikes down %s." % [_cap(_the(demon)), _the(target)])
+	else:
+		var r := Combat.resolve(demon.stats, target.stats)
+		died = target.take_hit(r)
+		if seen:
+			if r.dodged:
+				combat_message.emit("%s dodges %s." % [_cap(_the(target)), _the(demon)])
+				_float(target.global_position, "dodge", Color(0.8, 0.85, 1.0))
+			else:
+				combat_message.emit("%s hits %s for %d." % [_cap(_the(demon)), _the(target), r.damage])
+				_float(target.global_position, "-%d" % r.damage, Color(1, 0.45, 0.4))
+	if died:
+		DayState.dead[_npc_key(target)] = true
+		DayState.npc_hp.erase(_npc_key(target))
+		_forget_follower(target.npc_id)
+		if seen:
+			combat_message.emit("%s falls." % _cap(_the(target)))
+		return
+	# Fighters hit back.
+	if target.hostile and not target.hunter and target.stats and target.stats.can_attack() and demon.stats:
+		target.face_toward(demon.cell)
+		target.lunge(demon.cell - target.cell)
+		var back := Combat.resolve(target.stats, demon.stats)
+		if seen and not back.dodged:
+			combat_message.emit("%s hits %s for %d." % [_cap(_the(target)), _the(demon), back.damage])
+		if demon.take_hit(back) and seen:
+			combat_message.emit("%s falls." % _cap(_the(demon)))
+
+
+## True if the player can see [param c] (roughly the screen).
+func _in_view(c: Vector2i) -> bool:
+	if player == null:
+		return false
+	var d := (c - player.cell).abs()
+	return d.x <= sight_half_extents.x + 4 and d.y <= sight_half_extents.y + 2
+
+
 ## "the skeleton" for creatures, just the name for named characters (Veronica).
 func _the(npc: RouteNPC) -> String:
 	var n := npc.display_name if npc.display_name else str(npc.npc_id)
@@ -672,7 +720,8 @@ func next_step(npc: RouteNPC, goal: Vector2i, limit := PATH_SEARCH_LIMIT, throug
 			var n: Vector2i = c + d
 			if came.has(n):
 				continue
-			if n == goal and (n == player.cell or can.call(c, n)):
+			# The goal may be someone's cell (the player, or a demon's prey).
+			if n == goal and (n == player.cell or terrain_allows(c, n)):
 				came[n] = c
 				found = true
 				break

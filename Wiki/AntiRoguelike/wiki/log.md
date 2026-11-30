@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-30 — ingest — Demons attack everyone
+- **Base commit:** 0c563ec
+- **Raw sources:** chat 2026-11-30 (one more demon per person, enemies included, on screen or near enough; keep the draft demon art, no animations yet)
+- **Pages created:** none
+- **Pages updated:** [[the-catastrophe]] (a demon for every character near Seth), [[cinder-demon]], [[magma-brute]], [[hollow-stalker]], [[arcane-wraith]] (hunt their prey, then Seth; animations on hold)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-11-30 — ingest — Demons after the catastrophe; attack animations
 - **Base commit:** 679091d
 - **Raw sources:** raw/notes/art-direction.md (Demon art, 4 reference images); chat 2026-11-30 (demons spawn at the catastrophe and reach the player in about 30 steps; attack animations for Seth, skeletons, later demons)

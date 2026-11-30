@@ -47,7 +47,7 @@ None known.
 None.
 
 ## Abilities and stats
-- Hunts: it has no route. From the moment it appears it always knows where Seth is and takes the shortest way to him; next to him, it attacks ([[combat]]).
+- Hunts: it has no route. From the moment it appears it always knows where its prey is (Seth, or another character near him) and takes the shortest way there; next to its prey, it attacks ([[combat]]). Once its prey is dead it hunts Seth.
 - **Draft numbers in Godot** (`data/combat/magma_brute.tres`, placeholders): 24 HP, defence 3, no dodge, crit 5%, "molten fists" for 4 bludgeoning damage. Immune to fire, weak to ice. Seth's bare fists can't hurt it (1 + 1 strength - 3 defence = 0).
 
 ## Story arc
@@ -61,7 +61,7 @@ No route. Demons appear after the catastrophe (`DemonSpawner`, see [[the-catastr
 
 ## Art notes
 - **Sprite (draft — awaiting approval, 2026-11-30):** Prompt = the [[art-style]] prefix + `visual_description` + "no bag, no satchel, no strap"; Pixellab `create_character`, pro, size 64, low top-down, `style_character_id` = Seth. Idle in 4 directions only, in `art/characters/magma-brute/`.
-- Not made yet: walk and attack animations (the owner asked for demon attacks once the demons are approved), normal maps. Until then it glides between cells on its idle frame and lunges to attack.
+- Not made yet: walk and attack animations, normal maps. The owner keeps the draft art for now and asked to hold off on animations (2026-11-30). Until then it glides between cells on its idle frame and lunges to attack.
 
 ## Open questions
 - Is this demon approved, and is the working name right?

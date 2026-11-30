@@ -66,6 +66,9 @@ var blocked_this_turn := false
 ## Hunting (the demons after the catastrophe): no route; it always knows where the
 ## player is and walks the shortest way to them, attacking when next to them.
 var hunter := false
+## What a hunter is after: another character, or null for the player. When its prey
+## dies it hunts the player.
+var hunt_target: RouteNPC
 var sprites: CharacterSprites
 var _tween: Tween
 var _frames_tween: Tween
@@ -201,15 +204,21 @@ func _fight_turn(step: int, player_cell: Vector2i, animate: bool) -> bool:
 ## nearest gap as though they weren't there.
 func _hunt_turn(player_cell: Vector2i, animate: bool) -> void:
 	state = State.CHASE
-	var d := (player_cell - cell).abs()
+	if hunt_target and (not is_instance_valid(hunt_target) or hunt_target.dead or not hunt_target.is_in_group(GROUP)):
+		hunt_target = null  # its prey is dead (or gone): the player is next
+	var goal := hunt_target.cell if hunt_target else player_cell
+	var d := (goal - cell).abs()
 	if d.x + d.y == 1:
-		_face(player_cell - cell)
+		_face(goal - cell)
 		if stats and stats.can_attack():
-			world.npc_attack(self)
+			if hunt_target:
+				world.demon_attack(self, hunt_target)
+			else:
+				world.npc_attack(self)
 		return
-	var next := world.next_step(self, player_cell, TurnManager.HUNT_SEARCH_LIMIT)
+	var next := world.next_step(self, goal, TurnManager.HUNT_SEARCH_LIMIT)
 	if next == cell:
-		next = world.next_step(self, player_cell, TurnManager.HUNT_SEARCH_LIMIT, true)
+		next = world.next_step(self, goal, TurnManager.HUNT_SEARCH_LIMIT, true)
 	if next != cell:
 		_move_to(next, animate)
 

@@ -9,6 +9,10 @@ extends Node
 ## every [member wave_every] steps, each a little closer. Demons are RouteNPCs in
 ## hunting mode: they always know where the player is and take the shortest way.
 ##
+## The demons attack everyone, not just the player: every other character on screen or
+## near enough (within [member bystander_range] cells), enemies included, gets a demon
+## of its own. Once its prey is dead, that demon comes for the player.
+##
 ## Nothing is random: where they appear depends only on the area and where the player
 ## stands, so the same choices give the same demons every loop.
 
@@ -26,8 +30,12 @@ const KINDS := [
 @export var first_wave := 2
 ## Steps between later waves (one demon each).
 @export var wave_every := 6
-## At most this many demons in the area.
+## At most this many demons hunting the player in the area (demons sent after other
+## characters don't count).
 @export var max_demons := 6
+## Characters at most this many cells from the player (either axis) get a demon of
+## their own. The screen shows about 9 x 5 cells either side.
+@export var bystander_range := 10
 ## Don't spawn a demon in view: at least this many cells away on either axis
 ## beyond the player's sight (TurnManager.sight_half_extents).
 @export var out_of_sight_margin := 1
@@ -38,6 +46,8 @@ const SPREAD_SLACK := 5
 var turn_manager: TurnManager
 ## Demons spawned so far in this area today.
 var spawned: Array[RouteNPC] = []
+## The characters that already have a demon after them (npc_id -> demon).
+var hunted := {}
 var _started_at := -1
 var _next_wave := 0
 
@@ -56,6 +66,7 @@ func _on_catastrophe() -> void:
 	# Arriving after the catastrophe: the demons are already on their way, closer.
 	var elapsed := maxi(0, turn_manager.step - turn_manager.step_budget)
 	_spawn_wave(first_wave, maxi(4, arrive_steps - elapsed))
+	_spawn_for_bystanders(maxi(4, arrive_steps - elapsed))
 	_next_wave = turn_manager.step + wave_every
 	turn_manager.combat_message.emit("Demons pour in from every side!")
 
@@ -67,31 +78,55 @@ func _on_steps_changed(step: int, _left: int) -> void:
 		var since := _next_wave - _started_at
 		_spawn_wave(1, maxi(4, arrive_steps - since))
 		_next_wave += wave_every
+	# Someone new came near (walked into range, or the player did): a demon for them too.
+	_spawn_for_bystanders(maxi(4, arrive_steps - (step - _started_at)))
+
+
+## One demon for every living character near the player that has none after it yet.
+func _spawn_for_bystanders(distance: int) -> void:
+	var tm := turn_manager
+	var near: Array[RouteNPC] = []
+	for npc in tm.npcs():
+		if npc.hunter or npc.dead or hunted.has(npc.npc_id):
+			continue
+		var off := (npc.cell - tm.player.cell).abs()
+		if off.x <= bystander_range and off.y <= bystander_range:
+			near.append(npc)
+	# The same order every loop.
+	near.sort_custom(func(a: RouteNPC, b: RouteNPC) -> bool: return String(a.npc_id) < String(b.npc_id))
+	for npc in near:
+		var at := _spawn_cell(distance, spawned.size(), npc.cell)
+		if at == Vector2i(-9999, -9999):
+			continue
+		var d := _spawn(at, npc)
+		hunted[npc.npc_id] = d
 
 
 func _spawn_wave(count: int, distance: int) -> void:
 	for i in count:
 		if _living() >= max_demons:
 			return
-		var at := _spawn_cell(distance, spawned.size())
+		var at := _spawn_cell(distance, spawned.size(), turn_manager.player.cell)
 		if at == Vector2i(-9999, -9999):
 			return
-		_spawn(at)
+		_spawn(at, null)
 
 
+## Demons hunting the player (sent after them, or whose prey is dead).
 func _living() -> int:
 	var n := 0
 	for d in spawned:
-		if is_instance_valid(d) and not d.dead:
+		if is_instance_valid(d) and not d.dead and d.hunt_target == null:
 			n += 1
 	return n
 
 
-## A free cell about [param distance] steps' walk from the player and out of their
-## sight. Falls back to the furthest reachable cell. (-9999, -9999) if none.
-func _spawn_cell(distance: int, index: int) -> Vector2i:
+## A free cell about [param distance] steps' walk from [param from] (the player, or
+## the character a demon is sent after) and out of the player's sight. Falls back to
+## the furthest reachable cell. (-9999, -9999) if none.
+func _spawn_cell(distance: int, index: int, from: Vector2i) -> Vector2i:
 	var tm := turn_manager
-	var from := tm.player.cell
+	var seen_from := tm.player.cell
 	var dist := {from: 0}
 	var queue: Array[Vector2i] = [from]
 	while not queue.is_empty() and dist.size() < TurnManager.HUNT_SEARCH_LIMIT:
@@ -108,7 +143,7 @@ func _spawn_cell(distance: int, index: int) -> Vector2i:
 	var ok: Array[Vector2i] = []
 	var far := -1
 	for c: Vector2i in dist:
-		var off := (c - from).abs()
+		var off := (c - seen_from).abs()
 		if off.x <= sight.x and off.y <= sight.y:
 			continue
 		if tm.is_cell_occupied(c) or _taken(c):
@@ -140,7 +175,8 @@ func _taken(c: Vector2i) -> bool:
 	return false
 
 
-func _spawn(at: Vector2i) -> RouteNPC:
+## A demon at [param at], hunting [param prey] (null = the player).
+func _spawn(at: Vector2i, prey: RouteNPC) -> RouteNPC:
 	var kind: Dictionary = KINDS[spawned.size() % KINDS.size()]
 	var id: String = kind.id
 	var n := RouteNPC.new()
@@ -165,7 +201,8 @@ func _spawn(at: Vector2i) -> RouteNPC:
 	turn_manager.player.get_parent().add_child(n)
 	n.cell = at
 	n.global_position = f.cell_to_global(at)
-	n.face_toward(turn_manager.player.cell)
+	n.hunt_target = prey
+	n.face_toward(prey.cell if prey else turn_manager.player.cell)
 	n.world = turn_manager
 	n.state = RouteNPC.State.CHASE
 	# Appear out of a flash of red.
