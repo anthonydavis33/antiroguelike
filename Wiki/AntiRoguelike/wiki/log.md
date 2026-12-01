@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-30 — ingest — Demons come from the Maw
+- **Base commit:** fd7b0b2
+- **Raw sources:** chat 2026-11-30 (the demons come from the Maw across the map, faked from data for now; they arrive in time wherever the player is; the nearer the Maw, the closer the demons)
+- **Pages created:** none
+- **Pages updated:** [[the-catastrophe]] (timing and direction from the Maw), [[the-maw]] (placeholder tile and Godot data), [[time-loop]], [[world-map-travel]] (overrun from the distance to the Maw)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0 (updated "Time between the catastrophe and the overrun")
+
 ## 2026-11-30 — ingest — Demons attack everyone
 - **Base commit:** 0c563ec
 - **Raw sources:** chat 2026-11-30 (one more demon per person, enemies included, on screen or near enough; keep the draft demon art, no animations yet)

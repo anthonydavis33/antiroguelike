@@ -21,6 +21,7 @@ func _initialize() -> void:
 	var again := await _run_day()
 	_check(first == again, "the same demons appear in the same places next loop (%s / %s)" % [first, again])
 	await _everyone_is_hunted()
+	await _from_the_maw()
 	await _attack_animations()
 	print("FAILS: %d" % _fails)
 	quit(1 if _fails > 0 else 0)
@@ -51,10 +52,19 @@ func _run_day() -> Array:
 	seth.hp = 999
 	var spawner := tm.demons
 	_check(spawner != null, "every area at player level has a demon spawner")
-	_check(tm.steps_to_overrun == 40, "the overrun comes 40 steps after the catastrophe")
+	_check(tm.steps_to_overrun == 40, "in Stillbrook the overrun comes 40 steps after the catastrophe (%d)" % tm.steps_to_overrun)
+	_check(spawner.arrive_steps == 30, "and the demons are due at +30 (%d)" % spawner.arrive_steps)
 	tm.step = tm.step_budget - 1
 	tm.advance(1)
 	_check(tm.catastrophe_happened, "catastrophe")
+	# The demons are on their way from the Maw: they appear once they're close enough.
+	var first_seen := -1
+	for i in 40:
+		if spawner._sent >= spawner.first_wave:
+			first_seen = tm.step - tm.step_budget
+			break
+		tm.advance(1)
+	_check(first_seen > 0 and first_seen < 15, "the first wave appears once it's close enough (+%d)" % first_seen)
 	var mine := spawner.spawned.filter(func(d: RouteNPC) -> bool: return d.hunt_target == null)
 	_check(mine.size() == 2, "the first wave hunting Seth is 2 demons (%d)" % mine.size())
 	var where := []
@@ -62,12 +72,9 @@ func _run_day() -> Array:
 		var off := (d.cell - seth.cell).abs()
 		_check(off.x > tm.sight_half_extents.x or off.y > tm.sight_half_extents.y, "%s appears out of sight (%s)" % [d.display_name, d.cell])
 		_check(d.hunter and d.hostile and d.stats != null and d.sprites != null, "%s hunts, has stats and art" % d.display_name)
+		_check(Vector2(d.cell - seth.cell).normalized().dot(spawner.maw_direction) >= DemonSpawner.MAW_SIDE, "%s comes from the Maw's side (%s)" % [d.display_name, d.cell])
 		where.append(d.cell)
-	_check(mine[0].display_name != mine[1].display_name, "different kinds of demon")
-	for npc in tm.npcs():
-		var off := (npc.cell - seth.cell).abs()
-		if not npc.hunter and off.x <= spawner.bystander_range and off.y <= spawner.bystander_range:
-			_check(spawner.hunted.has(npc.npc_id) and spawner.hunted[npc.npc_id].hunt_target == npc, "%s, near Seth, has a demon of its own" % npc.npc_id)
+	_check(mine.size() < 2 or mine[0].display_name != mine[1].display_name, "different kinds of demon")
 	# Wait in place until a demon is next to Seth.
 	var reached := -1
 	for i in 40:
@@ -78,13 +85,19 @@ func _run_day() -> Array:
 				reached = tm.step - tm.step_budget
 		if reached >= 0 or tm.is_over:
 			break
-	_check(reached >= 20 and reached <= 34, "the first demon reaches the player in about 30 steps (%d)" % reached)
-	_check(spawner._living() >= 4, "more demons come in waves (%d)" % spawner._living())
-	_check(spawner._living() <= spawner.max_demons, "but no more than %d hunt Seth" % spawner.max_demons)
+	_check(reached >= 24 and reached <= 34, "the first demon reaches the player in about 30 steps (%d)" % reached)
+	for npc in tm.npcs():
+		var off := (npc.cell - seth.cell).abs()
+		if not npc.hunter and off.x <= spawner.bystander_range and off.y <= spawner.bystander_range:
+			_check(spawner.hunted.has(npc.npc_id) and spawner.hunted[npc.npc_id].hunt_target == npc, "%s, near Seth, has a demon of its own" % npc.npc_id)
 	var hp := seth.hp
 	for i in 3:
 		tm.advance(1)
 	_check(seth.hp < hp, "the demons attack (hp %d -> %d)" % [hp, seth.hp])
+	for i in 4:
+		tm.advance(1)
+	_check(spawner._sent >= 4, "more demons come in waves (%d)" % spawner._sent)
+	_check(spawner._sent <= spawner.max_demons, "but no more than %d are sent after Seth (%d)" % [spawner.max_demons, spawner._sent])
 	while not tm.is_over and tm.step < tm.step_budget + 60:
 		tm.advance(1)
 	_check(tm.is_over and tm.step == tm.step_budget + tm.steps_to_overrun, "the overrun still ends the day at +40 (step %d)" % tm.step)
@@ -115,7 +128,11 @@ func _everyone_is_hunted() -> void:
 	seth.position = seth.cell_to_position(seth.cell)
 	tm.advance(1)
 	var spawner := tm.demons
-	_check(spawner.hunted.has(&"veronica"), "Veronica, near Seth, has a demon after her")
+	for i in 30:
+		if spawner.hunted.has(&"veronica"):
+			break
+		tm.advance(1)
+	_check(spawner.hunted.has(&"veronica"), "Veronica, near Seth, has a demon after her (it appears at +%d)" % (tm.step - tm.step_budget))
 	var hers: RouteNPC = spawner.hunted.get(&"veronica")
 	var log := []
 	tm.combat_message.connect(func(t: String) -> void: log.append(t))
@@ -147,6 +164,64 @@ func _everyone_is_hunted() -> void:
 	tm.demon_attack(demon, skel)
 	_check(skel.hp < skel_hp or skel.dead, "the demon hurts the skeleton")
 	_check(skel.dead or demon.hp < demon_hp, "a skeleton fights back (demon hp %d -> %d)" % [demon_hp, demon.hp])
+	scene.queue_free()
+	await process_frame
+
+
+## The demons come from the Maw: the nearer the area is to it, the sooner they come,
+## on time wherever the player is; on the world map they cover the land tile by tile.
+func _from_the_maw() -> void:
+	var maw := MawFront.get_default()
+	_check(maw != null, "the Maw data loads")
+	# The Maw data agrees with the world map.
+	var world: Node2D = load("res://scenes/areas/world_map.tscn").instantiate()
+	var places: Dictionary = world.get_node("WorldMapRules").places
+	_check(maw.area_tiles["starting-town"] == places[&"stillbrook"].cell, "Stillbrook's tile matches the world map")
+	_check(maw.area_tiles["first-cave"] == places[&"first_cave"].cell, "the cave's tile matches the world map")
+	world.free()
+	_check(maw.arrive_steps(maw.area_tiles["first-cave"]) < maw.arrive_steps(maw.area_tiles["starting-town"]), "the cave is nearer the Maw, so its demons come sooner")
+	_check(MawFront.compass(Vector2(1, -1)) == "north-east" and MawFront.compass(Vector2(0, 1)) == "south", "compass names")
+
+	# The cave: the demons arrive on time, from the Maw's side or the only way in.
+	DayState.reset()
+	var scene := await _load("res://scenes/areas/first_cave.tscn")
+	var tm: TurnManager = scene.get_node("TurnManager")
+	var seth: GridPlayer = scene.get_node("Actors/Seth")
+	seth.input_enabled = false
+	seth.move_time = 0.0
+	seth.stats = seth.stats.duplicate()
+	seth.stats.max_hp = 999
+	seth.hp = 999
+	var due := maw.arrive_steps(maw.area_tiles["first-cave"])
+	_check(tm.demons.arrive_steps == due and tm.steps_to_overrun == maw.overrun_steps(maw.area_tiles["first-cave"]), "the cave times its demons from the Maw (due +%d, overrun +%d)" % [tm.demons.arrive_steps, tm.steps_to_overrun])
+	tm.step = tm.step_budget - 1
+	tm.advance(1)
+	var reached := -1
+	while not tm.is_over and reached < 0:
+		tm.advance(1)
+		for d in tm.demons.spawned:
+			var off := (d.cell - seth.cell).abs()
+			if not d.dead and d.hunt_target == null and off.x + off.y == 1 and not tm.demons.hunted.values().has(d):
+				reached = tm.step - tm.step_budget
+	_check(reached > 0 and reached <= tm.steps_to_overrun, "in the cave the demons reach Seth before the overrun (+%d, overrun +%d)" % [reached, tm.steps_to_overrun])
+	_check(reached >= due - 6 and reached <= due + 6, "about when they're due (+%d, due +%d)" % [reached, due])
+	scene.queue_free()
+	await process_frame
+
+	# The world map: the overrun comes when the demons reach Seth's tile.
+	DayState.reset()
+	scene = await _load("res://scenes/areas/world_map.tscn")
+	tm = scene.get_node("TurnManager")
+	seth = scene.get_node("Actors/Seth")
+	seth.input_enabled = false
+	_check(tm.demons == null, "no demon spawner on the world map")
+	seth.cell = maw.area_tiles["starting-town"]
+	tm.advance(1)
+	var far_off := tm.steps_to_overrun
+	seth.cell = maw.area_tiles["first-cave"]
+	tm.advance(1)
+	_check(tm.steps_to_overrun < far_off, "on the world map, nearer the Maw the demons come sooner (%d < %d)" % [tm.steps_to_overrun, far_off])
+	_check(far_off == maw.arrive_steps(maw.area_tiles["starting-town"]), "on Stillbrook's tile, when they'd reach Stillbrook (+%d)" % far_off)
 	scene.queue_free()
 	await process_frame
 

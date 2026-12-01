@@ -20,8 +20,8 @@ outputs: ["catastrophe trigger", "demon overrun", "death and restart"]
 dependencies:
   - "[[turn-and-step-system]]"
   - "[[knowledge-progression]]"
-parameters: {step_budget: 150, steps_from_catastrophe_to_overrun: "depends on distance from the Maw; 40 in areas at player level, 20 on the world map (placeholders)"}
-godot_notes: "TurnManager has step_budget (150) and steps_to_overrun (40, placeholder; 20 on the world map); LoopState (static) keeps the loop number and knowledge across scene reloads."
+parameters: {step_budget: 150, steps_from_catastrophe_to_overrun: "depends on distance from the Maw (data/world/maw_front.tres): 2 steps per world-map tile + 6 + 10; Stillbrook 40, first cave 32 (placeholders)"}
+godot_notes: "TurnManager has step_budget (150) and steps_to_overrun (set from the Maw data per area, and per tile on the world map); LoopState (static) keeps the loop number and knowledge across scene reloads."
 sources: [raw/gdd.md]
 last_reviewed: 2026-11-30
 ---
@@ -55,7 +55,7 @@ Keep the budget a single tunable value, since it will change often while the wor
 
 Built 2026-11-27 (core prototype):
 - `TurnManager.step_budget` = 150. When it runs out, `catastrophe_started` fires; the sandbox tints red and shows a placeholder message.
-- `steps_to_overrun` = 40 at player level (changed from 10 on 2026-11-30, so the demons have about 30 steps to reach the player; see [[the-catastrophe]]), 20 on the world map. It's set per area, since it depends on the area's distance from the Maw. Then `overrun` fires, the player can't act, the screen fades, and the scene reloads.
+- `steps_to_overrun` depends on the distance from [[the-maw]] (2026-11-30): each area takes it from `data/world/maw_front.tres` (Stillbrook 40, the first cave 32), and on the world map it follows the tile the player stands on. See [[the-catastrophe]]. Then `overrun` fires, the player can't act, the screen fades, and the scene reloads.
 - `LoopState` (`scripts/core/loop_state.gd`) is static, so it survives the reload. It holds the loop number and learned knowledge. Nothing is saved to disk yet.
 - The step meter (`scripts/ui/loop_hud.gd`) is hidden on loop 1 and shown from loop 2. After the catastrophe it counts down to the overrun.
 

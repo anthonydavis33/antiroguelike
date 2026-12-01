@@ -40,9 +40,10 @@ const HUNT_SEARCH_LIMIT := 4000
 ## Steps in a day before the catastrophe. 150 for now (wiki: time-loop).
 @export var step_budget := 150
 ## Steps between the catastrophe and the overrun (death), whether or not the demons
-## have caught the player by then. Per the GDD this depends on how far the area is
-## from the Maw (longer further away), so each area may set its own. 40 for now: the
-## demons (DemonSpawner) take about 30 steps to reach the player.
+## have caught the player by then. It depends on how far the player is from the Maw
+## (wiki: the-maw): areas listed in the Maw data (MawFront) get theirs from it, and on
+## the world map it follows the tile the player stands on. This value is only used
+## where the Maw data doesn't say.
 @export var steps_to_overrun := 40
 ## How far the player can see, in cells either side of them, for learning NPC paths.
 ## Roughly the camera's view.
@@ -100,6 +101,7 @@ func _ready() -> void:
 			demons.name = "DemonSpawner"
 			demons.turn_manager = self
 			add_child(demons)
+		_time_the_demons()
 	if location_id != "":
 		LoopState.visited[location_id] = true
 	_take_away_departed()
@@ -170,6 +172,34 @@ func npcs() -> Array[RouteNPC]:
 	return out
 
 
+## When the demons from the Maw reach this area, from the Maw data (MawFront): the
+## further the area's world-map tile is from the Maw, the later.
+func _time_the_demons() -> void:
+	var maw := MawFront.get_default()
+	if maw == null:
+		return
+	if steps_per_action > 1:
+		_follow_the_front()
+		return
+	if not maw.area_tiles.has(location_id):
+		return
+	var tile: Vector2i = maw.area_tiles[location_id]
+	steps_to_overrun = maw.overrun_steps(tile)
+	if demons:
+		demons.arrive_steps = maw.arrive_steps(tile)
+		demons.maw_direction = maw.direction(tile)
+
+
+## On the world map the demons cover the land tile by tile, out from the Maw: the
+## overrun comes when they reach the player's tile.
+func _follow_the_front() -> void:
+	if steps_per_action == 1 or player == null:
+		return
+	var maw := MawFront.get_default()
+	if maw:
+		steps_to_overrun = maw.arrive_steps(player.cell)
+
+
 func steps_left() -> int:
 	return maxi(0, step_budget - step)
 
@@ -221,6 +251,7 @@ func advance(cost: int = 1) -> void:
 		if is_over:
 			break
 		_observe()
+		_follow_the_front()
 		if not catastrophe_happened and step >= step_budget:
 			catastrophe_happened = true
 			catastrophe_started.emit()

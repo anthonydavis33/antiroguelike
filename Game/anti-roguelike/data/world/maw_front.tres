@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MawFront" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/maw_front.gd" id="1_maw"]
+
+[resource]
+script = ExtResource("1_maw")
+maw_cell = Vector2i(9, -3)
+steps_per_tile = 2
+walk_in_steps = 6
+fight_steps = 10
+area_tiles = {
+"first-cave": Vector2i(5, 1),
+"starting-town": Vector2i(4, 4)
+}

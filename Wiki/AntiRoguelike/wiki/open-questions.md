@@ -57,7 +57,7 @@ No contradictions found so far. These are gaps that need a decision before the p
 
 ### Time between the catastrophe and the overrun  (opened 2026-11-30)
 - **Pages:** [[time-loop]], [[the-catastrophe]]
-- **Question:** For now 40 steps at player level (demons reach the player in about 30), 20 on the world map. The GDD says it depends on distance from [[the-maw]]; the owner said roughly 30 turns for now, to be timed properly later.
+- **Question:** It now depends on distance from [[the-maw]] (owner, 2026-11-30), faked from placeholder data: the Maw at world tile (9, -3), 2 steps per tile, demons reach the player 6 steps after their tile and overrun them 10 later (Stillbrook +30/+40, the first cave +22/+32). The owner wants much more time in the finished game. Where is the Maw really, and how fast should the demons spread?
 - **Decision:** _pending_
 
 ## Resolved
