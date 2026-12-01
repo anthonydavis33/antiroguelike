@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-30 — ingest — Red demon lands on the world map; post-MVP list
+- **Base commit:** d19c238
+- **Raw sources:** chat 2026-11-30 (tint the tiles the demons have reached red; unique corrupted art later, in a post-MVP pass)
+- **Pages created:** [[post-mvp]] (new special page: work for after the first playable loop)
+- **Pages updated:** [[the-catastrophe]], [[world-map-travel]], [[index]] (links post-mvp); CLAUDE.md and the linter know the new special page
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-11-30 — ingest — Demons come from the Maw
 - **Base commit:** fd7b0b2
 - **Raw sources:** chat 2026-11-30 (the demons come from the Maw across the map, faked from data for now; they arrive in time wherever the player is; the nearer the Maw, the closer the demons)

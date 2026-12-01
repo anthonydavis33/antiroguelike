@@ -2,7 +2,7 @@
 
 Every wiki page, grouped by type, as `- [[page-name]] — one-line summary`. Claude keeps this current; the linter checks it.
 
-See also: [[log]] · [[open-questions]]
+See also: [[log]] · [[open-questions]] · [[post-mvp]]
 
 ## Characters
 - [[arcane-wraith]] — Demon (draft): floating horned-skull spirit under a red arcane sigil; immune to fists.

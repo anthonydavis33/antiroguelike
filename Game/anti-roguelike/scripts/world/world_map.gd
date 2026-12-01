@@ -30,6 +30,19 @@ func _ready() -> void:
 	if player:
 		player.stepped.connect(_on_stepped)
 	_hint.call_deferred()
+	_add_demon_lands.call_deferred()
+
+
+## The red over the tiles the demons have covered, just above the tiles (under Seth).
+func _add_demon_lands() -> void:
+	var tiles := get_parent().get_node_or_null("Tiles") as TileMapLayer
+	if tiles == null or turn_manager == null:
+		return
+	var lands := DemonLands.new()
+	lands.name = "DemonLands"
+	lands.turn_manager = turn_manager
+	lands.tiles = tiles
+	tiles.add_sibling(lands)
 
 
 ## Arriving from an area: stand on its tile.

@@ -31,7 +31,7 @@ Wiki/AntiRoguelike/          # Obsidian vault = all design Markdown
     character-pitches/
     dialogue/                # one file per conversation (templates/pitches/dialogue-pitch.md)
   wiki/                      # Claude-maintained compiled wiki
-    index.md  log.md  open-questions.md
+    index.md  log.md  open-questions.md  post-mvp.md
     characters/ factions/ systems/ locations/ lore/ quests/
   templates/                 # page templates, pitches/ (human fill-in prompts), examples/ (lint testing)
 Game/anti-roguelike/         # Godot 4.7 project (res://): scenes/ scripts/ data/ art/{characters,tilesets,ui}/
@@ -64,7 +64,7 @@ In this file, `raw/`, `wiki/` and `templates/` mean the folders under `Wiki/Anti
 - **Every page is listed in `wiki/index.md`** under its type heading, as `- [[page-name]] — one-line summary`.
 - **`sources`** lists the raw files a page was compiled from (paths relative to the vault, e.g. `raw/character-pitches/mara.md`).
 - **`last_reviewed`** is the ISO date (`YYYY-MM-DD`) of the last ingest/review that touched the page.
-- Special pages `index.md`, `log.md`, `open-questions.md` have no frontmatter requirements.
+- Special pages `index.md`, `log.md`, `open-questions.md`, `post-mvp.md` have no frontmatter requirements. `post-mvp.md` lists work the owner wants done after the first playable loop; add to it when they ask for something "later" or "post-MVP".
 - **Loop data:** this game's world is identical every loop, so character pages record `schedule` (route by step), `vision`, `weaknesses`, `loot` and `loop_knowledge` (what the player can unlock, as `{unlock, how}`). Quest pages also record `loop_knowledge` and `step_estimate`.
 - **Pitch templates** in `templates/pitches/` are prompts for humans to copy into `raw/`. They are not wiki pages; don't lint or index them.
 - Example pages live only in `templates/examples/` and are named `example-*`. Never link to them from the real wiki and never list them in `wiki/index.md`.

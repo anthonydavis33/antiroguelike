@@ -29,7 +29,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_VAULT = REPO_ROOT / "Wiki" / "AntiRoguelike"
 
-SPECIAL_PAGES = {"index", "log", "open-questions"}
+SPECIAL_PAGES = {"index", "log", "open-questions", "post-mvp"}
 # Pages whose outgoing links don't count as "inbound" for orphan detection.
 NON_SEMANTIC_SOURCES = {"index", "log"}
 

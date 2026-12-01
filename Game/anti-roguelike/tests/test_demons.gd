@@ -222,6 +222,20 @@ func _from_the_maw() -> void:
 	tm.advance(1)
 	_check(tm.steps_to_overrun < far_off, "on the world map, nearer the Maw the demons come sooner (%d < %d)" % [tm.steps_to_overrun, far_off])
 	_check(far_off == maw.arrive_steps(maw.area_tiles["starting-town"]), "on Stillbrook's tile, when they'd reach Stillbrook (+%d)" % far_off)
+	# The covered land turns red, spreading out from the Maw.
+	var lands: DemonLands = scene.get_node_or_null("DemonLands")
+	_check(lands != null, "the world map shows the land the demons cover")
+	if lands:
+		_check(lands.covered.is_empty(), "nothing is red before the catastrophe")
+		var town: Vector2i = maw.area_tiles["starting-town"]
+		var cave: Vector2i = maw.area_tiles["first-cave"]
+		tm.step = tm.step_budget + maw.tiles_from_maw(cave) * maw.steps_per_tile
+		lands.refresh()
+		_check(lands.is_covered(cave) and not lands.is_covered(town), "the cave's tile turns red before Stillbrook's")
+		_check(lands.is_covered(Vector2i(9, 0)) and not lands.is_covered(Vector2i(0, 6)), "nearest the Maw first, the far corner not yet")
+		tm.step = tm.step_budget + maw.tiles_from_maw(town) * maw.steps_per_tile
+		lands.refresh()
+		_check(lands.is_covered(town), "then Stillbrook's")
 	scene.queue_free()
 	await process_frame
 

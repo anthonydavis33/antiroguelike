@@ -47,7 +47,7 @@ Built 2026-11-28 (draft):
 - **Entering a tile:** stand on it and press E / Enter. The `WorldMap` node's `places` lists the tiles that have an area: Stillbrook (`scenes/areas/stillbrook.tscn`, [[starting-town]]) and the cave ([[first-cave]]). Other tiles say there's nothing to explore yet. Entering costs no steps.
 - **Leaving an area:** an `AreaExit` node marks cells at the edge of an area (yellow placeholder arrows). Walking off the map from them goes to the world map, onto that area's tile. The same node is where the player arrives when coming back.
 - **Clock:** `DayState` (`scripts/core/day_state.gd`) keeps the day's step count, and the doorway the player is arriving through, across scene changes. Each area's TurnManager picks the step up and places NPCs where their routes say they are at that step. A loop restart clears it and wakes Seth in the main scene.
-- Steps from the catastrophe to the overrun on the world map: when the demons from [[the-maw]] reach the tile Seth stands on (2026-11-30, placeholder timing: 2 steps per tile from the Maw, +6; +30 on Stillbrook's tile). See [[the-catastrophe]].
+- Steps from the catastrophe to the overrun on the world map: when the demons from [[the-maw]] reach the tile Seth stands on (2026-11-30, placeholder timing: 2 steps per tile from the Maw, +6; +30 on Stillbrook's tile). The tiles the demons have covered turn red, spreading out from the Maw; corrupted art for them is in [[post-mvp]]. See [[the-catastrophe]].
 
 ## Open questions
 - Do NPCs and enemies also move between world-map tiles, and are they visible from the overworld?
