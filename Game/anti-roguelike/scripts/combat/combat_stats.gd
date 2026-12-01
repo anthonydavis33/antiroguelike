@@ -10,6 +10,8 @@ extends Resource
 ## Called by name in messages ("Veronica"), not "the skeleton".
 @export var named := false
 @export var max_hp := 10
+## Mana for spells, before intelligence (see max_mana_total). 0 = no magic.
+@export var max_mana := 0
 ## Flat reduction of every hit taken. Can reduce a hit to 0.
 @export var defense := 0
 ## Base percent chance to dodge a hit entirely.
@@ -35,8 +37,10 @@ extends Resource
 @export var attack_damage := 1
 ## bludgeoning, slashing, piercing, fire, ice, lightning or acid.
 @export var damage_type: StringName = &"bludgeoning"
-## Finesse weapons use agility instead of strength.
+## Finesse weapons (and bows) use agility instead of strength.
 @export var finesse := false
+## Spells use intelligence instead of strength or agility.
+@export var magic := false
 
 @export_group("Resistances")
 ## Damage types that deal double damage to it.
@@ -45,5 +49,14 @@ extends Resource
 @export var immunities: Array[StringName] = []
 
 
+## Mana per point of intelligence (GDD: intelligence adds max mana). Placeholder.
+const MANA_PER_INTELLIGENCE := 2
+
+
 func can_attack() -> bool:
 	return attack_damage > 0
+
+
+## Max mana with intelligence counted in.
+func max_mana_total() -> int:
+	return maxi(0, max_mana + intelligence * MANA_PER_INTELLIGENCE)

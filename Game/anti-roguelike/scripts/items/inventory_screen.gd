@@ -80,6 +80,12 @@ func act() -> void:
 		inventory.unequip(item.slot)
 	elif item.is_equippable():
 		inventory.equip(id)
+	elif item.casts_spell != &"":
+		# A scroll: close the screen and aim it.
+		_view.visible = false
+		if not inventory.use(id):
+			inventory.player.input_enabled = _was_enabled
+		return
 	elif item.is_usable():
 		inventory.use(id)
 	inventory.player.input_enabled = false
@@ -93,9 +99,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"inventory"):
 		if is_open():
 			close()
-		else:
-			open()
-		get_viewport().set_input_as_handled()
+			get_viewport().set_input_as_handled()
+		elif open():
+			get_viewport().set_input_as_handled()
 		return
 	if not is_open() or not (event is InputEventKey) or not event.pressed:
 		return
@@ -120,7 +126,7 @@ func _draw_view() -> void:
 	c.draw_rect(box, BG)
 	c.draw_rect(box, EDGE, false, 2.0)
 	c.draw_string(font, at + Vector2(18, 30), "Inventory", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, EDGE)
-	c.draw_string(font, at + Vector2(PANEL.x - 300, 30), "E: equip / take off / drink   I: close", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM)
+	c.draw_string(font, at + Vector2(PANEL.x - 300, 30), "E: equip / take off / use   I: close", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM)
 
 	# Carried items.
 	var list := inventory.items()
@@ -163,7 +169,10 @@ func _draw_view() -> void:
 		if item:
 			c.draw_multiline_string(font, Vector2(at.x + 18, foot + 32), item.description, HORIZONTAL_ALIGNMENT_LEFT, PANEL.x - 36, 13, 2, TEXT)
 	var s := inventory.player.stats
-	var stats := "HP %d / %d    Attack: %s, %d %s    Defence %d    Dodge %d%%" % [inventory.player.hp, s.max_hp, s.attack_name, s.attack_damage, s.damage_type, s.defense, s.dodge]
+	var stats := "HP %d / %d    Mana %d / %d    Attack: %s, %d %s    Defence %d    Dodge %d%%" % [inventory.player.hp, s.max_hp, inventory.player.mana, s.max_mana_total(), s.attack_name, s.attack_damage, s.damage_type, s.defense, s.dodge]
+	if not DayState.spells.is_empty():
+		var names := DayState.spells.keys().map(func(k: String) -> String: return SpellData.find(k).display_name if SpellData.find(k) else k)
+		c.draw_string(font, Vector2(at.x + 18, at.y + PANEL.y - 32), "Spells (C): " + ", ".join(names), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, EDGE)
 	c.draw_string(font, Vector2(at.x + 18, at.y + PANEL.y - 14), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, DIM)
 
 

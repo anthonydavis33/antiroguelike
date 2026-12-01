@@ -33,6 +33,7 @@
 [ext_resource type="Script" path="res://scripts/world/sun_beam.gd" id="h20_sun"]
 [ext_resource type="Script" path="res://scripts/world/interior_lighting.gd" id="h21_interior"]
 [ext_resource type="Script" path="res://scripts/story/opening_scene.gd" id="h22_opening"]
+[ext_resource type="Script" path="res://scripts/items/item_spot.gd" id="95_itemspot"]
 
 [sub_resource type="Gradient" id="Gradient_glow"]
 offsets = PackedFloat32Array(0, 1)
@@ -316,7 +317,7 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = 12.0
 offset_bottom = 8.0
-text = "WASD / arrows: move    Space: wait    E: talk    I: inventory    K: skip 10 steps (debug)    Yellow arrows (south road): to the world map"
+text = "WASD / arrows: move    Space: wait    E: talk    I: inventory    F: shoot    C: cast    K: skip 10 steps (debug)    Yellow arrows (south road): to the world map"
 
 [node name="LoopHud" type="CanvasLayer" parent="." unique_id=1219815067 node_paths=PackedStringArray("turn_manager", "world_tint")]
 layer = 2
@@ -358,6 +359,13 @@ turn_manager = NodePath("../TurnManager")
 cells = Rect2i(23, 22, 2, 1)
 arrive_cell = Vector2i(23, 22)
 target_arrival = &"stillbrook"
+
+[node name="BowInSethsHouse" type="Node2D" parent="."]
+position = Vector2(1888, 544)
+script = ExtResource("95_itemspot")
+items = {
+"shortbow": 1
+}
 
 [editable path="Actors/Seth"]
 

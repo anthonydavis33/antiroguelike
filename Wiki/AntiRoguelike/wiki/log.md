@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-30 — ingest — Ranged and magic combat
+- **Base commit:** 8ef9968
+- **Raw sources:** raw/gdd.md (Combat: Stats, Ranged and Magic; Steps; Scope for a first playable), chat 2026-11-30 (build ranged and magic next)
+- **Pages created:** none
+- **Pages updated:** [[combat]] (bows, spells, scrolls, mana, aiming), [[inventory-and-equipment]] (new items, placed items), [[seth]] (mana), [[index]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 1 (Ranged and magic rules)
+
 ## 2026-11-30 — ingest — Inventory, equipment and loot
 - **Base commit:** 5f88b2c
 - **Raw sources:** raw/gdd.md (Scope for a first playable; Equipment; Steps; The Loop), chat 2026-11-30 (build inventory and loot next)

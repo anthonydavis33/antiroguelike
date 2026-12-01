@@ -39,7 +39,7 @@ parameters:
   miss_chance: none
   dodge: "percent per hit, kept fairly low"
   mvp: "melee only first"
-godot_notes: "scripts/combat/ (CombatStats resource, Combat rules, CombatHud, NpcOverlay); data/combat/*.tres placeholder stats; TurnManager resolves attacks, sight and enemy pathing; RouteNPC hostile/vision/chase; tests/test_combat.gd"
+godot_notes: "scripts/combat/ (CombatStats resource, Combat rules, CombatHud, NpcOverlay, AimMode, Projectile, SpellData); data/combat/*.tres placeholder stats; data/spells/*.tres; TurnManager resolves attacks, shots, sight and enemy pathing; RouteNPC hostile/vision/chase; tests/test_combat.gd, tests/test_ranged.gd"
 sources: [raw/gdd.md, raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
 last_reviewed: 2026-11-30
 ---
@@ -111,7 +111,20 @@ Built 2026-11-28 (melee, draft). **All numbers are placeholders**, and three rul
 - **Knowledge** (kept across loops, `LoopState.known_stats`): hitting an enemy reveals its HP (its health bar shows "?" until then) and defence, and whether it's weak or immune to the damage type used. Being hit reveals its attack.
 - **Showing vision:** from the loop after you've seen a hostile NPC, the cells it can see are tinted red (with its path preview), so you can sneak past. GDD: "vision could be one of the things turned on after loop one".
 - **HUD:** HP and a short combat log (bottom left), floating damage numbers, health bars over hurt or fighting NPCs. Placeholder visuals.
-- Not built yet: loot drops, Trina running to her parents when hurt (and them coming after the player), ranged and magic, weapons and armour from the inventory.
+- Weapons and armour come from the inventory, and enemies drop loot (2026-11-30, see [[inventory-and-equipment]]).
+- Not built yet: Trina running to her parents when hurt (and them coming after the player), ranged and magic enemies (skeleton archers and mages).
+
+## Ranged and magic in Godot (2026-11-30)
+Built for the player (first pass; all numbers placeholders):
+- **Bows:** a bow goes in the main hand ([[inventory-and-equipment]]). **F** aims it. It isn't a melee weapon: next to an enemy Seth still punches. The draft **shortbow** shoots 2 piercing, range 5, and needs no arrows.
+- **Spells:** **C** aims a spell Seth has learned today (**C** again switches to the next one). A spell costs **mana**. Seth has 6 mana, plus 2 per point of intelligence (8 with his 1 intelligence). Mana comes back at **1 point every 5 steps**. Learned from a **spellbook**: reading it costs 1 step and teaches the spell for the rest of the day (the book is kept). Draft spells: **Firebolt** (3 mana, 4 fire, range 5) and **Frost shard** (3 mana, 4 ice, range 5).
+- **Scrolls:** reading a scroll (from the inventory) aims its spell once, **without mana**; the scroll is used up when it's cast (GDD: activating a magic scroll costs a step). Draft: scroll of frost shard.
+- **Aiming** (GDD: see the path and whether it will hit): the cursor starts on the nearest creature in reach (clear shots first). Arrows move it, **Tab** jumps to the next creature, **F / E** shoots, **Esc** cancels (nothing spent). The path is drawn cell by cell, green up to what it will hit and red past a wall or beyond the range; a line at the top says "Will hit the skeleton", "Will hit Veronica first", "Blocked" or "Out of range", with the target's HP once known.
+- **A shot** costs 1 step (plus the spell's mana), flies in a straight line, stops at whatever blocks sight (rock, walls, trees), and hits the **first creature in the way**, friend or foe. Range is counted in cells, diagonals counting as 1. Damage: the shot's damage **plus agility (bows) or intelligence (spells)**, minus defence, with the usual dodge, crits, weaknesses and immunities, learned as with melee (e.g. ice reveals that cinder demons are weak to it, fire that they're immune).
+- An enemy that's shot knows where Seth is and comes for him, even if it didn't see him.
+- Where to find them (placeholders): the **shortbow** on the rug in Seth's house ([[starting-town]]); the **book of firebolt** and **2 scrolls of frost shard** on the cave floor near the entrance ([[first-cave]]). Items placed by hand use `ItemSpot` nodes in the scene.
+- The HUD shows mana next to HP; the inventory screen lists the spells learned today. Not on the world map.
+- Test: `tests/test_ranged.gd`. Screenshots: `tests/capture_ranged.gd`.
 
 ## Attack animations (2026-11-30)
 - An attack plays the attacker's **attack animation** with a small lunge, where it has one; others still just lunge. Seth: Pixellab skeleton-v3 `cross-punch`, 6 frames, 4 directions, group `b02169ec-9a3c-4953-a1e3-023fe3d0d718`, with normal maps. Skeleton: the same clip, group `78f7cab0-1e6e-4abf-9392-078dcbc0a658` (a first try with a custom slash, `75153f33-d88e-4f7d-b18c-a4927ed60df1`, had artefacts and isn't used). Frames `attack_<dir>_<i>.png`, played at 14 frames a second (`attack_fps`). Drafts — awaiting approval.
@@ -122,7 +135,10 @@ Built 2026-11-28 (melee, draft). **All numbers are placeholders**, and three rul
 - Fixed damage (draft) or a damage range per weapon?
 - What does Seth fight with before he has an inventory? (Draft: fists.)
 - What are the dodge and crit numbers, and how much do agility and luck add? (Draft: +1 dodge per agility, +0.5 dodge and crit per luck.)
-- What do ranged and magic use up (ammo, mana)? How many tiles wide is the screen?
+- What do ranged and magic use up? For now spells use mana and bows need no arrows. How many tiles wide is the screen? (Range 5 for now; the screen shows about 4 cells either side vertically and 4–5 horizontally at the current zoom.)
+- Is a learned spell knowledge that carries over to the next loop, or (as now) only for the day?
+- Mana regeneration (1 per 5 steps for now)?
+- Should solid props that don't block sight (stalagmites) stop shots?
 - Vision cone width and range per enemy. (Draft: 90 degrees, 5 cells.)
 - Once an enemy gives chase, does it ever give up? (Draft: after 3 steps out of sight it walks back to where it left its route.)
 - What do friendly NPCs do when attacked? (GDD for Trina: she runs to her parents, who come after the player. Not built; for now they just get hurt.)

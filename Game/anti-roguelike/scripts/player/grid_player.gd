@@ -70,6 +70,8 @@ var current_frame := 0
 var input_enabled := true
 ## Hit points left. The TurnManager carries them between areas (DayState.player_hp).
 var hp := 0
+## Mana for spells (stats.max_mana_total()).
+var mana := 0
 ## Optional extra rule for blocked cells, e.g. TurnManager.is_cell_occupied (NPCs).
 var is_blocked: Callable
 ## Rules for walls and terrain between cells: each is (from, to) -> true if blocked,
@@ -88,6 +90,7 @@ func _ready() -> void:
 	position = cell_to_position(cell)
 	if stats:
 		hp = stats.max_hp
+		mana = stats.max_mana_total()
 	show_frame("idle", 0)
 
 
@@ -186,6 +189,22 @@ func spend_attack(direction: Vector2i) -> void:
 		for i in n:
 			frames_tween.tween_callback(show_frame.bind("attack", i))
 			frames_tween.tween_interval(1.0 / attack_fps)
+
+
+## Spend one step on a shot (bow or spell) toward [param direction]: a small recoil.
+func spend_shot(direction: Vector2i) -> void:
+	face(direction)
+	previous_cell = cell
+	steps_taken += 1
+	stepped.emit(steps_taken, cell)
+	if move_time <= 0.0:
+		return
+	moving = true
+	var home := cell_to_position(cell)
+	_tween = create_tween()
+	_tween.tween_property(self, "position", home - Vector2(direction) * 5.0, move_time * 0.3)
+	_tween.tween_property(self, "position", home, move_time * 0.7)
+	_tween.finished.connect(_on_step_finished)
 
 
 ## Spend one step standing still. Takes as long as a move, so the world's turn can play out.

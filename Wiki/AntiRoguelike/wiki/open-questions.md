@@ -65,6 +65,11 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Question:** The first items and the skeletons' loot are placeholders chosen in Godot: torch, bone club, rusty sword, leather gloves, healing potion, gold. Weapons go in a new **main hand** slot (the GDD lists no weapon slot); there's one ring and one earring slot for now; picking up is free; there's no size limit. Are these right? Their icons are Pixellab drafts awaiting approval.
 - **Decision:** _pending_
 
+### Ranged and magic rules  (opened 2026-11-30)
+- **Pages:** [[combat]], [[inventory-and-equipment]]
+- **Question:** First pass built with placeholders: bows need no arrows; spells cost mana (6 + 2 per intelligence, 1 back every 5 steps) and are learned from spellbooks **for the day only**; scrolls cast once without mana; range 5 for everything; a shot hits the first creature in the way. Draft content: shortbow (in Seth's house), Firebolt book and Frost shard scrolls (in the cave). Should learned spells carry over between loops as knowledge? Arrows? Are the placements right?
+- **Decision:** _pending_
+
 ## Resolved
 
 ### Placeholder rules in the turn core  (opened 2026-11-27, resolved 2026-11-27)

@@ -23,7 +23,7 @@ See also: [[log]] · [[open-questions]] · [[post-mvp]]
 - [[turn-and-step-system]] — Player acts, then the world acts; every action costs steps.
 - [[knowledge-progression]] — Progress by learning: patterns, loot, places and dialogue persist across loops.
 - [[deterministic-world]] — No procedural generation; hand-made NPC and enemy routes, fixed loot.
-- [[combat]] — ADOM-style turn-based combat: HP, defence, dodge, crits, damage types, vision cones; melee first.
+- [[combat]] — ADOM-style turn-based combat: HP, defence, dodge, crits, damage types, vision cones; melee, bows (F) and spells (C, mana).
 - [[inventory-and-equipment]] — Inventory (I), equipment slots plus main hand, fixed loot picked up by walking over it; everything resets each loop.
 - [[world-map-travel]] — Overworld tiles that can be entered; cheaper long-distance travel.
 - [[art-style]] — Style guide: Witchbrook-like proportions, Eastward-like lighting; 64x64, 4 directions; Pixellab prompt prefix.

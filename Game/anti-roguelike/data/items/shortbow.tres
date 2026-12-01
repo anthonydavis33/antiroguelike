@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://art/items/shortbow_icon.png" id="3_icon"]
+[ext_resource type="Texture2D" path="res://art/items/shortbow_held.png" id="2_held"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("3_icon")
+held_texture = ExtResource("2_held")
+held_offset = Vector2(-3, -12)
+display_name = "shortbow"
+description = "A plain hunting bow. Equip it, then F to shoot."
+slot = &"main_hand"
+color = Color(0.6, 0.4, 0.2, 1)
+shot_range = 5
+shot_damage = 2
+shot_type = &"piercing"

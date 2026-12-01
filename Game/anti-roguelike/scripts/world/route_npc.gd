@@ -166,6 +166,20 @@ func _turn_as_planned(step: int) -> void:
 	queue_redraw()
 
 
+## Shot or struck from afar: a hostile NPC knows where the player is and comes for them.
+func provoke(player_cell: Vector2i, step: int) -> void:
+	if not hostile or hunter or dead or stats == null or not stats.can_attack():
+		return
+	if state == State.FOLLOW:
+		left_cell = cell
+		left_route_step = step - delay
+		overlay.alert()
+	state = State.CHASE
+	lost_steps = 0
+	last_seen = player_cell
+	face_toward(player_cell)
+
+
 ## Chasing, attacking or walking back. Returns false when it's just on its route.
 func _fight_turn(step: int, player_cell: Vector2i, animate: bool) -> bool:
 	var sees := world.can_see(self, player_cell)

@@ -73,6 +73,10 @@ var quest_hud: QuestHud
 var demons: DemonSpawner
 ## The player's inventory and equipment.
 var inventory: Inventory
+## Aiming bows and spells (F / C).
+var aim: AimMode
+## Steps between each point of mana coming back. Placeholder.
+const MANA_REGEN_STEPS := 5
 var _travelling := false
 
 
@@ -110,6 +114,15 @@ func _ready() -> void:
 			if combat_hud:
 				# Max HP and HP change with equipment and potions.
 				inventory.changed.connect(combat_hud.refresh)
+			if DayState.player_mana >= 0:
+				player.mana = mini(DayState.player_mana, player.stats.max_mana_total())
+			else:
+				player.mana = player.stats.max_mana_total()
+			if steps_per_action == 1:  # not on the world map
+				aim = AimMode.new()
+				aim.name = "AimMode"
+				aim.turn_manager = self
+				player.get_parent().add_child.call_deferred(aim)
 			var screen := InventoryScreen.new()
 			screen.name = "InventoryScreen"
 			screen.inventory = inventory
@@ -173,6 +186,7 @@ func travel(scene_path: String, arrival: StringName) -> void:
 		player.input_enabled = false
 		if player.stats:
 			DayState.player_hp = player.hp
+			DayState.player_mana = player.mana
 	DayState.step = step
 	DayState.arrival = arrival
 	for npc in npcs():
@@ -273,6 +287,11 @@ func advance(cost: int = 1) -> void:
 			break
 		_observe()
 		_follow_the_front()
+		if player and player.stats and step % MANA_REGEN_STEPS == 0 and player.mana < player.stats.max_mana_total():
+			player.mana += 1
+			DayState.player_mana = player.mana
+			if combat_hud:
+				combat_hud.refresh()
 		if not catastrophe_happened and step >= step_budget:
 			catastrophe_happened = true
 			catastrophe_started.emit()
@@ -336,34 +355,153 @@ func player_attack(target: Vector2i) -> void:
 	elif npc.stats == null:
 		combat_message.emit("You can't hurt %s." % _the(npc))
 	else:
-		var r := Combat.resolve(player.stats, npc.stats)
-		var kind := npc.stats.kind
-		LoopState.learn(kind, "hp")
-		var what := _the(npc)
-		if r.dodged:
-			combat_message.emit("%s dodges your %s." % [_cap(what), player.stats.attack_name])
-			_float(npc.global_position, "dodge", Color(0.8, 0.85, 1.0))
-		else:
-			LoopState.learn(kind, "defense")
-			var extra := ""
-			if r.note == "vulnerable":
-				LoopState.learn(kind, "weak", r.type)
-				extra = " Weak to %s!" % r.type
-			elif r.note == "immune":
-				LoopState.learn(kind, "immune", r.type)
-				extra = " Immune to %s." % r.type
-			var crit := "Critical! " if r.crit else ""
-			combat_message.emit("%sYou hit %s with your %s for %d.%s" % [crit, what, player.stats.attack_name, r.damage, extra])
-			_float(npc.global_position, ("%d!" if r.crit else "%d") % r.damage, Color(1, 0.9, 0.4) if r.crit else Color.WHITE)
-		if npc.take_hit(r):
-			DayState.dead[_npc_key(npc)] = true
-			DayState.npc_hp.erase(_npc_key(npc))
-			_forget_follower(npc.npc_id)
-			combat_message.emit("%s falls." % _cap(what))
-			_drop_loot(npc, true)
-		elif not npc.hostile and not r.dodged:
-			combat_message.emit("%s cries out in pain." % _cap(what))
+		_player_hits(npc, player.stats, "your " + player.stats.attack_name)
 	player.spend_attack(target - player.cell)
+
+
+## The player hits [param npc] with [param attack] (their stats, or a shot's), called
+## [param with_what] in messages ("your fists", "your Firebolt"). What the player
+## learns about the enemy, the messages, and death and loot are the same for every
+## kind of attack.
+func _player_hits(npc: RouteNPC, attack: CombatStats, with_what: String) -> void:
+	var r := Combat.resolve(attack, npc.stats)
+	var kind := npc.stats.kind
+	LoopState.learn(kind, "hp")
+	var what := _the(npc)
+	if r.dodged:
+		combat_message.emit("%s dodges %s." % [_cap(what), with_what])
+		_float(npc.global_position, "dodge", Color(0.8, 0.85, 1.0))
+	else:
+		LoopState.learn(kind, "defense")
+		var extra := ""
+		if r.note == "vulnerable":
+			LoopState.learn(kind, "weak", r.type)
+			extra = " Weak to %s!" % r.type
+		elif r.note == "immune":
+			LoopState.learn(kind, "immune", r.type)
+			extra = " Immune to %s." % r.type
+		var crit := "Critical! " if r.crit else ""
+		combat_message.emit("%sYou hit %s with %s for %d.%s" % [crit, what, with_what, r.damage, extra])
+		_float(npc.global_position, ("%d!" if r.crit else "%d") % r.damage, Color(1, 0.9, 0.4) if r.crit else Color.WHITE)
+	if npc.take_hit(r):
+		DayState.dead[_npc_key(npc)] = true
+		DayState.npc_hp.erase(_npc_key(npc))
+		_forget_follower(npc.npc_id)
+		combat_message.emit("%s falls." % _cap(what))
+		_drop_loot(npc, true)
+	elif not npc.hostile and not r.dodged:
+		combat_message.emit("%s cries out in pain." % _cap(what))
+
+
+# --- Bows and spells (wiki: combat; GDD: Ranged and Magic) --------------------------
+
+## Aim the equipped bow (F). False if there's none.
+func aim_bow() -> bool:
+	if aim == null:
+		return false
+	var bow := ItemData.find(inventory.equipped_in(&"main_hand")) if inventory else null
+	if bow == null or not bow.is_ranged():
+		combat_message.emit("You have no bow in hand.")
+		return false
+	return aim.start(bow.shot())
+
+
+## Aim a spell learned today (C). False if none.
+func aim_spell() -> bool:
+	if aim == null:
+		return false
+	var first := next_spell("")
+	if first.is_empty():
+		combat_message.emit("You don't know any spells.")
+		return false
+	return aim.start(first)
+
+
+## The shot of the spell learned after [param after] (or the first), or {}.
+func next_spell(after: String) -> Dictionary:
+	var ids: Array = DayState.spells.keys()
+	if ids.is_empty():
+		return {}
+	var i := (ids.find(after) + 1) % ids.size()
+	var sp := SpellData.find(str(ids[i]))
+	return sp.shot(str(ids[i])) if sp else {}
+
+
+## Where a shot at [param target] would go: {cells (it passes through), end (where it
+## stops), hit (the creature it hits, or null), blocked, in_reach, text}.
+func shot_preview(target: Vector2i, shot: Dictionary) -> Dictionary:
+	var out := {"cells": [], "end": player.cell, "hit": null, "blocked": false, "in_reach": true, "text": ""}
+	if target == player.cell:
+		out.text = "Pick a target"
+		out.in_reach = false
+		return out
+	var pts := _line(player.cell, target)
+	var reach := int(shot.get("range", 1))
+	for i in range(1, pts.size()):
+		var c := pts[i]
+		var d := c - player.cell
+		if maxi(absi(d.x), absi(d.y)) > reach:
+			out.in_reach = false
+			out.text = "Out of range (%d)" % reach
+			return out
+		if _sight_blocked_between(pts[i - 1], c) or _blocks_sight(c) or (player.bounds.size != Vector2i.ZERO and not player.bounds.has_point(c)):
+			out.blocked = true
+			out.text = "Blocked"
+			return out
+		out.cells.append(c)
+		out.end = c
+		var npc := npc_at(c)
+		if npc and not npc.following:
+			out.hit = npc
+			if c != target:
+				out.text = "Will hit %s first" % _the(npc)
+			else:
+				out.text = "Will hit %s" % _the(npc)
+			if npc.stats and LoopState.knows_stat(npc.stats.kind, "hp"):
+				out.text += " (%d / %d HP)" % [npc.hp, npc.stats.max_hp]
+			return out
+	out.text = "Nothing there"
+	return out
+
+
+## Shoot [param shot] at [param target]: costs 1 step (and its mana), flies in a
+## straight line and hits the first creature in the way. Damage is the shot's plus
+## agility (bows) or intelligence (spells). An enemy that's shot comes for the player.
+## False if the player can't act or hasn't the mana.
+func player_shoot(target: Vector2i, shot: Dictionary) -> bool:
+	if is_over or player == null or player.stats == null or player.moving or target == player.cell:
+		return false
+	var cost := int(shot.get("mana", 0))
+	if cost > player.mana:
+		combat_message.emit("Not enough mana.")
+		return false
+	player.mana -= cost
+	DayState.player_mana = player.mana
+	if shot.has("scroll"):
+		inventory.take(str(shot.scroll))
+	var pv := shot_preview(target, shot)
+	var dir := target - player.cell
+	var facing := Vector2i(signi(dir.x), 0) if absi(dir.x) >= absi(dir.y) else Vector2i(0, signi(dir.y))
+	Projectile.launch(player.get_parent(), player.cell_to_position(player.cell), player.cell_to_position(pv.end), shot)
+	var npc: RouteNPC = pv.hit
+	if npc == null:
+		combat_message.emit("Your %s %s." % [shot.name, "hits the wall" if pv.blocked else "flies wide"])
+	elif npc.stats == null:
+		combat_message.emit("Your %s can't hurt %s." % [shot.name, _the(npc)])
+	else:
+		var s: CombatStats = player.stats.duplicate()
+		s.attack_name = str(shot.name)
+		s.attack_damage = int(shot.damage)
+		s.damage_type = StringName(shot.type)
+		s.finesse = shot.get("stat") == &"agility"
+		s.magic = shot.get("stat") == &"intelligence"
+		_player_hits(npc, s, "your " + str(shot.name))
+		if not npc.dead:
+			npc.provoke(player.cell, step)
+	player.spend_shot(facing)
+	if combat_hud:
+		combat_hud.refresh()
+	return true
 
 
 ## [param npc] attacks the player (it is next to them).
@@ -454,6 +592,16 @@ func _ground() -> Array:
 
 ## Put back the items lying here today (after leaving and coming back).
 func _lay_out_ground_items() -> void:
+	var scene := get_parent().scene_file_path if get_parent() else ""
+	if not DayState.seeded.has(scene):
+		# First visit today: the items placed in this area (ItemSpot) are lying there.
+		DayState.seeded[scene] = true
+		for spot in get_tree().get_nodes_in_group(ItemSpot.GROUP):
+			var contents := []
+			for id in spot.items:
+				contents.append([str(id), int(spot.items[id])])
+			if not contents.is_empty():
+				_ground().append({"cell": spot.cell(), "items": contents})
 	for e: Dictionary in _ground():
 		_add_pickup(e.cell, e.items)
 

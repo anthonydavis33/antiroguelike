@@ -113,16 +113,46 @@ func use(id: String) -> bool:
 	var item := ItemData.find(id)
 	if item == null or not item.is_usable() or count(id) == 0:
 		return false
+	if item.casts_spell != &"":
+		# A scroll: aim its spell; reading it (the shot) costs the step, and uses it up.
+		var sp := SpellData.find(str(item.casts_spell))
+		if sp == null or turn_manager == null or turn_manager.aim == null:
+			return false
+		var shot := sp.shot(str(item.casts_spell), true)
+		shot["scroll"] = id
+		return turn_manager.aim.start(shot)
+	if item.teaches_spell != &"":
+		var spell := SpellData.find(str(item.teaches_spell))
+		if spell == null:
+			return false
+		if DayState.spells.has(str(item.teaches_spell)):
+			_say("You already know %s." % spell.display_name)
+			return false
+		if not _spend_step():
+			return false
+		DayState.spells[str(item.teaches_spell)] = true
+		_say("You learn %s (%d mana). C to cast it." % [spell.display_name, spell.mana])
+		changed.emit()
+		return true
 	if item.heal > 0 and player.hp >= player.stats.max_hp:
 		_say("You're not hurt.")
+		return false
+	if item.heal == 0 and item.restore_mana > 0 and player.mana >= player.stats.max_mana_total():
+		_say("Your mana is full.")
 		return false
 	if not _spend_step():
 		return false
 	var before := player.hp
+	var mana_before := player.mana
 	player.hp = mini(player.stats.max_hp, player.hp + item.heal)
+	player.mana = mini(player.stats.max_mana_total(), player.mana + item.restore_mana)
 	DayState.player_hp = player.hp
+	DayState.player_mana = player.mana
 	take(id)
-	_say("You drink the %s and heal %d." % [item.display_name, player.hp - before])
+	if item.heal > 0:
+		_say("You drink the %s and heal %d." % [item.display_name, player.hp - before])
+	else:
+		_say("You drink the %s: +%d mana." % [item.display_name, player.mana - mana_before])
 	return true
 
 
@@ -136,6 +166,7 @@ func apply() -> void:
 		if item == null:
 			continue
 		for k: String in ["max_hp", "defense", "dodge", "crit", "strength", "agility", "intelligence", "luck"]:
+			# (max_hp only here; mana comes from intelligence.)
 			s.set(k, int(s.get(k)) + int(item.get(k)))
 		if item.is_weapon:
 			s.attack_name = item.attack_name
@@ -144,6 +175,7 @@ func apply() -> void:
 			s.finesse = item.finesse
 	player.stats = s
 	player.hp = mini(player.hp, s.max_hp)
+	player.mana = mini(player.mana, s.max_mana_total())
 	_show_on_sprite()
 
 

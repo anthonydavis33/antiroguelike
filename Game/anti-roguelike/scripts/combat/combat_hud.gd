@@ -41,6 +41,8 @@ func refresh() -> void:
 		return
 	var p := turn_manager.player
 	_hp.text = "HP %d / %d" % [p.hp, p.stats.max_hp]
+	if p.stats.max_mana_total() > 0:
+		_hp.text += "    Mana %d / %d" % [p.mana, p.stats.max_mana_total()]
 	_hp.modulate = Color(1, 0.55, 0.5) if p.hp * 3 <= p.stats.max_hp else Color.WHITE
 
 

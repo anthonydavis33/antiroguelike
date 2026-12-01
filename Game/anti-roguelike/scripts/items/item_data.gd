@@ -34,6 +34,12 @@ const SLOTS: Array[StringName] = [&"main_hand", &"head", &"chest", &"hands", &"l
 ## Where the held texture hangs from the hand point.
 @export var held_offset := Vector2(-3, -15)
 
+@export_group("Ranged weapon (main_hand)")
+## Cells a bow reaches when fired (F). 0 = not a ranged weapon.
+@export var shot_range := 0
+@export var shot_damage := 0
+@export var shot_type: StringName = &"piercing"
+
 @export_group("Bonuses while equipped")
 @export var max_hp := 0
 @export var defense := 0
@@ -53,6 +59,12 @@ const SLOTS: Array[StringName] = [&"main_hand", &"head", &"chest", &"hands", &"l
 @export_group("Use")
 ## Hit points restored when used (drunk). 0 = it can't be used.
 @export var heal := 0
+## Mana restored when used.
+@export var restore_mana := 0
+## Reading it teaches this spell for the day (data/spells id). The book is kept.
+@export var teaches_spell: StringName = &""
+## Reading it casts this spell once, without mana; then the scroll is gone.
+@export var casts_spell: StringName = &""
 
 static var _cache := {}
 
@@ -80,8 +92,17 @@ static func name_of(id: String) -> String:
 static func describe_count(id: String, count: int) -> String:
 	var n := name_of(id)
 	if count != 1:
-		return "%d %s" % [count, n]
+		return "%d %s" % [count, plural(n)]
 	return ("an " if n.substr(0, 1).to_lower() in ["a", "e", "i", "o", "u"] else "a ") + n
+
+
+## "scrolls of frost shard", "healing potions"; "gold" stays "gold".
+static func plural(n: String) -> String:
+	if n == "gold" or n.ends_with("s"):
+		return n
+	var parts := n.split(" of ", true, 1)
+	parts[0] = parts[0] + "s"
+	return " of ".join(parts)
 
 
 func is_equippable() -> bool:
@@ -89,7 +110,19 @@ func is_equippable() -> bool:
 
 
 func is_usable() -> bool:
-	return heal > 0
+	return heal > 0 or restore_mana > 0 or teaches_spell != &"" or casts_spell != &""
+
+
+func is_ranged() -> bool:
+	return shot_range > 0
+
+
+## The shot this bow makes (see TurnManager.player_shoot).
+func shot() -> Dictionary:
+	return {
+		"name": display_name, "damage": shot_damage, "type": shot_type, "stat": &"agility",
+		"range": shot_range, "mana": 0, "look": &"arrow", "color": Color(0.9, 0.85, 0.7),
+	}
 
 
 ## One line of what it does: "3 bludgeoning", "+1 defence", "heals 8".
@@ -97,12 +130,20 @@ func summary() -> String:
 	var parts: Array[String] = []
 	if is_weapon:
 		parts.append("%d %s%s" % [attack_damage, damage_type, ", finesse" if finesse else ""])
+	if is_ranged():
+		parts.append("shoots %d %s, range %d" % [shot_damage, shot_type, shot_range])
 	for k: String in ["max_hp", "defense", "dodge", "crit", "strength", "agility", "intelligence", "luck"]:
 		var v: int = get(k)
 		if v != 0:
 			parts.append("%+d %s" % [v, {"max_hp": "max HP", "defense": "defence"}.get(k, k)])
 	if heal > 0:
 		parts.append("heals %d" % heal)
+	if restore_mana > 0:
+		parts.append("restores %d mana" % restore_mana)
+	for sid: StringName in [teaches_spell, casts_spell]:
+		var sp := SpellData.find(str(sid)) if sid != &"" else null
+		if sp:
+			parts.append("%s %s: %d %s, range %d%s" % ["teaches" if sid == teaches_spell else "casts", sp.display_name, sp.damage, sp.damage_type, sp.range, (", %d mana" % sp.mana) if sid == teaches_spell else ""])
 	return ", ".join(parts)
 
 

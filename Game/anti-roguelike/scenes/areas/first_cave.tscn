@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://scripts/world/area_exit.gd" id="25_hpyxp"]
 [ext_resource type="Resource" path="res://data/combat/skeleton.tres" id="90_skel"]
 [ext_resource type="Resource" path="res://data/combat/trinas_dog.tres" id="91_dog"]
+[ext_resource type="Script" path="res://scripts/items/item_spot.gd" id="95_itemspot"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_nxy8y"]
 resource_local_to_scene = true
@@ -248,7 +249,7 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = 12.0
 offset_bottom = 8.0
-text = "WASD / arrows: move    Space: wait    E: talk    I: inventory    K: skip 10 steps (debug)    Yellow arrows: to the world map"
+text = "WASD / arrows: move    Space: wait    E: talk    I: inventory    F: shoot    C: cast    K: skip 10 steps (debug)    Yellow arrows: to the world map"
 
 [node name="LoopHud" type="CanvasLayer" parent="." unique_id=1234885426 node_paths=PackedStringArray("turn_manager", "world_tint")]
 layer = 2
@@ -290,5 +291,13 @@ turn_manager = NodePath("../TurnManager")
 cells = Rect2i(7, 12, 3, 1)
 arrive_cell = Vector2i(8, 12)
 target_arrival = &"first_cave"
+
+[node name="CaveSpellbook" type="Node2D" parent="."]
+position = Vector2(672, 544)
+script = ExtResource("95_itemspot")
+items = {
+"book-of-firebolt": 1,
+"scroll-of-frost-shard": 2
+}
 
 [editable path="Actors/Seth"]

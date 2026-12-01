@@ -7,6 +7,7 @@ script = ExtResource("1_stats")
 kind = &"seth"
 named = true
 max_hp = 20
+max_mana = 6
 defense = 0
 dodge = 5
 crit = 5

@@ -71,7 +71,7 @@ func _day_one() -> void:
 	_check(seth.cell == where, "Seth steps onto the loot")
 	_check(inv.count("bone-club") == 1, "and picks up the bone club")
 	_check(tm.step == step + 1, "for the cost of the move only (%d -> %d)" % [step, tm.step])
-	_check(_pickups_at(where) == 0 and tm._ground().is_empty(), "it's gone from the ground")
+	_check(_pickups_at(where) == 0 and not tm._ground().any(func(e: Dictionary) -> bool: return e.cell == where), "it's gone from the ground")
 	_check(log.any(func(t: String) -> bool: return t.contains("You pick up a bone club")), "and the log says so")
 
 	# Equip it: 1 step, and it's his weapon now (the torch leaves his hand).
@@ -152,7 +152,7 @@ func _next_loop() -> void:
 	var tm: TurnManager = scene.get_node("TurnManager")
 	var inv := tm.inventory
 	_check(inv.items() == [["torch", 1]], "a new day: only the torch again (%s)" % str(inv.items()))
-	_check(tm._ground().is_empty() and _pickups_at(Vector2i(-1, -1)) == 0 and get_nodes_in_group_count() == 0, "no loot lying around")
+	_check(tm._ground().size() == 1 and get_nodes_in_group_count() == 1, "no loot lying around, only the items placed in the cave (%d)" % tm._ground().size())
 	var skel: RouteNPC = scene.get_node("Actors/Skeleton1")
 	_check(not skel.dead, "the skeleton is back")
 	_check(LoopState.known_loot.get(tm._npc_key(skel), {}).has("bone-club"), "and Seth knows it drops a bone club (shown over it)")

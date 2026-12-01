@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SpellData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/spell_data.gd" id="1_spell"]
+
+[resource]
+script = ExtResource("1_spell")
+display_name = "Firebolt"
+description = "A spitting bolt of flame."
+mana = 3
+damage = 4
+damage_type = &"fire"
+range = 5
+color = Color(1, 0.5, 0.15, 1)

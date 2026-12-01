@@ -14,6 +14,12 @@ static var step := 0
 static var arrival: StringName = &""
 ## The player's hit points today. -1 = full (not hurt yet).
 static var player_hp := -1
+## The player's mana today. -1 = full.
+static var player_mana := -1
+## Spells learned today (from spellbooks): {spell id: true}.
+static var spells := {}
+## Areas whose placed items (ItemSpot) have been laid out today: {scene path: true}.
+static var seeded := {}
 ## Hit points of hurt NPCs today, by key (see npc_key). Missing = full.
 static var npc_hp := {}
 ## NPCs killed today, by key. They stay dead if the player leaves and comes back.
@@ -60,6 +66,9 @@ static func reset() -> void:
 	step = 0
 	arrival = &""
 	player_hp = -1
+	player_mana = -1
+	spells.clear()
+	seeded.clear()
 	npc_hp.clear()
 	dead.clear()
 	for d in [heard, chosen, met, talked, flags, quests, items, equipped, ground, moods, once]:
