@@ -1,10 +1,13 @@
 class_name NpcOverlay
 extends Node2D
-## Drawn above an NPC: a health bar once it's hurt or fighting, and a "!" when it
-## spots the player ("?" when it loses them). Placeholder visuals.
+## Drawn above an NPC: a health bar once it's hurt or fighting, a "!" when it
+## spots the player ("?" when it loses them), and, once the player has seen it die
+## in an earlier loop, small icons of what it drops (LoopState.known_loot).
+## Placeholder visuals.
 
 const BAR_SIZE := Vector2(40, 5)
 const HEAD_Y := -62.0
+const LOOT_ICON := 16.0
 
 var _mark := ""
 var _mark_tween: Tween
@@ -46,7 +49,9 @@ func _draw() -> void:
 		draw_string_outline(font, Vector2(-5, HEAD_Y - 12), _mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 6, Color(0.1, 0.08, 0.1))
 		draw_string(font, Vector2(-5, HEAD_Y - 12), _mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, col)
 	var fighting := npc.state != RouteNPC.State.FOLLOW
-	if npc.hp >= npc.stats.max_hp and not fighting:
+	var bar := npc.hp < npc.stats.max_hp or fighting
+	_draw_known_loot(npc, bar)
+	if not bar:
 		return
 	var r := Rect2(Vector2(-BAR_SIZE.x / 2.0, HEAD_Y), BAR_SIZE)
 	draw_rect(r.grow(1.0), Color(0.1, 0.08, 0.1))
@@ -57,3 +62,19 @@ func _draw() -> void:
 		# Hit points not learned yet: an unknown bar.
 		draw_rect(r, Color(0.35, 0.35, 0.4))
 		draw_string(font, r.position + Vector2(r.size.x / 2.0 - 3, -2), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+
+
+## What it drops, if the player has seen it drop in an earlier loop.
+func _draw_known_loot(npc: RouteNPC, above_bar: bool) -> void:
+	if npc.world == null or npc.loot.is_empty():
+		return
+	var known: Dictionary = LoopState.known_loot.get(npc.world._npc_key(npc), {})
+	if known.is_empty():
+		return
+	# Centred over the head: where the health bar goes, or just above it when it shows.
+	var x := -(known.size() * (LOOT_ICON + 2) - 2) / 2.0
+	var y := HEAD_Y - LOOT_ICON - 3.0 if above_bar else HEAD_Y - LOOT_ICON / 2.0
+	draw_rect(Rect2(Vector2(x - 2, y - 2), Vector2(known.size() * (LOOT_ICON + 2) + 2, LOOT_ICON + 4)), Color(0.1, 0.08, 0.1, 0.7))
+	for id in known:
+		ItemData.draw_icon(self, str(id), Rect2(Vector2(x, y), Vector2(LOOT_ICON, LOOT_ICON)))
+		x += LOOT_ICON + 2

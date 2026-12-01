@@ -1,0 +1,175 @@
+class_name Inventory
+extends Node
+## The player's inventory and equipment (wiki: inventory-and-equipment). The TurnManager
+## makes one for the player. What's carried and equipped lives in DayState, so it
+## crosses areas within the day and resets with the loop.
+##
+## Equipping costs 1 step; unequipping is free; using an item (drinking a potion)
+## costs 1 step (GDD: Steps). Picking up is part of the move onto the item.
+## Equipped items change the player's combat stats: their bonuses are added to the
+## base stats, and a weapon replaces the player's attack (fists).
+
+signal changed
+
+## The starting kit, given once a day: {item id: equip it}.
+const STARTING_KIT := {"torch": true}
+
+var player: GridPlayer
+var turn_manager: TurnManager
+## The player's own stats, before equipment.
+var base_stats: CombatStats
+
+
+func _ready() -> void:
+	if player == null:
+		return
+	base_stats = player.stats
+	var gear := _gear()
+	if gear:
+		gear.prototype_keys = false
+	if not DayState.kit_given:
+		DayState.kit_given = true
+		for id: String in STARTING_KIT:
+			give(id)
+			if STARTING_KIT[id]:
+				var item := ItemData.find(id)
+				if item:
+					DayState.equipped[item.slot] = id
+	apply()
+
+
+## How many of [param id] the player carries (equipped ones included).
+func count(id: String) -> int:
+	return int(DayState.items.get(id, 0))
+
+
+## Carried items as [[id, count]], in the order they were picked up.
+func items() -> Array:
+	var out := []
+	for id: String in DayState.items:
+		out.append([id, int(DayState.items[id])])
+	return out
+
+
+func give(id: String, n := 1) -> void:
+	if n <= 0:
+		return
+	DayState.items[id] = count(id) + n
+	changed.emit()
+
+
+## Take [param n] of [param id] away. Unequips it if the last one goes.
+func take(id: String, n := 1) -> void:
+	var left := maxi(0, count(id) - n)
+	if left == 0:
+		DayState.items.erase(id)
+		for s: StringName in DayState.equipped.keys():
+			if DayState.equipped[s] == id:
+				DayState.equipped.erase(s)
+		apply()
+	else:
+		DayState.items[id] = left
+	changed.emit()
+
+
+## The item id in [param slot], or "".
+func equipped_in(slot: StringName) -> String:
+	return str(DayState.equipped.get(slot, ""))
+
+
+func is_equipped(id: String) -> bool:
+	return DayState.equipped.values().has(id)
+
+
+## Equip [param id] (costs a step). False if it can't be equipped or the player can't
+## act right now.
+func equip(id: String) -> bool:
+	var item := ItemData.find(id)
+	if item == null or not item.is_equippable() or count(id) == 0 or is_equipped(id):
+		return false
+	if not _spend_step():
+		return false
+	DayState.equipped[item.slot] = id
+	apply()
+	_say("You equip the %s." % item.display_name)
+	changed.emit()
+	return true
+
+
+## Take off whatever is in [param slot] (free).
+func unequip(slot: StringName) -> bool:
+	if not DayState.equipped.has(slot):
+		return false
+	var id := equipped_in(slot)
+	DayState.equipped.erase(slot)
+	apply()
+	_say("You take off the %s." % ItemData.name_of(id))
+	changed.emit()
+	return true
+
+
+## Use (drink) [param id] (costs a step). False if it can't be used now.
+func use(id: String) -> bool:
+	var item := ItemData.find(id)
+	if item == null or not item.is_usable() or count(id) == 0:
+		return false
+	if item.heal > 0 and player.hp >= player.stats.max_hp:
+		_say("You're not hurt.")
+		return false
+	if not _spend_step():
+		return false
+	var before := player.hp
+	player.hp = mini(player.stats.max_hp, player.hp + item.heal)
+	DayState.player_hp = player.hp
+	take(id)
+	_say("You drink the %s and heal %d." % [item.display_name, player.hp - before])
+	return true
+
+
+## Rebuild the player's stats and look from what's equipped.
+func apply() -> void:
+	if base_stats == null:
+		return
+	var s: CombatStats = base_stats.duplicate()
+	for slot: StringName in DayState.equipped:
+		var item := ItemData.find(str(DayState.equipped[slot]))
+		if item == null:
+			continue
+		for k: String in ["max_hp", "defense", "dodge", "crit", "strength", "agility", "intelligence", "luck"]:
+			s.set(k, int(s.get(k)) + int(item.get(k)))
+		if item.is_weapon:
+			s.attack_name = item.attack_name
+			s.attack_damage = item.attack_damage
+			s.damage_type = item.damage_type
+			s.finesse = item.finesse
+	player.stats = s
+	player.hp = mini(player.hp, s.max_hp)
+	_show_on_sprite()
+
+
+func _show_on_sprite() -> void:
+	var gear := _gear()
+	if gear == null:
+		return
+	var hands := ItemData.find(equipped_in(&"hands"))
+	if hands and hands.tone_mid.a > 0.0:
+		gear.set_glove_tones({"dark": hands.tone_dark, "mid": hands.tone_mid, "light": hands.tone_light})
+	else:
+		gear.set_glove_tones({})
+	var held := ItemData.find(equipped_in(&"main_hand"))
+	gear.set_held(held.held_texture if held else null, held.held_offset if held else Vector2.ZERO)
+
+
+func _gear() -> CharacterGear:
+	return player.get_node_or_null("Gear") as CharacterGear if player else null
+
+
+func _spend_step() -> bool:
+	if turn_manager and turn_manager.is_over:
+		return false
+	return player.try_wait()
+
+
+func _say(text: String) -> void:
+	if turn_manager:
+		turn_manager.combat_message.emit(text)

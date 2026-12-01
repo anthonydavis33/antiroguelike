@@ -60,6 +60,7 @@ route = ExtResource("8_route_t")
 [node name="TurnManager" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("4_turns")
 player = NodePath("../Actors/Seth")
+use_inventory = false
 
 [node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("gear")]
 script = ExtResource("3_hud")

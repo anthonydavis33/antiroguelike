@@ -69,7 +69,7 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = 12.0
 offset_bottom = 8.0
-text = "WASD / arrows: move one tile (10 steps)    E / Enter: enter the tile    K: skip 10 steps (debug)"
+text = "WASD / arrows: move one tile (10 steps)    E / Enter: enter the tile    I: inventory    K: skip 10 steps (debug)"
 
 [node name="LoopHud" type="CanvasLayer" parent="." unique_id=453410101 node_paths=PackedStringArray("turn_manager", "world_tint")]
 layer = 2

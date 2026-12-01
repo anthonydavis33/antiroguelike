@@ -31,6 +31,9 @@ static var flags := {}
 static var quests_done := {}
 ## Areas visited (wiki location ids, e.g. first-cave).
 static var visited := {}
+## What each character drops when it dies, once the player has seen it drop
+## (GDD: on loop 2 you see what they drop): {DayState npc key: {item id: count}}.
+static var known_loot := {}
 
 
 ## The step meter is hidden until the second loop (see the wiki's time-loop page).
@@ -82,5 +85,5 @@ static func reset() -> void:
 	known_paths.clear()
 	seen_this_loop.clear()
 	known_stats.clear()
-	for d in [heard, chosen, facts, met, flags, quests_done, visited]:
+	for d in [heard, chosen, facts, met, flags, quests_done, visited, known_loot]:
 		d.clear()

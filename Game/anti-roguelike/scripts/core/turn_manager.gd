@@ -57,6 +57,9 @@ const HUNT_SEARCH_LIMIT := 4000
 @export var steps_per_action := 1
 ## Where the player wakes up when the day restarts. Empty = the project's main scene.
 @export_file("*.tscn") var wake_scene := ""
+## Give the player an inventory here (I / Tab). Off in the old sandbox, where the
+## G / H gear prototype keys still work.
+@export var use_inventory := true
 ## The wiki location this area is (e.g. "first-cave"), for "seen [[first-cave]]" in dialogue.
 @export var location_id := ""
 
@@ -68,6 +71,8 @@ var dialogue: DialogueBox
 var quest_hud: QuestHud
 ## Spawns the demons after the catastrophe (not on the world map).
 var demons: DemonSpawner
+## The player's inventory and equipment.
+var inventory: Inventory
 var _travelling := false
 
 
@@ -96,6 +101,19 @@ func _ready() -> void:
 		quest_hud.name = "QuestHud"
 		add_child(quest_hud)
 		quests_changed.connect(quest_hud.refresh)
+		if player.stats and use_inventory:
+			inventory = Inventory.new()
+			inventory.name = "Inventory"
+			inventory.player = player
+			inventory.turn_manager = self
+			add_child(inventory)
+			if combat_hud:
+				# Max HP and HP change with equipment and potions.
+				inventory.changed.connect(combat_hud.refresh)
+			var screen := InventoryScreen.new()
+			screen.name = "InventoryScreen"
+			screen.inventory = inventory
+			add_child(screen)
 		if steps_per_action == 1:
 			demons = DemonSpawner.new()
 			demons.name = "DemonSpawner"
@@ -108,12 +126,15 @@ func _ready() -> void:
 	for npc in npcs():
 		npc.world = self
 		npc.place_at_step(step)
+		if npc.overlay:
+			npc.overlay.queue_redraw()  # it can show known loot now that it knows the world
 		var key := _npc_key(npc)
 		if DayState.dead.has(key):
 			npc.die(false)
 		elif DayState.npc_hp.has(key):
 			npc.hp = DayState.npc_hp[key]
 	_spawn_followers.call_deferred()
+	_lay_out_ground_items.call_deferred()
 	_observe()
 	steps_changed.emit(step, steps_left())
 	if step >= step_budget:
@@ -261,7 +282,8 @@ func advance(cost: int = 1) -> void:
 	steps_changed.emit(step, steps_left())
 
 
-func _on_player_acted(_steps_taken: int, _cell: Vector2i) -> void:
+func _on_player_acted(_steps_taken: int, cell: Vector2i) -> void:
+	_pick_up(cell)
 	advance(steps_per_action)
 	_check_forced_dialogue()
 
@@ -338,6 +360,7 @@ func player_attack(target: Vector2i) -> void:
 			DayState.npc_hp.erase(_npc_key(npc))
 			_forget_follower(npc.npc_id)
 			combat_message.emit("%s falls." % _cap(what))
+			_drop_loot(npc, true)
 		elif not npc.hostile and not r.dodged:
 			combat_message.emit("%s cries out in pain." % _cap(what))
 	player.spend_attack(target - player.cell)
@@ -392,6 +415,7 @@ func demon_attack(demon: RouteNPC, target: RouteNPC) -> void:
 		_forget_follower(target.npc_id)
 		if seen:
 			combat_message.emit("%s falls." % _cap(_the(target)))
+		_drop_loot(target, seen)
 		return
 	# Fighters hit back.
 	if target.hostile and not target.hunter and target.stats and target.stats.can_attack() and demon.stats:
@@ -402,6 +426,75 @@ func demon_attack(demon: RouteNPC, target: RouteNPC) -> void:
 			combat_message.emit("%s hits %s for %d." % [_cap(_the(target)), _the(demon), back.damage])
 		if demon.take_hit(back) and seen:
 			combat_message.emit("%s falls." % _cap(_the(demon)))
+
+
+# --- Loot ---------------------------------------------------------------------
+
+## [param npc] died: its loot falls on its cell (the same every loop). If the player
+## saw it, they remember what it drops for the next loops (LoopState.known_loot).
+func _drop_loot(npc: RouteNPC, seen: bool) -> void:
+	if npc.loot.is_empty():
+		return
+	var contents := []
+	for id in npc.loot:
+		contents.append([str(id), int(npc.loot[id])])
+	if seen:
+		LoopState.known_loot[_npc_key(npc)] = npc.loot.duplicate()
+		var names := contents.map(func(e: Array) -> String: return ItemData.describe_count(e[0], e[1]))
+		combat_message.emit("%s drops %s." % [_cap(_the(npc)), _and_list(names)])
+	_ground().append({"cell": npc.cell, "items": contents})
+	_add_pickup(npc.cell, contents)
+
+
+## What lies on the ground in this area today (DayState.ground).
+func _ground() -> Array:
+	var scene := get_parent().scene_file_path if get_parent() else ""
+	return DayState.ground.get_or_add(scene, [])
+
+
+## Put back the items lying here today (after leaving and coming back).
+func _lay_out_ground_items() -> void:
+	for e: Dictionary in _ground():
+		_add_pickup(e.cell, e.items)
+
+
+func _add_pickup(c: Vector2i, contents: Array) -> void:
+	if player == null:
+		return
+	var p := ItemPickup.new()
+	p.name = "Loot"
+	p.cell = c
+	p.contents = contents
+	player.get_parent().add_child(p)
+	p.position = player.cell_to_position(c) - Vector2(0, ItemPickup.LIFT)
+
+
+## The player stepped onto [param c]: pick up whatever lies there.
+func _pick_up(c: Vector2i) -> void:
+	if inventory == null:
+		return
+	var ground := _ground()
+	for i in range(ground.size() - 1, -1, -1):
+		var e: Dictionary = ground[i]
+		if e.cell != c:
+			continue
+		var names := []
+		for it: Array in e.items:
+			inventory.give(it[0], it[1])
+			names.append(ItemData.describe_count(it[0], it[1]))
+		ground.remove_at(i)
+		combat_message.emit("You pick up %s." % _and_list(names))
+	for p in get_tree().get_nodes_in_group(ItemPickup.GROUP):
+		if p.cell == c:
+			p.remove_from_group(ItemPickup.GROUP)
+			p.queue_free()
+
+
+## "a, b and c".
+static func _and_list(names: Array) -> String:
+	if names.size() <= 1:
+		return "".join(names)
+	return ", ".join(names.slice(0, names.size() - 1)) + " and " + str(names[-1])
 
 
 ## True if the player can see [param c] (roughly the screen).

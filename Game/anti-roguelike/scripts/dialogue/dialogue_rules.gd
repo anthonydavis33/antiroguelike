@@ -89,8 +89,10 @@ static func _term(term: Dictionary, ctx: Dictionary) -> bool:
 		"hp_half":
 			var st3 := _player_stats(tm)
 			return st3 != null and tm.player.hp * 2 < st3.max_hp
-		"has", "wearing", "holding":
+		"has":
 			return int(DayState.items.get(str(v.get("item", "")), 0)) > 0
+		"wearing", "holding":
+			return DayState.equipped.values().has(str(v.get("item", "")))
 		"has_n":
 			return int(DayState.items.get(str(v.get("item", "")), 0)) >= int(v.get("n", 1))
 		"quest_state":

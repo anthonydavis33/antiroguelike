@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-11-30 — ingest — Inventory, equipment and loot
+- **Base commit:** 5f88b2c
+- **Raw sources:** raw/gdd.md (Scope for a first playable; Equipment; Steps; The Loop), chat 2026-11-30 (build inventory and loot next)
+- **Pages created:** none
+- **Pages updated:** [[inventory-and-equipment]] (built: items, slots, equipping, inventory screen, loot), [[skeleton]] (placeholder loot), [[knowledge-progression]] (known loot), [[seth]] (starts with the torch), [[index]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 1 (Items, slots and loot)
+
 ## 2026-11-30 — ingest — Red demon lands on the world map; post-MVP list
 - **Base commit:** d19c238
 - **Raw sources:** chat 2026-11-30 (tint the tiles the demons have reached red; unique corrupted art later, in a post-MVP pass)

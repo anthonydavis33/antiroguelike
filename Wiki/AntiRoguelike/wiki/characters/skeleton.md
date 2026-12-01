@@ -17,10 +17,12 @@ route_resource: ""
 schedule: []
 vision: {}
 weaknesses: ["bludgeoning"]
-loot: []
+loot: ["bone club (skeleton_1)", "5 gold and leather gloves (skeleton_2)", "healing potion and rusty sword (skeleton_3)"]
 loop_knowledge:
   - unlock: "walking path"
     how: "observe it"
+  - unlock: "what it drops"
+    how: "see it die"
   - unlock: "weakness to bludgeoning"
     how: "hit it with a bludgeoning weapon"
   - unlock: "HP, attack and defence"
@@ -62,6 +64,9 @@ No voice.
 ## Daily route and loop knowledge
 Walks a hand-made path ([[deterministic-world]]); draw it with the Route Editor and link it in `route_resource`. Over loops the player learns its path, its weakness to bludgeoning, HP, attack and defence.
 
+## Loot (placeholder, 2026-11-30)
+Each of the three skeletons in [[first-cave]] drops its own fixed loot, set on it in the scene: Skeleton 1 a bone club, Skeleton 2 5 gold and leather gloves, Skeleton 3 a healing potion and a rusty sword. The bone club is a bludgeoning weapon, which skeletons are weak to. From the next loop, what a skeleton drops shows over it once Seth has seen it die ([[inventory-and-equipment]]).
+
 ## Art notes
 Mostly bones, maybe some tattered clothing. Variety comes from colour variations and a few swappable parts, so skeletons can look different from each other ([[modular-characters]]). No `visual_description` written yet.
 - **Sprite (draft — awaiting approval, 2026-11-28):** Pixellab `create_character`, pro, size 64, low top-down, `style_character_id` = Seth (see [[art-style]]), prompt = prefix + `visual_description`. The pitch gives no exact look, so the `visual_description` was written from its art notes ("mostly bones, maybe some tattered clothing"); please confirm or rewrite it.
@@ -71,6 +76,7 @@ Mostly bones, maybe some tattered clothing. Variety comes from colour variations
 - **Attack (draft — awaiting approval, 2026-11-30):** Pixellab skeleton-v3 `cross-punch` (its sprite has no sword), 4 directions, group `78f7cab0-1e6e-4abf-9392-078dcbc0a658`, frames `attack_<dir>_<i>.png` ([[combat]]).
 
 ## Open questions
+- Its loot is a placeholder chosen in Godot (2026-11-30). What should each skeleton really drop?
 - Stats for the melee skeleton (HP, defence, dodge, damage)? Draft numbers above.
 - Vision cone size? (Draft: 90 degrees, 5 cells.)
 - What does it attack with? (Draft: "rusty sword", slashing.) Its sprite has no sword, so the attack animation is a punch for now.

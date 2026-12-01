@@ -30,6 +30,10 @@ signal gear_changed(description: String)
 
 var glove_index := 0
 var item_visible := true
+## The G / H prototype keys. The Inventory turns them off and drives the look itself.
+var prototype_keys := true
+## Glove tones set by the Inventory ({dark, mid, light}), or {} for bare hands.
+var _tones := {}
 
 @onready var player: GridPlayer = get_parent()
 
@@ -43,6 +47,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not prototype_keys:
+		return
 	if event.is_action_pressed(&"cycle_gloves"):
 		cycle_gloves()
 		get_viewport().set_input_as_handled()
@@ -74,12 +80,29 @@ func _spend_equip_step() -> bool:
 	return player.input_enabled and player.try_wait()
 
 
+## Recolour the hands with [param tones] ({dark, mid, light}), or {} for bare hands.
+## Used by the Inventory (no step: it spends its own).
+func set_glove_tones(tones: Dictionary) -> void:
+	_tones = tones
+	_apply_gloves()
+
+
+## Hold [param texture] in the right hand (null = nothing), hung at [param offset].
+func set_held(texture: Texture2D, offset: Vector2) -> void:
+	item_visible = texture != null
+	if held_item:
+		held_item.texture = texture
+		held_item.offset = offset
+		held_item.visible = item_visible
+	_on_frame_shown(player.current_anim, player.facing, player.current_frame)
+
+
 func describe() -> String:
 	return "%s, %s" % [GLOVES[glove_index].name, "holding a torch" if item_visible else "empty-handed"]
 
 
 func _apply_gloves() -> void:
-	var glove: Dictionary = GLOVES[glove_index]
+	var glove: Dictionary = _tones if not _tones.is_empty() else GLOVES[glove_index]
 	for m in _materials():
 		m.set_shader_parameter("recolor_on", glove.has("mid"))
 		if glove.has("mid"):

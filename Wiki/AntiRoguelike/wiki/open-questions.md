@@ -60,6 +60,11 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Question:** It now depends on distance from [[the-maw]] (owner, 2026-11-30), faked from placeholder data: the Maw at world tile (9, -3), 2 steps per tile, demons reach the player 6 steps after their tile and overrun them 10 later (Stillbrook +30/+40, the first cave +22/+32). The owner wants much more time in the finished game. Where is the Maw really, and how fast should the demons spread?
 - **Decision:** _pending_
 
+### Items, slots and loot  (opened 2026-11-30)
+- **Pages:** [[inventory-and-equipment]], [[skeleton]]
+- **Question:** The first items and the skeletons' loot are placeholders chosen in Godot: torch, bone club, rusty sword, leather gloves, healing potion, gold. Weapons go in a new **main hand** slot (the GDD lists no weapon slot); there's one ring and one earring slot for now; picking up is free; there's no size limit. Are these right? Their icons are Pixellab drafts awaiting approval.
+- **Decision:** _pending_
+
 ## Resolved
 
 ### Placeholder rules in the turn core  (opened 2026-11-27, resolved 2026-11-27)

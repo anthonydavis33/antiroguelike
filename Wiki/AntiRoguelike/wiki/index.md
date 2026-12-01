@@ -24,7 +24,7 @@ See also: [[log]] · [[open-questions]] · [[post-mvp]]
 - [[knowledge-progression]] — Progress by learning: patterns, loot, places and dialogue persist across loops.
 - [[deterministic-world]] — No procedural generation; hand-made NPC and enemy routes, fixed loot.
 - [[combat]] — ADOM-style turn-based combat: HP, defence, dodge, crits, damage types, vision cones; melee first.
-- [[inventory-and-equipment]] — Inventory and 11 equipment slots (5 shown on the sprite); everything resets each loop.
+- [[inventory-and-equipment]] — Inventory (I), equipment slots plus main hand, fixed loot picked up by walking over it; everything resets each loop.
 - [[world-map-travel]] — Overworld tiles that can be entered; cheaper long-distance travel.
 - [[art-style]] — Style guide: Witchbrook-like proportions, Eastward-like lighting; 64x64, 4 directions; Pixellab prompt prefix.
 - [[dusk-lighting]] — Normal-mapped light that shifts toward dusk as steps run out.

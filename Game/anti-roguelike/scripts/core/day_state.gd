@@ -30,8 +30,16 @@ static var talked := {}
 static var flags := {}
 ## Quests today: {quest id: {"state": "started"|"done"|"failed", "stage": ""}}.
 static var quests := {}
-## Items carried today: {item name: count}. Placeholder until the inventory exists.
+## Items carried today: {item id: count} (ids are data/items file names, or a quest
+## item such as "trinas-dog"). Equipped items are counted here too.
 static var items := {}
+## What's equipped today: {slot: item id} (ItemData.SLOTS).
+static var equipped := {}
+## Items lying on the ground today, by area: {scene path: [{item, count, cell}]}.
+## Loot stays where it dropped if the player leaves and comes back.
+static var ground := {}
+## True once the player has been given today's starting kit (the torch).
+static var kit_given := false
 ## Moods set by dialogue: {npc id: mood}.
 static var moods := {}
 ## Conversations and lines marked "once" that were used today.
@@ -54,6 +62,7 @@ static func reset() -> void:
 	player_hp = -1
 	npc_hp.clear()
 	dead.clear()
-	for d in [heard, chosen, met, talked, flags, quests, items, moods, once]:
+	for d in [heard, chosen, met, talked, flags, quests, items, equipped, ground, moods, once]:
 		d.clear()
+	kit_given = false
 	followers.clear()

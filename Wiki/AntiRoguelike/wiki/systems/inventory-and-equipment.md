@@ -20,9 +20,9 @@ dependencies:
 parameters:
   visible_slots: [head, chest, hands, legs, feet]
   hidden_slots: [necklace, earring_left, earring_right, ring_left, ring_right, waist]
-godot_notes: "Visible slots use the gear layers in modular-characters."
+godot_notes: "Built 2026-11-30: ItemData (data/items/<id>.tres), Inventory (scripts/items/inventory.gd, state in DayState.items/equipped), InventoryScreen (I / Tab), ItemPickup (loot on the ground, DayState.ground); RouteNPC.loot; LoopState.known_loot."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-30
 ---
 
 # Inventory and Equipment
@@ -53,7 +53,21 @@ Make as little unique equipment as possible and vary it by tinting. More may com
 ## Tuning parameters
 
 ## Implementation notes (Godot)
-Sandbox gear prototype (`scripts/player/character_gear.gd`): putting gloves on or taking the torch out spends 1 step; taking them off is free.
+Built 2026-11-30 (first pass, for the first playable):
+- **Items are data:** one `ItemData` file per kind in `data/items/<id>.tres`; the file name is the id used by inventories, loot and dialogue (`gives bone-club`). Each has a name, description, slot, icon, and bonuses while equipped (max HP, defence, dodge, crit, strength, agility, intelligence, luck). A weapon replaces the attack (fists) with its own damage and type. A potion has `heal`.
+- **Slots:** the 10 from the GDD (one ring and one earring slot for now, not left and right) plus **main hand**, for weapons and the torch. The GDD's list has no weapon slot; see open questions.
+- **Inventory** (`scripts/items/inventory.gd`): what's carried and equipped is kept in `DayState` for the day, so it follows Seth between areas and resets with the loop. Equipping costs 1 step, taking off is free, drinking a potion costs 1 step and is refused at full HP.
+- **Starting kit:** Seth wakes up each day with the **torch** in his main hand (it was always in his hand before). It isn't a weapon: he still fights with his fists until he equips one.
+- **On the sprite:** the main-hand item is drawn in his right hand (torch, bone club, rusty sword); gloves recolour his hands (the earlier glove prototype). Head, chest, legs and feet don't show yet: they need art layers ([[modular-characters]]).
+- **Inventory screen:** **I** or **Tab** opens it (the world waits). Up/down picks an item, **E / Enter** equips it, takes it off or drinks it. It lists what's carried and what's in each slot, the selected item's numbers and description, and Seth's HP, attack, defence and dodge. Placeholder look, drawn in code.
+- **Loot:** see [[combat]] and [[knowledge-progression]]. A character's `loot` is fixed per character in its scene (`RouteNPC.loot`). It falls on its cell when it dies (killed by Seth or by a demon), shows as a small glowing pile, and Seth picks it all up by **stepping onto it**, at no extra cost. Loot left on the ground stays there for the day.
+- **Draft items (placeholders, 2026-11-30):** torch, bone club (3 bludgeoning, good against skeletons), rusty sword (3 slashing), leather gloves (+1 defence), healing potion (heals 8), gold (nothing to spend it on yet). Icons are Pixellab drafts (`art/items/<id>_icon.png`); the bone club and rusty sword in-hand sprites are hand-drawn to match the torch (`<id>_held.png`). **Draft — awaiting approval.**
+- The old sandbox (`scenes/sandbox.tscn`) keeps the G / H gear prototype keys and has no inventory.
+- Test: `tests/test_items.gd`. Screenshots: `tests/capture_items.gd`.
 
 ## Open questions
-- Is there an inventory size limit?
+- Is there an inventory size limit? (None for now.)
+- Weapons need a slot: for now a **main hand** slot (also holds the torch). Is there an off hand, or two-handed weapons?
+- One ring and one earring slot for now; the GDD has left and right of each.
+- Picking up is free (part of the move onto the item). Should it cost a step?
+- The draft items and the skeletons' loot are placeholders (see above).

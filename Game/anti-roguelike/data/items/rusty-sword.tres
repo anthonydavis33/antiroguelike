@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://art/items/rusty-sword_icon.png" id="3_icon"]
+[ext_resource type="Texture2D" path="res://art/items/rusty-sword_held.png" id="2_held"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("3_icon")
+held_texture = ExtResource("2_held")
+held_offset = Vector2(-3, -19)
+display_name = "rusty sword"
+description = "Pitted and dull, but still a sword."
+slot = &"main_hand"
+color = Color(0.62, 0.42, 0.3, 1)
+is_weapon = true
+attack_name = "rusty sword"
+attack_damage = 3
+damage_type = &"slashing"

@@ -194,6 +194,9 @@ color = Color(0.9, 0.88, 0.78, 1)
 sprite_data_path = "res://art/characters/skeleton/sprites.json"
 stats = ExtResource("90_skel")
 hostile = true
+loot = {
+"bone-club": 1
+}
 
 [node name="RouteFollower" type="Node" parent="Actors/Skeleton1" unique_id=1338021964]
 script = ExtResource("14_yt5mb")
@@ -207,6 +210,10 @@ color = Color(0.9, 0.88, 0.78, 1)
 sprite_data_path = "res://art/characters/skeleton/sprites.json"
 stats = ExtResource("90_skel")
 hostile = true
+loot = {
+"gold": 5,
+"leather-gloves": 1
+}
 
 [node name="RouteFollower" type="Node" parent="Actors/Skeleton2" unique_id=1850726788]
 script = ExtResource("14_yt5mb")
@@ -220,6 +227,10 @@ color = Color(0.9, 0.88, 0.78, 1)
 sprite_data_path = "res://art/characters/skeleton/sprites.json"
 stats = ExtResource("90_skel")
 hostile = true
+loot = {
+"healing-potion": 1,
+"rusty-sword": 1
+}
 
 [node name="RouteFollower" type="Node" parent="Actors/Skeleton3" unique_id=1197766743]
 script = ExtResource("14_yt5mb")
@@ -237,7 +248,7 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = 12.0
 offset_bottom = 8.0
-text = "WASD / arrows: move    Space: wait    E: talk    H: torch    K: skip 10 steps (debug)    Yellow arrows: to the world map"
+text = "WASD / arrows: move    Space: wait    E: talk    I: inventory    K: skip 10 steps (debug)    Yellow arrows: to the world map"
 
 [node name="LoopHud" type="CanvasLayer" parent="." unique_id=1234885426 node_paths=PackedStringArray("turn_manager", "world_tint")]
 layer = 2

@@ -40,6 +40,8 @@ enum State { FOLLOW, CHASE, RETURN }
 @export var give_up_steps := 3
 ## Frames per second of its "attack" animation, when its sprites have one.
 @export var attack_fps := 14.0
+## What it drops when it dies, the same every loop: {item id: count} (data/items).
+@export var loot := {}
 
 var cell := Vector2i.ZERO
 ## Steps this NPC has lost to being blocked. It walks route step (world step - delay),

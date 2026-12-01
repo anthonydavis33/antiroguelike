@@ -23,7 +23,7 @@ dependencies:
 parameters: {path_preview_steps: 10}
 godot_notes: "LoopState.known_paths; PathPreview (scripts/world/path_preview.gd) draws known NPC paths."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-30
 ---
 
 # Knowledge Progression
@@ -45,6 +45,7 @@ Instead of getting stronger at random, the player gets *wiser*. Because the worl
 | Dialogue already said | Talk to them |
 | An enemy's hit points | Fight it |
 | An enemy's weakness | Find it |
+| What a character drops | See it die (built 2026-11-30) |
 | An enemy's vision | Possibly shown after loop one ([[combat]]) |
 | The step meter itself | Shown from the second loop on ([[time-loop]]) |
 
@@ -70,6 +71,7 @@ Built 2026-11-27 (core prototype):
 - `PathPreview` highlights the cells a known NPC will stand on over the next 10 steps. Wait cells appear once. The highlight fades to nothing at the 11th step. An arrow by the NPC shows its next direction.
 - **Enemy stats (2026-11-28):** hitting an enemy reveals its HP and defence, and its weakness or immunity to the damage type used; being hit reveals its attack. Kept forever, by kind (all skeletons share what you learn). See [[combat]].
 - **Enemy vision (2026-11-28):** from the loop after you've seen a hostile NPC, the cells it can see are tinted red.
+- **Loot (2026-11-30):** when Seth sees a character die, he remembers what it dropped (`LoopState.known_loot`, by character, not by kind, since each drops its own). From then on small icons of its loot show over its head. Loot that drops out of sight isn't learned. See [[inventory-and-equipment]].
 - Not built yet: dialogue log, inspect.
 
 ## Open questions

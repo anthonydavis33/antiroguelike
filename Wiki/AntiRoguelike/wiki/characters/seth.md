@@ -73,6 +73,9 @@ Player-controlled, so there is no fixed route.
 - **Later loops:** the player has control from the moment he wakes up. If the player skips the kiss, Veronica asks what's wrong ([[veronica]]).
 - Every loop starts in his bed at home ([[time-loop]] start point).
 
+## Items (2026-11-30)
+Each day he wakes up with a torch in his main hand (not a weapon; he fights with his fists). Anything else he finds that day goes in his inventory and is gone the next loop ([[inventory-and-equipment]]).
+
 ## Art notes
 Visual description compiled from the pitch. Prompt = the [[art-style]] prefix + `visual_description`. Needs a second look for the wake-up state: **heart-print boxers**, no shirt or trousers. That could be a Pixellab character state or a gear layer ([[modular-characters]]), since his starting clothes are equipment.
 

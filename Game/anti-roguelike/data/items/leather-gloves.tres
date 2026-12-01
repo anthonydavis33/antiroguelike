@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://art/items/leather-gloves_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("3_icon")
+display_name = "leather gloves"
+description = "Worn work gloves. They take the edge off a blow."
+slot = &"hands"
+color = Color(0.48, 0.29, 0.16, 1)
+defense = 1
+tone_dark = Color(0.29, 0.173, 0.094, 1)
+tone_mid = Color(0.478, 0.29, 0.157, 1)
+tone_light = Color(0.659, 0.439, 0.243, 1)
