@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-07 — ingest — Knowledge from conversations and books
+- **Base commit:** 0b59495
+- **Raw sources:** chat 2026-12-07 (learning from books and NPC conversations; add it to the dialogue creator)
+- **Pages created:** none
+- **Pages updated:** [[knowledge-progression]], [[dialogue]], [[inventory-and-equipment]], [[open-questions]]; template `templates/pitches/dialogue-tags.md` (new Knowledge effects)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0 (one updated)
+
 ## 2026-12-07 — ingest — Codex, learning from fights, lost dog fixes
 - **Base commit:** ecb9904
 - **Raw sources:** raw/quest-pitches/qp-trina-dog.md (fails if the dog is killed; reward TODO), chat 2026-12-07 (looking is free; fighting teaches; hint and codex; fix the dog quest)

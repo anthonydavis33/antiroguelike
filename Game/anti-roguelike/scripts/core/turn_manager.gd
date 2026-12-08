@@ -364,6 +364,15 @@ func _tell_learned() -> void:
 	_codex_changed()
 
 
+## Teach something without a fight (Codex.teach): told in the log, marks the codex.
+func teach(what: String, a: String, b := "") -> bool:
+	var line := Codex.teach(what, a, b)
+	if line != "":
+		combat_message.emit(line)
+	_codex_changed()
+	return line != ""
+
+
 func _codex_changed() -> void:
 	if codex:
 		codex.refresh_hint()

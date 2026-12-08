@@ -196,6 +196,16 @@ static func apply(term: Dictionary, ctx: Dictionary) -> String:
 				tm.release_follower(StringName(item2.replace("-", "_")), npc)
 		"learns":
 			LoopState.facts[str(v.get("fact", ""))] = true
+		"teaches_weakness", "teaches_immunity", "teaches_stats", "teaches_path", "teaches_place", "codex_note":
+			# Knowledge from a conversation: kept forever and put in the codex.
+			var what: String = {"teaches_weakness": "weak", "teaches_immunity": "immune", "teaches_stats": "stats",
+				"teaches_path": "path", "teaches_place": "place", "codex_note": "note"}[str(term.tag)]
+			var a := str(v.get("npc", v.get("place", v.get("fact", ""))))
+			var b := str(v.get("type", v.get("text", "")))
+			if tm:
+				tm.teach(what, a, b)
+			else:
+				return Codex.teach(what, a, b)
 		"opens":
 			var r: Dictionary = v.get("ref", {})
 			LoopState.flags["opened:%s#%s" % [r.get("file", ""), r.get("line", "")]] = true

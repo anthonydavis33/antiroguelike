@@ -65,6 +65,7 @@ Built 2026-11-30 (first pass, for the first playable):
 - **More items (2026-11-30, with ranged and magic, see [[combat]]):** shortbow (F to shoot), book of firebolt (read: learn Firebolt for the day), scroll of frost shard (read: cast once, no mana). Items placed by hand lie on the ground from the first visit of the day (`ItemSpot` nodes in a scene, `DayState.seeded`).
 - The old sandbox (`scenes/sandbox.tscn`) keeps the G / H gear prototype keys and has no inventory.
 - Test: `tests/test_items.gd`. Screenshots: `tests/capture_items.gd`.
+- **Books of knowledge (2026-12-07):** reading one (1 step, kept) teaches codex knowledge forever (`ItemData.teaches`, [[knowledge-progression]]). Draft: the **torn journal**, by the bones near the cave entrance; draft icon from Pixellab (awaiting approval).
 - **Lucky charm (2026-12-07, draft):** necklace, +1 luck, Trina's reward for the lost dog ([[lost-dog-quest]]). Icon from Pixellab (draft — awaiting approval). Items Seth has held get a codex page ([[knowledge-progression]]).
 
 ## Open questions

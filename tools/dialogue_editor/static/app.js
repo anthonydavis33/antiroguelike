@@ -337,7 +337,7 @@ function placePicker(value, onPick, spotsOnly) {
 // Wiki pages to pick from. There's no typing, so a link always matches a real page.
 // Character menus list quest givers (quest_giver: true on their wiki page). These tags
 // list every character, since enemies and animals count there (e.g. "skeleton dead").
-const ALL_CHARACTER_TAGS = ["dead", "seen"];
+const ALL_CHARACTER_TAGS = ["dead", "seen", "teaches_weakness", "teaches_immunity", "teaches_stats", "teaches_path"];
 function pagePicker(kind, value, onPick, allCharacters) {
   const cur = unlink(value);
   const givers = S.cat.npcs.filter((n) => n.quest_giver || n.id === cur);

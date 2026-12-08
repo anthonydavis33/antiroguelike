@@ -129,6 +129,12 @@ Use after `**effects:**`, on a line (happens when it's said) or a choice (happen
 | `ends quest [[quest]] done` / `failed` | Finishes a quest. | `ends quest [[lost-dog-quest]] done` |
 | `gives <item>` / `takes <item>` | Seth gets or hands over an item. Add a number for more than one. | `gives 5 gold-coin` |
 | `player learns <fact>` | Seth knows a fact from now on, **in every loop**. Pair with `knows <fact>`. | `player learns dog-in-first-cave` |
+| `player learns [[creature]] is weak to <type>` **(new)** | Seth knows that weakness from now on, as if he'd tried it; it goes in the codex. Types: bludgeoning, slashing, piercing, fire, ice, lightning, acid. | `player learns [[skeleton]] is weak to bludgeoning` |
+| `player learns [[creature]] is immune to <type>` **(new)** | The same, for an immunity. | `player learns [[cinder-demon]] is immune to fire` |
+| `player learns the stats of [[creature]]` **(new)** | Seth knows its HP, defence, attack, dodge, crit and stats, as if he'd beaten one (not its weaknesses). | `player learns the stats of [[magma-brute]]` |
+| `player learns the path of [[character]]` **(new)** | Their walking path shows from now on, as if he'd seen them in an earlier loop. | `player learns the path of [[veronica]]` |
+| `player learns about [[place]]` **(new)** | Opens the place's codex page without going there. | `player learns about [[the-maw]]` |
+| `codex note <fact> "<words>"` **(new)** | Seth learns the fact, and the codex's Notes keep the words. | `codex note bram-owes-seth "Bram owes Seth a favour."` |
 | `sets flag <name>` **(new)** | Turns a switch on for today. `sets flag <name> forever` keeps it every loop. `clears flag <name>` turns it off. | `sets flag promised-trina` |
 | `npc mood <mood>` **(new)** | Changes the speaker's mood for today. | `npc mood upset` |
 | `npc walks to <place>` **(new)** | The speaker leaves their route and goes somewhere. Say what happens after: `then stays` or `then back to route`. | `npc walks to House 1 then stays` |

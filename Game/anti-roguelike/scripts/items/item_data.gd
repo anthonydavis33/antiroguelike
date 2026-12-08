@@ -65,6 +65,10 @@ const SLOTS: Array[StringName] = [&"main_hand", &"head", &"chest", &"hands", &"l
 @export var teaches_spell: StringName = &""
 ## Reading it casts this spell once, without mana; then the scroll is gone.
 @export var casts_spell: StringName = &""
+## Reading it teaches these, kept forever and put in the codex (Codex.teach). The book
+## is kept. One per row: "weak:<kind>:<damage type>", "immune:<kind>:<damage type>",
+## "stats:<kind>", "path:<npc id>", "place:<location id>", "note:<fact id>:<words>".
+@export var teaches: Array[String] = []
 
 static var _cache := {}
 
@@ -112,7 +116,7 @@ func is_equippable() -> bool:
 
 
 func is_usable() -> bool:
-	return heal > 0 or restore_mana > 0 or teaches_spell != &"" or casts_spell != &""
+	return heal > 0 or restore_mana > 0 or teaches_spell != &"" or casts_spell != &"" or not teaches.is_empty()
 
 
 func is_ranged() -> bool:
@@ -138,6 +142,8 @@ func summary() -> String:
 		var v: int = get(k)
 		if v != 0:
 			parts.append("%+d %s" % [v, {"max_hp": "max HP", "defense": "defence"}.get(k, k)])
+	if not teaches.is_empty():
+		parts.append("read it to learn something")
 	if heal > 0:
 		parts.append("heals %d" % heal)
 	if restore_mana > 0:

@@ -55,6 +55,11 @@ static func pages(tab: String) -> Array:
 			for id: String in group:
 				var e: Dictionary = group[id]
 				out.append({"id": tab.to_lower() + ":" + id, "name": e.get("name", id), "open": _is_open(id, str(e.get("unlock", "")))})
+			if tab == "Notes":
+				# Notes written by conversations and books ("codex note ...").
+				for fact: String in LoopState.notes:
+					if not group.has(fact):
+						out.append({"id": "notes:" + fact, "name": _readable(fact), "open": true})
 		"Items":
 			var ids: Array = []
 			for f in DirAccess.get_files_at(ItemData.DIR):
@@ -69,7 +74,8 @@ static func pages(tab: String) -> Array:
 
 static func _is_open(id: String, unlock: String) -> bool:
 	if unlock == "visited":
-		return LoopState.visited.has(id)
+		# Or learned about without going there (a conversation, a book).
+		return LoopState.visited.has(id) or LoopState.unlocked.has(id)
 	if unlock == "unlocked":
 		return LoopState.unlocked.has(id)
 	if unlock.begins_with("fact:"):
@@ -101,8 +107,10 @@ static func lines(id: String) -> Array:
 				out.append_array(known_numbers(s, -1))
 		"places", "notes":
 			var e: Dictionary = data().get(kind, {}).get(key, {})
-			if _is_open(key, str(e.get("unlock", ""))):
+			if not e.is_empty() and _is_open(key, str(e.get("unlock", ""))):
 				out.append([str(e.get("text", "")), TEXT])
+			if kind == "notes" and LoopState.notes.has(key):
+				out.append([str(LoopState.notes[key]), TEXT])
 		"item":
 			var item := ItemData.find(key)
 			if item and LoopState.items_known.has(key):
@@ -144,6 +152,50 @@ static func known_numbers(s: CombatStats, hp_now: int) -> Array:
 	else:
 		out.append(["Weaknesses and immunities show once you've tried them.", DIM])
 	return out
+
+
+## Teach something without a fight (a conversation, a book). [param what]:
+##   "weak" / "immune" (a = creature kind, b = damage type), "stats" (a = kind: all but
+##   weaknesses and immunities), "path" (a = npc id), "place" (a = location id),
+##   "note" (a = fact id, b = the words).
+## Returns the line for the log, "" if it was known already.
+static func teach(what: String, a: String, b := "") -> String:
+	var kind := StringName(a)
+	var s: CombatStats = all_stats().get(kind)
+	var who := creature_name(s) if s else _readable(a)
+	if s and what in ["weak", "immune", "stats"]:
+		LoopState.seen_kinds[kind] = true  # told about it: its page opens
+	match what:
+		"weak", "immune":
+			if LoopState.learn(kind, what, StringName(b)):
+				return "New in the codex: %s: %s to %s  (J)" % [who, "weak" if what == "weak" else "immune", b]
+		"stats":
+			var any := false
+			for w: String in ["hp", "defense", "attack", "studied"]:
+				any = LoopState.learn(kind, w) or any
+			if any:
+				return "New in the codex: %s: HP, defence, attack, dodge, crit and stats  (J)" % who
+		"path":
+			if not LoopState.known_paths.has(kind):
+				LoopState.known_paths[kind] = true
+				return "You know where %s walks now." % who
+		"place":
+			if not LoopState.unlocked.has(a):
+				LoopState.unlocked[a] = true
+				var e: Dictionary = data().get("places", {}).get(a, {})
+				return "New in the codex: %s  (J)" % e.get("name", _readable(a))
+		"note":
+			LoopState.facts[a] = true
+			if LoopState.notes.get(a, "") != b:
+				LoopState.notes[a] = b
+				return "New in the codex: a note, %s  (J)" % _readable(a).to_lower()
+	return ""
+
+
+## "dog-is-in-the-cave" -> "Dog is in the cave".
+static func _readable(id: String) -> String:
+	var t := id.replace("-", " ").replace("_", " ")
+	return t.left(1).to_upper() + t.substr(1)
 
 
 ## Changes whenever the page says more.

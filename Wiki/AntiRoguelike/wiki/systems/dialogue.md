@@ -58,6 +58,8 @@ Built 2026-11-29.
 - Someone whose mood today is upset, angry, sad or crying and has no conversation left says they won't talk to Seth.
 - Not built yet: "npc calls out" (counts as the player starting it), "npc walks to", "npc leaves", stat buffs from dialogue, "interrupt", "bark", "reacts to". They're ignored with a warning in Godot's output.
 
+- **Knowledge effects (2026-12-07):** a conversation can teach codex knowledge (weaknesses, immunities, a creature's numbers, a path, a place, a note), kept forever. See [[knowledge-progression]] and the tag guide (`templates/pitches/dialogue-tags.md`).
+
 ## Open questions
 - Steps: should a conversation's steps be spent line by line (so NPCs keep walking while you talk), or at the end as now? Can an NPC walk away mid-conversation?
 - Should the "?" on unpicked choices also show on the first loop?

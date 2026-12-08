@@ -138,6 +138,20 @@ func use(id: String) -> bool:
 		_say("You learn %s (%d mana). C to cast it." % [spell.display_name, spell.mana])
 		changed.emit()
 		return true
+	if not item.teaches.is_empty():
+		# A book of knowledge: reading it costs a step; what it says is kept forever.
+		if not _spend_step():
+			return false
+		_say("You read the %s." % item.display_name)
+		var learned := false
+		for row: String in item.teaches:
+			var p := row.split(":", true, 2)
+			if turn_manager and p.size() >= 2:
+				learned = turn_manager.teach(p[0], p[1], p[2] if p.size() > 2 else "") or learned
+		if not learned:
+			_say("Nothing you didn't know.")
+		changed.emit()
+		return true
 	if item.heal > 0 and player.hp >= player.stats.max_hp:
 		_say("You're not hurt.")
 		return false

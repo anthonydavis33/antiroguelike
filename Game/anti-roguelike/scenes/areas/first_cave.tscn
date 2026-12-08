@@ -301,4 +301,11 @@ items = {
 "scroll-of-frost-shard": 2
 }
 
+[node name="CaveJournal" type="Node2D" parent="."]
+position = Vector2(480, 608)
+script = ExtResource("95_itemspot")
+items = {
+"torn-journal": 1
+}
+
 [editable path="Actors/Seth"]

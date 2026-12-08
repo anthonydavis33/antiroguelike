@@ -15,6 +15,7 @@ entry here (and a row in that page). A pattern is plain words plus fields writte
   flag      a flag name
   mood      a mood word
   stat      strength, agility, intelligence, luck
+  damage    a damage type: bludgeoning, slashing, piercing, fire, ice, lightning, acid
   cmp       >=, <=, >, <, =
   number    a whole number
   signed    a number with + or -
@@ -28,6 +29,7 @@ STATS = ["strength", "agility", "intelligence", "luck"]
 MOODS = ["happy", "sad", "angry", "scared", "nervous", "crying", "whisper", "shout",
          "playful", "upset", "tired"]
 CMPS = [">=", "<=", ">", "<", "="]
+DAMAGE = ["bludgeoning", "slashing", "piercing", "fire", "ice", "lightning", "acid"]
 
 # kind: "req" (requirements), "effect", "start" (how a conversation starts)
 TAGS = [
@@ -115,6 +117,20 @@ TAGS = [
      "pattern": "takes {n:number} {item:item}", "help": "Seth hands over that many."},
     {"id": "takes", "kind": "effect", "group": "Items", "label": "Take an item from Seth",
      "pattern": "takes {item:item}", "help": "Seth hands it over."},
+    # Codex knowledge (wiki: knowledge-progression). Before "learns": its pattern would
+    # swallow these. Kept forever, like knowledge from fighting.
+    {"id": "teaches_weakness", "kind": "effect", "group": "Knowledge", "label": "Seth learns a weakness",
+     "pattern": "player learns {npc:npc} is weak to {type:damage}", "help": "Goes in the codex, as if he'd tried it. Every loop from now on."},
+    {"id": "teaches_immunity", "kind": "effect", "group": "Knowledge", "label": "Seth learns an immunity",
+     "pattern": "player learns {npc:npc} is immune to {type:damage}", "help": "Goes in the codex, as if he'd tried it. Every loop from now on."},
+    {"id": "teaches_stats", "kind": "effect", "group": "Knowledge", "label": "Seth learns a creature's numbers",
+     "pattern": "player learns the stats of {npc:npc}", "help": "HP, defence, attack, dodge, crit and stats, as if he'd beaten one (not weaknesses)."},
+    {"id": "teaches_path", "kind": "effect", "group": "Knowledge", "label": "Seth learns where someone walks",
+     "pattern": "player learns the path of {npc:npc}", "help": "Their path shows from now on, as if he'd seen them in an earlier loop."},
+    {"id": "teaches_place", "kind": "effect", "group": "Knowledge", "label": "Seth learns about a place",
+     "pattern": "player learns about {place:link}", "help": "Opens the place's codex page without going there."},
+    {"id": "codex_note", "kind": "effect", "group": "Knowledge", "label": "Write a note in the codex",
+     "pattern": "codex note {fact:fact} \"{text:text}\"", "help": "Seth learns the fact and the codex's Notes keep the words. Every loop from now on."},
     {"id": "learns", "kind": "effect", "group": "Knowledge", "label": "Seth learns a fact",
      "pattern": "player learns {fact:fact}", "help": "Seth knows it from now on, in every loop."},
     {"id": "opens", "kind": "effect", "group": "Knowledge", "label": "Open another line",
@@ -161,6 +177,7 @@ TAGS = [
 
 ENUMS = {
     "stat": STATS,
+    "damage": DAMAGE,
     "cmp": CMPS,
     "mood": MOODS,
     "queststate": ["not started", "started", "done", "failed"],
@@ -209,6 +226,7 @@ FIELD_RE = {
     "signed": r"[+-]\d+",
     "cmp": r">=|<=|>|<|=",
     "stat": "|".join(STATS),
+    "damage": "|".join(DAMAGE),
     "queststate": r"not started|started|done|failed",
     "questend": r"done|failed",
     "walkafter": r"stays|back to route",

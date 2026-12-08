@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://art/items/torn-journal_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("3_icon")
+display_name = "torn journal"
+description = "Someone's journal, the pages stiff with damp. It was left by the bones near the cave entrance. Most of it is about skeletons."
+color = Color(0.45, 0.32, 0.2, 1)
+teaches = Array[String](["stats:skeleton", "weak:skeleton:bludgeoning", "note:skeleton-journal:The journal says the skeletons in the cave walk the same paths every day, and that a club breaks them faster than a blade."])

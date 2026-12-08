@@ -152,7 +152,7 @@ func _next_loop() -> void:
 	var tm: TurnManager = scene.get_node("TurnManager")
 	var inv := tm.inventory
 	_check(inv.items() == [["torch", 1]], "a new day: only the torch again (%s)" % str(inv.items()))
-	_check(tm._ground().size() == 1 and get_nodes_in_group_count() == 1, "no loot lying around, only the items placed in the cave (%d)" % tm._ground().size())
+	_check(tm._ground().size() == 2 and get_nodes_in_group_count() == 2, "no loot lying around, only the items placed in the cave (%d)" % tm._ground().size())
 	var skel: RouteNPC = scene.get_node("Actors/Skeleton1")
 	_check(not skel.dead, "the skeleton is back")
 	_check(LoopState.known_loot.get(tm._npc_key(skel), {}).has("bone-club"), "and Seth knows it drops a bone club (shown over it)")

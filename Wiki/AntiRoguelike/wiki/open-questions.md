@@ -73,7 +73,8 @@ No contradictions found so far. These are gaps that need a decision before the p
 ### Inspect and codex text  (opened 2026-12-07)
 - **Pages:** [[knowledge-progression]], [[combat]]
 - **Draft text:** the in-game descriptions of Seth, Veronica, Trina, her dog, skeletons, the four demons and the props, and the codex pages for places and notes (`data/codex/codex.json`), were written by Claude from the wiki. Please rewrite or approve.
-- **Still open:** should finding things out ever need more than fighting (books, people)? Inspect doesn't work on the world map yet.
+- **Decided (owner, 2026-12-07):** knowledge can also come from conversations and books, kept forever.
+- **Draft content:** the torn journal in the cave (what it teaches and its note). Inspect doesn't work on the world map yet.
 - **Decision:** _pending_
 
 ### Lost dog reward  (opened 2026-12-07)
