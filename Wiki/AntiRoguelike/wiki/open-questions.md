@@ -82,6 +82,29 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Placeholder:** Trina gives her lucky charm (necklace, +1 luck). The pitch's reward is still a TODO. Keep it, or what should she give?
 - **Decision:** _pending_
 
+### Skeleton archer and mage  (opened 2026-12-07)
+- **Pages:** [[skeleton-archer]], [[skeleton-mage]], [[skeleton]]
+- **Draft:** descriptions, numbers, behaviour and proposed `visual_description`s written by Claude from the skeleton pitch ("melee, ranged, and magic"). The archer keeps its distance and shoots (2 piercing, range 5); the mage casts firebolt twice, then must recover its mana. Please rewrite or approve before they're built or any art is generated.
+- **Decision:** _pending_
+
+### Conditions  (opened 2026-12-07)
+- **Pages:** [[conditions]]
+- **Decided (owner, 2026-12-07):** fire sets things on fire (damage each step until it goes out or is put out); some things can't burn, some are healed by it; the same pattern for other conditions.
+- **Question:** which conditions to start with (proposed: on fire, chilled, shocked, corroded, poisoned, bleeding, wet)? Always applied, or rolled? Does fire spread?
+- **Decision:** _pending_
+
+### Stealth  (opened 2026-12-07)
+- **Pages:** [[stealth]], [[hollow-stalker]]
+- **Decided (owner, 2026-12-07):** once met, a stealthed creature's path shows but not its body, unless Seth is close or has a sight spell, skill or tool. Seth can learn stealth.
+- **Question:** which creature is the first stealthed one (the hollow stalker? something in the cave?), how close reveals it, and what does sneaking cost Seth?
+- **Decision:** _pending_
+
+### Are skills kept across loops?  (opened 2026-12-07)
+- **Pages:** [[skills]], [[combat]]
+- **Decided (owner, 2026-12-07):** skills are learned through conversation, books, scrolls or other means.
+- **Question:** kept forever like knowledge, or for the day like spells are now? Different for scrolls (day) and books or conversations (kept)? Should spells follow the same rule?
+- **Decision:** _pending_
+
 ## Resolved
 
 ### Does looking at things cost steps?  (opened 2026-12-07, resolved 2026-12-07)

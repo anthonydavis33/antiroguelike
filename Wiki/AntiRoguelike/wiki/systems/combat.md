@@ -26,6 +26,7 @@ dependencies:
   - "[[turn-and-step-system]]"
   - "[[inventory-and-equipment]]"
   - "[[deterministic-world]]"
+  - "[[conditions]]"
 parameters:
   stats: [hp, defense, dodge, crit, immunities, vulnerabilities]
   character_stats:
@@ -41,7 +42,7 @@ parameters:
   mvp: "melee only first"
 godot_notes: "scripts/combat/ (CombatStats resource, Combat rules, CombatHud, NpcOverlay, AimMode, Projectile, SpellData); data/combat/*.tres placeholder stats; data/spells/*.tres; TurnManager resolves attacks, shots, sight and enemy pathing; RouteNPC hostile/vision/chase; tests/test_combat.gd, tests/test_ranged.gd"
 sources: [raw/gdd.md, raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-07
 ---
 
 # Combat
@@ -112,7 +113,7 @@ Built 2026-11-28 (melee, draft). **All numbers are placeholders**, and three rul
 - **Showing vision:** from the loop after you've seen a hostile NPC, the cells it can see are tinted red (with its path preview), so you can sneak past. GDD: "vision could be one of the things turned on after loop one".
 - **HUD:** HP and a short combat log (bottom left), floating damage numbers, health bars over hurt or fighting NPCs. Placeholder visuals.
 - Weapons and armour come from the inventory, and enemies drop loot (2026-11-30, see [[inventory-and-equipment]]).
-- Not built yet: Trina running to her parents when hurt (and them coming after the player), ranged and magic enemies (skeleton archers and mages).
+- Not built yet: Trina running to her parents when hurt (and them coming after the player), ranged and magic enemies ([[skeleton-archer]], [[skeleton-mage]], drafted 2026-12-07), [[conditions]] (on fire and others) and [[stealth]].
 
 ## Ranged and magic in Godot (2026-11-30)
 Built for the player (first pass; all numbers placeholders):

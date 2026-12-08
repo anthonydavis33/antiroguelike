@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-07 — ingest — Archer and mage skeletons; stealth, conditions, skills
+- **Base commit:** 0a72017
+- **Raw sources:** raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md (ranged and magic skeletons); chat 2026-12-07 (stealth enemies and stealth for Seth; conditions such as on fire; skills learned through conversation, books and scrolls)
+- **Pages created:** [[skeleton-archer]], [[skeleton-mage]], [[conditions]], [[stealth]], [[skills]]
+- **Pages updated:** [[skeleton]], [[combat]], [[index]], [[open-questions]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 4 (see [[open-questions]])
+
 ## 2026-12-07 — ingest — Knowledge from conversations and books
 - **Base commit:** 0b59495
 - **Raw sources:** chat 2026-12-07 (learning from books and NPC conversations; add it to the dialogue creator)

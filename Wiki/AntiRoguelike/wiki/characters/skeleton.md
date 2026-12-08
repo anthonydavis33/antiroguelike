@@ -33,13 +33,13 @@ art:
   asset_paths:
     - "Game/anti-roguelike/art/characters/skeleton/"
 sources: [raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-07
 ---
 
 # Skeleton
 
 ## Summary
-A basic enemy, probably just called "skeleton". Several kinds are planned (melee, ranged, magic); the **melee** skeleton is built first, for the first playable in [[first-cave]].
+A basic enemy, probably just called "skeleton". Several kinds are planned (melee, ranged, magic); the **melee** skeleton is built first, for the first playable in [[first-cave]]. The others are drafted as [[skeleton-archer]] and [[skeleton-mage]] (2026-12-07).
 
 ## Background
 Lives in many places: caves, cemeteries.

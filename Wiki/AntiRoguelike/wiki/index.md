@@ -11,6 +11,8 @@ See also: [[log]] · [[open-questions]] · [[post-mvp]]
 - [[magma-brute]] — Demon (draft): hulking lava demon under a spiked rock mantle; tough, hits hard.
 - [[seth]] — Seth: fisherman from Stillbrook, the first playable main character; caught in the loop.
 - [[skeleton]] — Basic enemy; melee version first, for the cave; weak to bludgeoning.
+- [[skeleton-archer]] — Ranged skeleton (draft, not built): shoots from a distance, frail, weak to bludgeoning.
+- [[skeleton-mage]] — Magic skeleton (draft, not built): casts firebolt twice then must recover; weak to bludgeoning.
 - [[trina]] — 10-year-old girl who lost her dog; wanders Stillbrook; gives the lost dog quest.
 - [[trinas-dog]] — Trina's happy black dog, lost in the cave; follows Seth once found.
 - [[veronica]] — Veronica: Seth's wife; does chores around the house all loop; doesn't fight.
@@ -23,6 +25,9 @@ See also: [[log]] · [[open-questions]] · [[post-mvp]]
 - [[turn-and-step-system]] — Player acts, then the world acts; every action costs steps.
 - [[knowledge-progression]] — Progress by learning: patterns, loot, places and dialogue persist across loops.
 - [[deterministic-world]] — No procedural generation; hand-made NPC and enemy routes, fixed loot.
+- [[conditions]] — Lasting effects like on fire: act every step until they end; creatures can be immune or healed (draft).
+- [[stealth]] — Stealthed creatures show their path but not their body until close or revealed; Seth can learn stealth (draft).
+- [[skills]] — Abilities Seth learns through conversation, books or scrolls; stealth first (draft).
 - [[combat]] — ADOM-style turn-based combat: HP, defence, dodge, crits, damage types, vision cones; melee, bows (F) and spells (C, mana).
 - [[inventory-and-equipment]] — Inventory (I), equipment slots plus main hand, fixed loot picked up by walking over it; everything resets each loop.
 - [[world-map-travel]] — Overworld tiles that can be entered; cheaper long-distance travel.
