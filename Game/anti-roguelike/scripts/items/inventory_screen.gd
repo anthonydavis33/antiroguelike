@@ -15,6 +15,7 @@ const SLOT_NAMES := {
 const BG := Color(0.1, 0.08, 0.12, 0.94)
 const EDGE := Color(0.85, 0.72, 0.45)
 const TEXT := Color(0.95, 0.92, 0.85)
+const FREE := Color(0.55, 0.9, 0.6)
 const DIM := Color(0.62, 0.6, 0.58)
 
 var inventory: Inventory
@@ -166,6 +167,9 @@ func _draw_view() -> void:
 		var what := item.summary() if item else ""
 		var slot := ("  (%s)" % SLOT_NAMES[item.slot].to_lower()) if item and item.is_equippable() else ""
 		c.draw_string(font, Vector2(at.x + 18, foot + 12), ItemData.name_of(sel) + slot + ("  " + what if what != "" else ""), HORIZONTAL_ALIGNMENT_LEFT, PANEL.x - 36, 14, EDGE)
+		var act := inventory.action_hint(sel)
+		if act != "":
+			c.draw_string(font, Vector2(at.x + PANEL.x - 18, foot - 14), act, HORIZONTAL_ALIGNMENT_RIGHT, -1, 13, FREE if act.contains("free") else DIM)
 		if item:
 			c.draw_multiline_string(font, Vector2(at.x + 18, foot + 32), item.description, HORIZONTAL_ALIGNMENT_LEFT, PANEL.x - 36, 13, 2, TEXT)
 	var s := inventory.player.stats

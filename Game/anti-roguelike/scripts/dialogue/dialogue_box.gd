@@ -193,6 +193,7 @@ func _show_line(id: String) -> void:
 	var key := "%s#%s" % [convo.id, id]
 	var new_ever := not LoopState.heard.has(key)
 	line["_heard_today"] = DayState.heard.has(key)
+	line["_heard_before"] = not new_ever
 	LoopState.heard[key] = true
 	DayState.heard[key] = true
 	_steps += _cost(line, 1 if new_ever else 0)
@@ -248,8 +249,32 @@ func _show_page() -> void:
 		shown_any = true
 	if not shown_any:
 		_add_button("Leave", finish, true)
-	_hint.text = "W/S move • E pick • 1-%d • Esc leave" % maxi(1, n) if not forced else "W/S move • E pick • 1-%d" % maxi(1, n)
+	_hint.text = ("W/S move • E pick • 1-%d • Esc leave" % maxi(1, n) if not forced else "W/S move • E pick • 1-%d" % maxi(1, n)) + "    " + _cost_text(line)
 	_focus_first()
+
+
+## What this conversation costs so far, so the player sees that lines heard before
+## are free: "Heard before: free" / "This talk: 2 steps".
+func _cost_text(line: Dictionary) -> String:
+	var steps := _steps + int(ctx.get("extra_steps", 0))
+	var parts: Array[String] = []
+	if bool(line.get("_heard_before", false)):
+		parts.append("Heard before: free")
+	parts.append("This talk: %s" % ("free" if steps == 0 else "%d step%s" % [steps, "" if steps == 1 else "s"]))
+	return " • ".join(parts)
+
+
+## Steps picking [param ch] will cost, or -1 if it leads somewhere never heard.
+func choice_cost(ch: Dictionary) -> int:
+	var steps := _cost(ch, 0)
+	var target := str(ch.get("target", "end"))
+	var lines: Dictionary = convo.get("lines", {})
+	if lines.has(target):
+		var heard := LoopState.heard.has("%s#%s" % [convo.id, target])
+		if not heard:
+			return -1
+		steps += _cost(lines[target], 0)
+	return steps
 
 
 func _choice_label(ch: Dictionary, ok: bool) -> String:
@@ -269,6 +294,13 @@ func _choice_label(ch: Dictionary, ok: bool) -> String:
 	var key := "%s#%s#%s" % [convo.id, _line_id, ch.get("text", "")]
 	if LoopState.loop_number >= 2 and not LoopState.chosen.has(key):
 		text = "? " + text
+	elif LoopState.chosen.has(key):
+		# Picked in some loop: say what it costs now (usually nothing).
+		var cost := choice_cost(ch)
+		if cost == 0:
+			text += "   (free)"
+		elif cost > 0:
+			text += "   (%d step%s)" % [cost, "" if cost == 1 else "s"]
 	return text
 
 

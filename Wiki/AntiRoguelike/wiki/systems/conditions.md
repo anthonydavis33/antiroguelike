@@ -10,6 +10,7 @@ rules:
   - "A condition acts every step (on fire: damage every step) until it runs out or is removed (put out)."
   - "Each creature has a reaction to each condition: normal, immune (can't get it) or healed by it (on fire heals it)."
   - "The same pattern applies to every condition; more are added over time."
+  - "There is no starter set: conditions come from the things you use (firebolt sets things on fire)."
   - "Conditions are deterministic: what gives a condition, how long it lasts and what it does are fixed, so learned knowledge predicts them."
 inputs: ["attacks with a damage type", "spells", "items", "terrain"]
 outputs: ["damage or healing over time", "changed stats", "knowledge of reactions"]
@@ -18,8 +19,7 @@ dependencies:
   - "[[turn-and-step-system]]"
   - "[[knowledge-progression]]"
 parameters:
-  starter_set:
-    on_fire: "from fire attacks; damage each step; ends after a few steps or when put out"
+  on_fire: "from firebolt; damage each step; ends after a few steps or when put out"
 godot_notes: "Not built. Proposal: a ConditionData resource per condition (data/conditions/), a per-creature reaction map on CombatStats (immune / heals / normal), and TurnManager ticking conditions once per world step."
 sources: []
 last_reviewed: 2026-12-07
@@ -40,20 +40,14 @@ Everything below "Rules" is a **draft proposal by Claude** for the owner to edit
 - **Deterministic** ([[deterministic-world]]): whether an attack gives a condition and how long it lasts are fixed, not rolled, so a player who knows the rules can plan around them. (Open question: should the chance be rolled like dodge and crit?)
 - **Learned like weaknesses** ([[knowledge-progression]]): a creature's reaction to a condition shows as "?" in the codex and on inspect until Seth sees it happen, or is told, or reads it.
 
-### Proposed starter set
-Only **on fire** comes from the owner; the rest are proposals that use the existing damage types ([[combat]]):
+### None to start with (owner, 2026-12-07)
+Conditions come from the **things you use**: firebolt sets things on fire, and so on. There's no starter set; a condition is added when a spell, weapon, item or creature that causes it is added. The first is **on fire**, from firebolt.
 
-| Condition | Comes from | Each step | Ends | Notes |
-|---|---|---|---|---|
-| **On fire** | fire attacks (firebolt) | 1 fire damage | after 3 steps, or put out by water or ice | spreads to dry things next to it? (open question) |
-| **Chilled** | ice attacks | moves only every other step | after 3 steps; fire ends it | puts out fire |
-| **Shocked** | lightning | can't act next step | after 1 step | short, strong |
-| **Corroded** | acid | defence -1 | after 4 steps | makes armoured things soft |
-| **Poisoned** | poison weapons, bites | 1 damage | after 5 steps, or cured by a potion | skeletons immune |
-| **Bleeding** | slashing crits? | 1 damage | after 3 steps, or bandaged | bloodless things immune |
-| **Wet** | water, rain, rivers | nothing on its own | after a few steps | can't catch fire; doubles shock |
+| Condition | Comes from | Each step | Ends |
+|---|---|---|---|
+| **On fire** | Firebolt (and later other fire) | fire damage (draft: 1) | after a few steps (draft: 3), or put out |
 
-**Interactions** are what make this a system: fire and chill cancel out, wet stops fire and boosts lightning, and so on. They should be few and easy to read.
+Later conditions follow the same pattern (what gives it, what it does each step, what ends it, who is immune or healed), and can interact (e.g. something wet can't catch fire).
 
 ### Seth and conditions
 Seth gets conditions too (a [[skeleton-mage]] firebolt sets him on fire). The HUD shows his conditions and how many steps they have left; NPC overlays show theirs. Stepping into the river could put him out ([[starting-town]]).
@@ -76,7 +70,6 @@ Not built. Proposal:
 - `TurnManager` ticks every creature's conditions once per world step; the HUD and `NpcOverlay` show icons with steps left.
 
 ## Open questions
-- Which conditions to start with (only "on fire" for now?), and are the proposed ones right?
 - Does getting a condition always happen, or is it a roll?
 - Does fire spread to neighbours (grass, trees, other creatures)?
 - Can Seth put himself out (stand still, step in water)?

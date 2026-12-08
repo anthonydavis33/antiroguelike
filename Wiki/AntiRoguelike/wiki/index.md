@@ -25,12 +25,13 @@ See also: [[log]] · [[open-questions]] · [[post-mvp]]
 - [[turn-and-step-system]] — Player acts, then the world acts; every action costs steps.
 - [[knowledge-progression]] — Progress by learning: patterns, loot, places and dialogue persist across loops.
 - [[deterministic-world]] — No procedural generation; hand-made NPC and enemy routes, fixed loot.
-- [[conditions]] — Lasting effects like on fire: act every step until they end; creatures can be immune or healed (draft).
+- [[conditions]] — Lasting effects from what you use (firebolt sets on fire); act every step until they end (draft).
 - [[stealth]] — Stealthed creatures show their path but not their body until close or revealed; Seth can learn stealth (draft).
-- [[skills]] — Abilities Seth learns through conversation, books or scrolls; stealth first (draft).
+- [[skills]] — Abilities learned each loop through conversation, books or scrolls; not kept, but relearning from a known source is free.
 - [[combat]] — ADOM-style turn-based combat: HP, defence, dodge, crits, damage types, vision cones; melee, bows (F) and spells (C, mana).
 - [[inventory-and-equipment]] — Inventory (I), equipment slots plus main hand, fixed loot picked up by walking over it; everything resets each loop.
 - [[world-map-travel]] — Overworld tiles that can be entered; cheaper long-distance travel.
+- [[ui]] — Every screen and HUD piece, shared rules (say what costs steps; reading is free), and the plan for a real look.
 - [[art-style]] — Style guide: Witchbrook-like proportions, Eastward-like lighting; 64x64, 4 directions; Pixellab prompt prefix.
 - [[dusk-lighting]] — Normal-mapped light that shifts toward dusk as steps run out.
 - [[modular-characters]] — Characters built from a body plus gear layers; NPC builder.

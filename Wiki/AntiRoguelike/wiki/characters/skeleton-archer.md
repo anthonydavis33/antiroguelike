@@ -38,7 +38,7 @@ last_reviewed: 2026-12-07
 # Skeleton archer
 
 ## Summary
-The **ranged** kind of [[skeleton]]. The skeleton pitch plans "melee, ranged, and magic" skeletons; this page holds a **draft description by Claude** (2026-12-07) for the owner to rewrite or approve. Nothing here is built yet.
+The **ranged** kind of [[skeleton]]. The skeleton pitch plans "melee, ranged, and magic" skeletons; this page holds a **draft description by Claude** (2026-12-07) for the owner to rewrite or approve. **The owner is writing the pitch for it (2026-12-07)**; the pitch replaces this draft when it lands in `raw/`. Nothing here is built yet.
 
 ## Background
 Same as the [[skeleton]]: caves, cemeteries. Draft placement: one in [[first-cave]], standing on a ledge or at the end of a long corridor so its range matters.

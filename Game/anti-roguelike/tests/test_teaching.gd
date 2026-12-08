@@ -68,8 +68,12 @@ func _initialize() -> void:
 	seth.moving = false
 	await process_frame
 	log.clear()
+	_check(tm.inventory.action_hint("torn-journal") == "E: read again (free)", "the inventory says rereading is free")
+	step = tm.step
 	tm.inventory.use("torn-journal")
 	_check(log.has("Nothing you didn't know."), "reading it again: nothing new")
+	_check(tm.step == step and log[0].contains("free"), "and it costs no step (%s)" % str(log))
+	_check(tm.inventory.action_hint("healing-potion") == "E: use (1 step)", "other actions say what they cost")
 
 	# Kept across loops.
 	scene.queue_free()
@@ -77,6 +81,7 @@ func _initialize() -> void:
 	LoopState.end_loop()
 	DayState.reset()
 	_check(LoopState.knows_stat(&"skeleton", "studied") and LoopState.notes.has("skeleton-journal") and LoopState.unlocked.has("the-maw"), "all kept next loop")
+	_check(LoopState.read.has("torn-journal"), "and that the journal was read: free to read next loop")
 	print("FAILS: %d" % _fails)
 	quit(1 if _fails > 0 else 0)
 

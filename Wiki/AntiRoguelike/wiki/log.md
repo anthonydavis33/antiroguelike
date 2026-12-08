@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-07 — ingest — Skills not kept, free rereads, conditions from use, UI started
+- **Base commit:** 6fb5293
+- **Raw sources:** chat 2026-12-07 (skills aren't kept, only where they're learned; rereading a known book, scroll or conversation is free, and the UI must say so; the journal is free; conditions come from what you use; a new stealth creature later; the owner writes the archer and mage pitches; start the UI)
+- **Pages created:** [[ui]]
+- **Pages updated:** [[skills]], [[conditions]], [[stealth]], [[skeleton-archer]], [[skeleton-mage]], [[index]], [[open-questions]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 1, resolved 1 (see [[open-questions]])
+
 ## 2026-12-07 — ingest — Archer and mage skeletons; stealth, conditions, skills
 - **Base commit:** 0a72017
 - **Raw sources:** raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md (ranged and magic skeletons); chat 2026-12-07 (stealth enemies and stealth for Seth; conditions such as on fire; skills learned through conversation, books and scrolls)

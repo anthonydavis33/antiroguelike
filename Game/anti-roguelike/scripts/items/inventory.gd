@@ -113,6 +113,41 @@ func unequip(slot: StringName) -> bool:
 
 
 ## Use (drink) [param id] (costs a step). False if it can't be used now.
+## Reading a book: 1 step the first time ever, free once it has been read in any
+## loop (the player remembers it; wiki: skills).
+func _read(id: String) -> bool:
+	var item := ItemData.find(id)
+	if LoopState.read.has(id):
+		_say("You read the %s again (free: you've read it before)." % item.display_name)
+		return true
+	if not _spend_step():
+		return false
+	LoopState.read[id] = true
+	_say("You read the %s." % item.display_name)
+	return true
+
+
+## What E does to [param id] on the inventory screen and what it costs, e.g.
+## "E: read again (free)". Every action that costs nothing says so.
+func action_hint(id: String) -> String:
+	var item := ItemData.find(id)
+	if item == null:
+		return ""
+	if is_equipped(id):
+		return "E: take off (free)"
+	if item.is_equippable():
+		return "E: equip (1 step)"
+	if item.casts_spell != &"":
+		return "E: aim it (1 step when cast; used up)"
+	if item.teaches_spell != &"" or not item.teaches.is_empty():
+		if item.teaches_spell != &"" and DayState.spells.has(str(item.teaches_spell)):
+			return "Already learned today"
+		return "E: read again (free)" if LoopState.read.has(id) else "E: read (1 step)"
+	if item.is_usable():
+		return "E: use (1 step)"
+	return ""
+
+
 func use(id: String) -> bool:
 	var item := ItemData.find(id)
 	if item == null or not item.is_usable() or count(id) == 0:
@@ -132,17 +167,16 @@ func use(id: String) -> bool:
 		if DayState.spells.has(str(item.teaches_spell)):
 			_say("You already know %s." % spell.display_name)
 			return false
-		if not _spend_step():
+		if not _read(id):
 			return false
 		DayState.spells[str(item.teaches_spell)] = true
 		_say("You learn %s (%d mana). C to cast it." % [spell.display_name, spell.mana])
 		changed.emit()
 		return true
 	if not item.teaches.is_empty():
-		# A book of knowledge: reading it costs a step; what it says is kept forever.
-		if not _spend_step():
+		# A book of knowledge: what it says is kept forever.
+		if not _read(id):
 			return false
-		_say("You read the %s." % item.display_name)
 		var learned := false
 		for row: String in item.teaches:
 			var p := row.split(":", true, 2)

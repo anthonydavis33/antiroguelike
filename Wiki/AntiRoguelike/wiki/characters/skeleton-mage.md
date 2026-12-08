@@ -38,7 +38,7 @@ last_reviewed: 2026-12-07
 # Skeleton mage
 
 ## Summary
-The **magic** kind of [[skeleton]] from the skeleton pitch ("melee, ranged, and magic"). **Draft description by Claude** (2026-12-07) for the owner to rewrite or approve. Not built yet.
+The **magic** kind of [[skeleton]] from the skeleton pitch ("melee, ranged, and magic"). **Draft description by Claude** (2026-12-07) for the owner to rewrite or approve. **The owner is writing the pitch for it (2026-12-07)**; the pitch replaces this draft when it lands in `raw/`. Not built yet.
 
 ## Background
 Same homes as other skeletons. A proposal that ties it to the world: a leftover of the mages who open the doorway in [[the-maw]], or of someone who studied them. That's a story question, so it's only a proposal (see Open questions).

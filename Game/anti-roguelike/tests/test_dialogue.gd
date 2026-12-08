@@ -226,6 +226,8 @@ func _no_kiss() -> void:
 	_choose("Be right there")
 	_check(not _box().is_open() and not DayState.flags.has("kissed-veronica"), "no kiss yet")
 	_talk(v, Vector2i.RIGHT)
+	_check(_box()._hint.text.contains("Heard before: free") and _box()._hint.text.contains("This talk: free"), "a line heard last loop says it's free (%s)" % _box()._hint.text)
+	_check(_labels().any(func(t: String) -> bool: return t.ends_with("(free)")), "choices picked before say they're free (%s)" % [_labels()])
 	_check(_choose("Kiss Veronica"), "back inside, her chat offers the kiss")
 	_check(DayState.flags.has("kissed-veronica"), "kissing her sets the flag")
 	_box().finish()

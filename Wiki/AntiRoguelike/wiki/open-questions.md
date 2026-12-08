@@ -84,28 +84,34 @@ No contradictions found so far. These are gaps that need a decision before the p
 
 ### Skeleton archer and mage  (opened 2026-12-07)
 - **Pages:** [[skeleton-archer]], [[skeleton-mage]], [[skeleton]]
+- **Owner (2026-12-07):** is writing the pitches; they replace the drafts.
 - **Draft:** descriptions, numbers, behaviour and proposed `visual_description`s written by Claude from the skeleton pitch ("melee, ranged, and magic"). The archer keeps its distance and shoots (2 piercing, range 5); the mage casts firebolt twice, then must recover its mana. Please rewrite or approve before they're built or any art is generated.
 - **Decision:** _pending_
 
 ### Conditions  (opened 2026-12-07)
 - **Pages:** [[conditions]]
 - **Decided (owner, 2026-12-07):** fire sets things on fire (damage each step until it goes out or is put out); some things can't burn, some are healed by it; the same pattern for other conditions.
-- **Question:** which conditions to start with (proposed: on fire, chilled, shocked, corroded, poisoned, bleeding, wet)? Always applied, or rolled? Does fire spread?
+- **Decided (owner, 2026-12-07):** no starter set; conditions come from the things you use (firebolt gives on fire).
+- **Question:** always applied, or rolled? Does fire spread? How long does it burn, and what puts it out?
 - **Decision:** _pending_
 
 ### Stealth  (opened 2026-12-07)
 - **Pages:** [[stealth]], [[hollow-stalker]]
 - **Decided (owner, 2026-12-07):** once met, a stealthed creature's path shows but not its body, unless Seth is close or has a sight spell, skill or tool. Seth can learn stealth.
-- **Question:** which creature is the first stealthed one (the hollow stalker? something in the cave?), how close reveals it, and what does sneaking cost Seth?
+- **Decided (owner, 2026-12-07):** the first stealthed creature will be a new one, designed later.
+- **Question:** how close reveals it, and what does sneaking cost Seth?
 - **Decision:** _pending_
 
-### Are skills kept across loops?  (opened 2026-12-07)
-- **Pages:** [[skills]], [[combat]]
-- **Decided (owner, 2026-12-07):** skills are learned through conversation, books, scrolls or other means.
-- **Question:** kept forever like knowledge, or for the day like spells are now? Different for scrolls (day) and books or conversations (kept)? Should spells follow the same rule?
+### UI look  (opened 2026-12-07)
+- **Pages:** [[ui]], [[art-style]]
+- **Question:** the UI section of the art direction is empty. Which direction (wood and parchment, dark with gold, Seth's journal, other), and which pixel font?
 - **Decision:** _pending_
 
 ## Resolved
+
+### Are skills kept across loops?  (opened 2026-12-07, resolved 2026-12-07)
+- **Pages:** [[skills]]
+- **Decision:** no (owner, 2026-12-07). Not an experience system: what's kept is the knowledge of where a skill is learned. A book, scroll or conversation used in an earlier loop costs no steps the next time, and the UI says so. Reading the journal (codex) is free.
 
 ### Does looking at things cost steps?  (opened 2026-12-07, resolved 2026-12-07)
 - **Pages:** [[knowledge-progression]]

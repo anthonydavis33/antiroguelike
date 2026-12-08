@@ -45,7 +45,7 @@ The rules in the frontmatter are the owner's; the details below are a **draft pr
   - it attacks (it shows for that step).
 - Once revealed it's drawn and can be targeted normally; when hidden it can still be hit by bumping into its cell or by a shot along its line.
 - Its codex page and inspect text work as for other creatures, but inspect on an empty-looking cell says nothing unless it's revealed.
-- **Candidate:** the [[hollow-stalker]] (a gaunt shadow demon, already "hard to hit") would suit stealth. A cave creature would let the player meet stealth before the catastrophe. (Open question.)
+- **The first stealthed creature will be a new creature** (owner, 2026-12-07), designed later.
 
 ### Stealth for Seth
 - A **skill** ([[skills]]), learned through conversation, books, scrolls or other means. (Who teaches it is a story question.)
@@ -67,7 +67,6 @@ Reveal distance per creature; how much sneaking shortens enemy vision; the step 
 Not built. Proposal: `CombatStats.stealthed` and `reveal_distance`; `RouteNPC` hides its sprite and overlay unless revealed; the known-path preview already draws for known NPCs; a `sees_hidden` flag on Seth set by spells, skills or items. Sneaking would scale `vision_range` in `TurnManager`'s sight check.
 
 ## Open questions
-- Which creature is the first stealthed one, and where?
 - How close does Seth have to be to see one?
 - What does sneaking cost (extra steps per move)? Is it a toggle?
 - Who or what teaches Seth stealth?
