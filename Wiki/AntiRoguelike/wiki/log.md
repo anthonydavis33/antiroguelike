@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-07 — ingest — Inspect (looking at things)
+- **Base commit:** 87efce4
+- **Raw sources:** raw/gdd.md (The Loop: inspect people, monsters and most anything), chat 2026-12-07 (build inspect next)
+- **Pages created:** none
+- **Pages updated:** [[knowledge-progression]] (inspect built), [[open-questions]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 1 (see [[open-questions]])
+
 ## 2026-11-30 — ingest — Ranged and magic combat
 - **Base commit:** 8ef9968
 - **Raw sources:** raw/gdd.md (Combat: Stats, Ranged and Magic; Steps; Scope for a first playable), chat 2026-11-30 (build ranged and magic next)

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
+description = "A ten-year-old girl with blonde hair, a pink bow and a white dress with a pink belt. The hem is a little dirty."
 kind = &"trina"
 named = true
 max_hp = 4

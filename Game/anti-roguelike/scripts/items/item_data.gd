@@ -93,6 +93,8 @@ static func describe_count(id: String, count: int) -> String:
 	var n := name_of(id)
 	if count != 1:
 		return "%d %s" % [count, plural(n)]
+	if n.ends_with("s"):
+		return n  # "leather gloves", not "a leather gloves"
 	return ("an " if n.substr(0, 1).to_lower() in ["a", "e", "i", "o", "u"] else "a ") + n
 
 

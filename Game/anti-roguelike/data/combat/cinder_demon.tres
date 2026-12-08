@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
+description = "A slender figure of cracked black obsidian plates with two curved horns. One orange rune glows on its blank face, and its right arm ends in a blade of fire."
 kind = &"cinder_demon"
 max_hp = 12
 defense = 1

@@ -5,3 +5,5 @@
 [node name="PineTree" type="Sprite2D" groups=["solid", "blocks_sight"]]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."

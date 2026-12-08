@@ -5,3 +5,5 @@
 [node name="Well" type="Sprite2D" groups=["solid"]]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -40)
+metadata/inspect_name = "Well"
+metadata/inspect_text = "Stillbrook's well."

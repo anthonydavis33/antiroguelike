@@ -75,6 +75,8 @@ var demons: DemonSpawner
 var inventory: Inventory
 ## Aiming bows and spells (F / C).
 var aim: AimMode
+## Looking at things (L): created in areas, not on the world map.
+var inspect: InspectMode
 ## Steps between each point of mana coming back. Placeholder.
 const MANA_REGEN_STEPS := 5
 var _travelling := false
@@ -127,6 +129,11 @@ func _ready() -> void:
 			screen.name = "InventoryScreen"
 			screen.inventory = inventory
 			add_child(screen)
+		if steps_per_action == 1 and player.stats:
+			inspect = InspectMode.new()
+			inspect.name = "InspectMode"
+			inspect.turn_manager = self
+			player.get_parent().add_child.call_deferred(inspect)
 		if steps_per_action == 1:
 			demons = DemonSpawner.new()
 			demons.name = "DemonSpawner"

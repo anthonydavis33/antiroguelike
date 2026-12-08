@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
+description = "That's you. Late thirties, dirty-blonde hair and beard, bright blue eyes, a green plaid shirt and a leather satchel."
 kind = &"seth"
 named = true
 max_hp = 20

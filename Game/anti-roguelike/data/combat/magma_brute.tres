@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
+description = "A hulking mass of molten lava under a crust of black rock and stone spikes. One orange slit of an eye glows in its sunken head."
 kind = &"magma_brute"
 max_hp = 24
 defense = 3

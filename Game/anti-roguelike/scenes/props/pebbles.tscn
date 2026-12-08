@@ -5,3 +5,5 @@
 [node name="Pebbles" type="Sprite2D"]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."

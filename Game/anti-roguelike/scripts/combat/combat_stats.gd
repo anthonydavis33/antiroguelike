@@ -9,6 +9,8 @@ extends Resource
 @export var kind: StringName = &""
 ## Called by name in messages ("Veronica"), not "the skeleton".
 @export var named := false
+## What the player sees when they look at it (inspect, L). Draft text from the wiki.
+@export_multiline var description := ""
 @export var max_hp := 10
 ## Mana for spells, before intelligence (see max_mana_total). 0 = no magic.
 @export var max_mana := 0

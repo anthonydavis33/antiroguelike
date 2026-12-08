@@ -20,6 +20,8 @@ const GROUP := &"places"
 		cells = v
 		queue_redraw()
 @export var cell_size := Vector2i(64, 64)
+## What looking at these cells says (inspect, L). Empty = nothing extra.
+@export_multiline var description := ""
 
 
 func _enter_tree() -> void:

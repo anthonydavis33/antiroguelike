@@ -5,3 +5,5 @@
 [node name="Bones" type="Sprite2D"]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -24)
+metadata/inspect_name = "Bones"
+metadata/inspect_text = "Old bones lying on the cave floor."

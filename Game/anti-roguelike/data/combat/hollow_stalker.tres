@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
+description = "Tall and gaunt, made of dark grey smoke, with long pale limbs and clawed fingers. Two pale cyan eyes glow in its hanging head."
 kind = &"hollow_stalker"
 max_hp = 9
 defense = 0

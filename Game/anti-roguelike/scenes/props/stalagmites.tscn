@@ -5,3 +5,5 @@
 [node name="Stalagmites" type="Sprite2D" groups=["solid"]]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -40)
+metadata/inspect_name = "Stalagmites"
+metadata/inspect_text = "Stalagmites rising from the cave floor. You can see past them, but not walk through."

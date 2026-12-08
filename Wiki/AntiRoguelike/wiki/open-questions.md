@@ -70,6 +70,12 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Question:** First pass built with placeholders: bows need no arrows; spells cost mana (6 + 2 per intelligence, 1 back every 5 steps) and are learned from spellbooks **for the day only**; scrolls cast once without mana; range 5 for everything; a shot hits the first creature in the way. Draft content: shortbow (in Seth's house), Firebolt book and Frost shard scrolls (in the cave). Should learned spells carry over between loops as knowledge? Arrows? Are the placements right?
 - **Decision:** _pending_
 
+### Inspect rules and descriptions  (opened 2026-12-07)
+- **Pages:** [[knowledge-progression]], [[combat]]
+- **Built as placeholders:** looking (L) costs no steps; enemies show HP, defence, attack, weaknesses and immunities once learned, but never dodge, crit or strength/agility/intelligence/luck; it doesn't work on the world map.
+- **Draft text:** the in-game descriptions of Seth, Veronica, Trina, her dog, skeletons, the four demons and the props (trees, boulders, well, torches, stalagmites, bones, pebbles) were written by Claude from the visual descriptions. Please rewrite or approve.
+- **Decision:** _pending_
+
 ## Resolved
 
 ### Placeholder rules in the turn core  (opened 2026-11-27, resolved 2026-11-27)

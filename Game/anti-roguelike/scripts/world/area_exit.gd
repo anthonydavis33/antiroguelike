@@ -35,6 +35,17 @@ const GROUP := &"area_entries"
 ## Doorway id in the target scene (for the world map: the place id of this area).
 @export var target_arrival: StringName = &""
 @export var cell_size := Vector2i(64, 64)
+## What looking at it says (inspect, L). Empty = "The way to <target area>."
+@export_multiline var description := ""
+
+
+
+## What looking at this exit says.
+func describe() -> String:
+	if description != "":
+		return description
+	var where := target_scene.get_file().get_basename().replace("_", " ")
+	return "The way to the %s." % where
 
 
 ## Joined on entering the tree, before any _ready, so the TurnManager finds it.

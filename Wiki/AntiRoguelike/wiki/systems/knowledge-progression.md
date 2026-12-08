@@ -23,7 +23,7 @@ dependencies:
 parameters: {path_preview_steps: 10}
 godot_notes: "LoopState.known_paths; PathPreview (scripts/world/path_preview.gd) draws known NPC paths."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-07
 ---
 
 # Knowledge Progression
@@ -72,9 +72,17 @@ Built 2026-11-27 (core prototype):
 - **Enemy stats (2026-11-28):** hitting an enemy reveals its HP and defence, and its weakness or immunity to the damage type used; being hit reveals its attack. Kept forever, by kind (all skeletons share what you learn). See [[combat]].
 - **Enemy vision (2026-11-28):** from the loop after you've seen a hostile NPC, the cells it can see are tinted red.
 - **Loot (2026-11-30):** when Seth sees a character die, he remembers what it dropped (`LoopState.known_loot`, by character, not by kind, since each drops its own). From then on small icons of its loot show over its head. Loot that drops out of sight isn't learned. See [[inventory-and-equipment]].
-- Not built yet: dialogue log, inspect.
+- **Inspect (2026-12-07):** **L** (or a right click) starts looking; arrows / WASD or the mouse move a cursor, Tab jumps to the next creature or item in view, L / Esc stops. It costs **no steps** and the world waits (placeholder answer to the open question below). A panel shows:
+  - a character or monster: its description, then HP, defence, attack, "weak to" and "immune to", each shown as "?" until learned by fighting; what it drops (if known), whether it's after Seth, and whether its path is known;
+  - Seth: all his numbers and the spells he knows today;
+  - items on the ground: what each one does and its description;
+  - props (`metadata/inspect_name` and `inspect_text` on the prop scene), ways out (`AreaExit.description`, default "The way to the …") and places with a `PlaceMarker.description`; plain ground or rock otherwise.
+  - Descriptions live in `CombatStats.description` (one per kind, `data/combat/*.tres`) and `ItemData.description`. They are **draft text** written from the wiki's visual descriptions; the owner should rewrite them.
+  - Not on the world map yet. Things more than about a screen away are "too far away to make out".
+- Not built yet: dialogue log.
 
 ## Open questions
-- Does inspecting cost steps?
+- Does inspecting cost steps? Built as free for now.
+- Should inspect show dodge, crit and the character stats (strength etc.) of enemies once learned, and how would they be learned?
 - Is a path known after seeing the NPC walk any of it, or only the parts actually seen?
 - Does "the character's view of the world grows" mean the map or fog of war expands, or something else?

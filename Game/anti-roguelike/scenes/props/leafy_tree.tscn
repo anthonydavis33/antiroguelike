@@ -5,3 +5,5 @@
 [node name="LeafyTree" type="Sprite2D" groups=["solid", "blocks_sight"]]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -48)
+metadata/inspect_name = "Tree"
+metadata/inspect_text = "A leafy tree. You can't see past it."

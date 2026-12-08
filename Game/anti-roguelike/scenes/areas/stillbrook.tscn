@@ -317,7 +317,7 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = 12.0
 offset_bottom = 8.0
-text = "WASD / arrows: move    Space: wait    E: talk    I: inventory    F: shoot    C: cast    K: skip 10 steps (debug)    Yellow arrows (south road): to the world map"
+text = "WASD / arrows: move    Space: wait    E: talk    I: inventory    F: shoot    C: cast    L: look    K: skip 10 steps (debug)    Yellow arrows (south road): to the world map"
 
 [node name="LoopHud" type="CanvasLayer" parent="." unique_id=1219815067 node_paths=PackedStringArray("turn_manager", "world_tint")]
 layer = 2

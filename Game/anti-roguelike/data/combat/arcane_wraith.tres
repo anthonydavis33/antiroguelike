@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
+description = "A floating spirit in tattered maroon robes, wearing a horned bone mask streaked with red. A red sigil hovers above its head."
 kind = &"arcane_wraith"
 max_hp = 10
 defense = 0

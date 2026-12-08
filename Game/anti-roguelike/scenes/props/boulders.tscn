@@ -5,3 +5,5 @@
 [node name="Boulders" type="Sprite2D" groups=["solid"]]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."

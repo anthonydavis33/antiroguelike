@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
+description = "Seth's wife. Long black hair and a coral dress with flowers along the hem. She keeps busy around the house."
 kind = &"veronica"
 named = true
 max_hp = 6

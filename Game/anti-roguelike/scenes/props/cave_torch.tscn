@@ -16,6 +16,8 @@ fill_to = Vector2(1, 0.5)
 [node name="CaveTorch" type="Sprite2D" groups=["solid"]]
 texture = ExtResource("1_tex")
 offset = Vector2(0, -40)
+metadata/inspect_name = "Torch"
+metadata/inspect_text = "A torch on a stand, burning."
 
 [node name="Light" type="PointLight2D" parent="."]
 position = Vector2(0, -66)

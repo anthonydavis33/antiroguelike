@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
+description = "Weathered off-white bones and dark, empty eye sockets, with scraps of tattered brown cloth at the waist and shoulder."
 kind = &"skeleton"
 max_hp = 8
 defense = 1
