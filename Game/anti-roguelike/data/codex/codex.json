@@ -1,0 +1,15 @@
+{
+  "_comment": "Codex pages that aren't creatures or items (wiki: knowledge-progression). Draft text by Claude from the wiki; the owner should rewrite it. unlock: 'visited' (the area's location id was visited), 'unlocked' (LoopState.unlocked has the id), 'fact:<id>' or 'quest:<id>' (finished in any loop).",
+  "places": {
+    "starting-town": {"name": "Stillbrook", "unlock": "visited", "text": "A small mountain town beside a little river. Seth and Veronica's home, where every day begins."},
+    "world-map": {"name": "The world map", "unlock": "visited", "text": "The land around Stillbrook. Every tile can be entered on foot. Travelling between tiles takes many steps."},
+    "first-cave": {"name": "The cave", "unlock": "visited", "text": "A cave in the mountains outside Stillbrook. Skeletons walk the same paths in it every day."},
+    "the-maw": {"name": "The Maw", "unlock": "unlocked", "text": "When the day runs out, a doorway opens here and demons pour out across the land. They reach the places nearest to it first."}
+  },
+  "notes": {
+    "dog-went-toward-the-mountains": {"name": "A dog in the mountains", "unlock": "fact:dog-went-toward-the-mountains", "text": "Veronica saw a black dog heading for the mountains."},
+    "dog-is-in-the-cave": {"name": "The cave in the mountains", "unlock": "fact:dog-is-in-the-cave", "text": "There's a cave up in the mountains. Trina's dog is probably in it."},
+    "veronica-has-the-same-dream": {"name": "The same dream", "unlock": "fact:veronica-has-the-same-dream", "text": "Veronica dreams of the mountain ridge on fire, just like Seth."},
+    "lost-dog-reward": {"name": "The Lost Dog", "unlock": "quest:lost-dog-quest", "text": "Bring Trina's dog home from the cave and she gives Seth her lucky charm."}
+  }
+}

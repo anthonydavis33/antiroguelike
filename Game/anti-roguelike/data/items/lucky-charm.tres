@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://art/items/lucky-charm_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("3_icon")
+display_name = "lucky charm"
+description = "A little wooden clover on a pink string. Trina's. \"For luck,\" she says."
+slot = &"necklace"
+color = Color(0.85, 0.55, 0.65, 1)
+luck = 1

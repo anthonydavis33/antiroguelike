@@ -42,6 +42,9 @@ enum State { FOLLOW, CHASE, RETURN }
 @export var attack_fps := 14.0
 ## What it drops when it dies, the same every loop: {item id: count} (data/items).
 @export var loot := {}
+## Quest id that fails if this character dies while it's going (Trina's dog:
+## lost-dog-quest).
+@export var fails_quest := ""
 
 var cell := Vector2i.ZERO
 ## Steps this NPC has lost to being blocked. It walks route step (world step - delay),

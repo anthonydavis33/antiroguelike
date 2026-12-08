@@ -35,6 +35,18 @@ static var visited := {}
 ## (GDD: on loop 2 you see what they drop): {DayState npc key: {item id: count}}.
 static var known_loot := {}
 
+# --- Codex (wiki: knowledge-progression) ---
+## Kinds of creature seen (CombatStats.kind): their codex page is open.
+static var seen_kinds := {}
+## Items held at least once (item id): their codex page is open.
+static var items_known := {}
+## Codex pages opened by events rather than visits, e.g. "the-maw" once the
+## catastrophe has been seen.
+static var unlocked := {}
+## What each codex page said when the player last read it (page id: signature), so
+## pages with something new can be marked.
+static var codex_read := {}
+
 
 ## The step meter is hidden until the second loop (see the wiki's time-loop page).
 static func step_meter_visible() -> bool:
@@ -85,5 +97,5 @@ static func reset() -> void:
 	known_paths.clear()
 	seen_this_loop.clear()
 	known_stats.clear()
-	for d in [heard, chosen, facts, met, flags, quests_done, visited, known_loot]:
+	for d in [heard, chosen, facts, met, flags, quests_done, visited, known_loot, seen_kinds, items_known, unlocked, codex_read]:
 		d.clear()

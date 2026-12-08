@@ -142,6 +142,7 @@ display_name = "Trina's dog"
 color = Color(0.15, 0.15, 0.18, 1)
 sprite_data_path = "res://art/characters/trinas-dog/sprites.json"
 stats = ExtResource("91_dog")
+fails_quest = "lost-dog-quest"
 
 [node name="RouteFollower" type="Node" parent="Actors/TrinasDog" unique_id=1412310644]
 script = ExtResource("14_yt5mb")
@@ -249,7 +250,7 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = 12.0
 offset_bottom = 8.0
-text = "WASD / arrows: move    Space: wait    E: talk    I: inventory    F: shoot    C: cast    L: look    K: skip 10 steps (debug)    Yellow arrows: to the world map"
+text = "WASD / arrows: move    Space: wait    E: talk    I: inventory    F: shoot    C: cast    L: look    J: codex    K: skip 10 steps (debug)    Yellow arrows: to the world map"
 
 [node name="LoopHud" type="CanvasLayer" parent="." unique_id=1234885426 node_paths=PackedStringArray("turn_manager", "world_tint")]
 layer = 2

@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-07 — ingest — Codex, learning from fights, lost dog fixes
+- **Base commit:** ecb9904
+- **Raw sources:** raw/quest-pitches/qp-trina-dog.md (fails if the dog is killed; reward TODO), chat 2026-12-07 (looking is free; fighting teaches; hint and codex; fix the dog quest)
+- **Pages created:** none
+- **Pages updated:** [[knowledge-progression]] (codex, learning rules, hint), [[combat]], [[lost-dog-quest]] (immediate failure, placeholder reward), [[inventory-and-equipment]] (lucky charm), [[open-questions]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 2, resolved 1 (see [[open-questions]])
+
 ## 2026-12-07 — ingest — Inspect (looking at things)
 - **Base commit:** 87efce4
 - **Raw sources:** raw/gdd.md (The Loop: inspect people, monsters and most anything), chat 2026-12-07 (build inspect next)

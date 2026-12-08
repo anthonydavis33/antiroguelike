@@ -182,7 +182,10 @@ static func apply(term: Dictionary, ctx: Dictionary) -> String:
 			return "Quest failed: %s" % DialogueDB.quest_name(q3)
 		"gives", "gives_n":
 			var item := str(v.get("item", ""))
-			DayState.items[item] = int(DayState.items.get(item, 0)) + int(v.get("n", 1))
+			if tm and tm.inventory:
+				tm.inventory.give(item, int(v.get("n", 1)))
+			else:
+				DayState.items[item] = int(DayState.items.get(item, 0)) + int(v.get("n", 1))
 		"takes", "takes_n":
 			var item2 := str(v.get("item", ""))
 			DayState.items[item2] = maxi(0, int(DayState.items.get(item2, 0)) - int(v.get("n", 1)))

@@ -77,6 +77,10 @@ var inventory: Inventory
 var aim: AimMode
 ## Looking at things (L): created in areas, not on the world map.
 var inspect: InspectMode
+## The codex screen (J).
+var codex: CodexScreen
+## What the player learned during the current action, told in one line: {kind: [what]}.
+var _new_knowledge := {}
 ## Steps between each point of mana coming back. Placeholder.
 const MANA_REGEN_STEPS := 5
 var _travelling := false
@@ -129,6 +133,11 @@ func _ready() -> void:
 			screen.name = "InventoryScreen"
 			screen.inventory = inventory
 			add_child(screen)
+		if player.stats:
+			codex = CodexScreen.new()
+			codex.name = "CodexScreen"
+			codex.turn_manager = self
+			add_child(codex)
 		if steps_per_action == 1 and player.stats:
 			inspect = InspectMode.new()
 			inspect.name = "InspectMode"
@@ -142,6 +151,7 @@ func _ready() -> void:
 		_time_the_demons()
 	if location_id != "":
 		LoopState.visited[location_id] = true
+	_codex_changed.call_deferred()
 	_take_away_departed()
 	for npc in npcs():
 		npc.world = self
@@ -301,6 +311,8 @@ func advance(cost: int = 1) -> void:
 				combat_hud.refresh()
 		if not catastrophe_happened and step >= step_budget:
 			catastrophe_happened = true
+			LoopState.unlocked["the-maw"] = true
+			_codex_changed()
 			catastrophe_started.emit()
 		if step >= step_budget + steps_to_overrun:
 			_die()
@@ -322,6 +334,50 @@ func _observe() -> void:
 		var d := (npc.cell - player.cell).abs()
 		if d.x <= sight_half_extents.x and d.y <= sight_half_extents.y:
 			LoopState.mark_seen(npc.npc_id)
+			if npc.stats and not LoopState.seen_kinds.has(npc.stats.kind) and not Codex.NOT_CREATURES.has(npc.stats.kind):
+				LoopState.seen_kinds[npc.stats.kind] = true
+				_codex_changed()
+
+
+# --- What the player learns (wiki: knowledge-progression) ----------------------
+
+## Learn [param what] about [param kind] (LoopState.learn). Something new is told in
+## the log at the end of the action (see _tell_learned) and marks the codex.
+func _learn(kind: StringName, what: String, detail: StringName = &"") -> bool:
+	if not LoopState.learn(kind, what, detail):
+		return false
+	var words := {"hp": "HP", "defense": "defence", "attack": "attack", "studied": "dodge, crit and stats"}
+	var text: String = ("weak to %s" % detail) if what == "weak" else (("immune to %s" % detail) if what == "immune" else words.get(what, what))
+	_new_knowledge.get_or_add(kind, []).append(text)
+	return true
+
+
+## "New in the codex: Skeleton: HP, defence (J)". Called at the end of an action.
+func _tell_learned() -> void:
+	if _new_knowledge.is_empty():
+		return
+	for kind: StringName in _new_knowledge:
+		var s: CombatStats = Codex.all_stats().get(kind)
+		var n := Codex.creature_name(s) if s else str(kind)
+		combat_message.emit("New in the codex: %s: %s  (J)" % [n, ", ".join(_new_knowledge[kind])])
+	_new_knowledge.clear()
+	_codex_changed()
+
+
+func _codex_changed() -> void:
+	if codex:
+		codex.refresh_hint()
+
+
+## [param npc] died (by the player's hand or not). A quest that needed it alive fails.
+func _on_npc_died(npc: RouteNPC) -> void:
+	if npc.fails_quest != "":
+		var q := npc.fails_quest
+		var state := DialogueRules.quest_state(q)
+		if state == "started":
+			DayState.quests[q] = {"state": "failed", "stage": DayState.quests.get(q, {}).get("stage", "")}
+			combat_message.emit("Quest failed: %s" % DialogueDB.quest_name(q))
+			quests_changed.emit()
 
 
 # --- Combat -----------------------------------------------------------------
@@ -373,19 +429,19 @@ func player_attack(target: Vector2i) -> void:
 func _player_hits(npc: RouteNPC, attack: CombatStats, with_what: String) -> void:
 	var r := Combat.resolve(attack, npc.stats)
 	var kind := npc.stats.kind
-	LoopState.learn(kind, "hp")
+	_learn(kind, "hp")
 	var what := _the(npc)
 	if r.dodged:
 		combat_message.emit("%s dodges %s." % [_cap(what), with_what])
 		_float(npc.global_position, "dodge", Color(0.8, 0.85, 1.0))
 	else:
-		LoopState.learn(kind, "defense")
+		_learn(kind, "defense")
 		var extra := ""
 		if r.note == "vulnerable":
-			LoopState.learn(kind, "weak", r.type)
+			_learn(kind, "weak", r.type)
 			extra = " Weak to %s!" % r.type
 		elif r.note == "immune":
-			LoopState.learn(kind, "immune", r.type)
+			_learn(kind, "immune", r.type)
 			extra = " Immune to %s." % r.type
 		var crit := "Critical! " if r.crit else ""
 		combat_message.emit("%sYou hit %s with %s for %d.%s" % [crit, what, with_what, r.damage, extra])
@@ -395,9 +451,15 @@ func _player_hits(npc: RouteNPC, attack: CombatStats, with_what: String) -> void
 		DayState.npc_hp.erase(_npc_key(npc))
 		_forget_follower(npc.npc_id)
 		combat_message.emit("%s falls." % _cap(what))
+		# Beating one teaches everything but its weaknesses and immunities: those are
+		# learned only by trying them.
+		for w: String in ["defense", "attack", "studied"]:
+			_learn(kind, w)
 		_drop_loot(npc, true)
+		_on_npc_died(npc)
 	elif not npc.hostile and not r.dodged:
 		combat_message.emit("%s cries out in pain." % _cap(what))
+	_tell_learned()
 
 
 # --- Bows and spells (wiki: combat; GDD: Ranged and Magic) --------------------------
@@ -521,7 +583,8 @@ func npc_attack(npc: RouteNPC) -> void:
 		combat_message.emit("You dodge %s." % _the(npc))
 		_float(player.global_position, "dodge", Color(0.8, 0.85, 1.0))
 	else:
-		LoopState.learn(npc.stats.kind, "attack")
+		_learn(npc.stats.kind, "attack")
+		_tell_learned()
 		player.hp = maxi(0, player.hp - int(r.damage))
 		var crit := "Critical! " if r.crit else ""
 		combat_message.emit("%s%s hits you with its %s for %d." % [crit, _cap(_the(npc)), npc.stats.attack_name, r.damage])
@@ -561,6 +624,7 @@ func demon_attack(demon: RouteNPC, target: RouteNPC) -> void:
 		if seen:
 			combat_message.emit("%s falls." % _cap(_the(target)))
 		_drop_loot(target, seen)
+		_on_npc_died(target)
 		return
 	# Fighters hit back.
 	if target.hostile and not target.hunter and target.stats and target.stats.can_attack() and demon.stats:
@@ -779,7 +843,7 @@ func make_follower(npc: RouteNPC) -> void:
 			"npc_id": String(npc.npc_id), "display_name": npc.display_name, "color": npc.color,
 			"sprite_data_path": npc.sprite_data_path,
 			"stats_path": npc.stats.resource_path if npc.stats else "",
-			"hp": npc.hp, "origin": _npc_key(npc),
+			"hp": npc.hp, "origin": _npc_key(npc), "fails_quest": npc.fails_quest,
 		})
 		e = DayState.followers[-1]
 	e["following"] = true
@@ -854,6 +918,7 @@ func _spawn_followers() -> void:
 		n.cell = at
 		n.global_position = f.cell_to_global(at)
 		n.hp = int(e.get("hp", n.hp))
+		n.fails_quest = e.get("fails_quest", "")
 		n.following = e.get("following", false)
 		n.world = self
 

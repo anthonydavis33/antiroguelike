@@ -72,17 +72,20 @@ Built 2026-11-27 (core prototype):
 - **Enemy stats (2026-11-28):** hitting an enemy reveals its HP and defence, and its weakness or immunity to the damage type used; being hit reveals its attack. Kept forever, by kind (all skeletons share what you learn). See [[combat]].
 - **Enemy vision (2026-11-28):** from the loop after you've seen a hostile NPC, the cells it can see are tinted red.
 - **Loot (2026-11-30):** when Seth sees a character die, he remembers what it dropped (`LoopState.known_loot`, by character, not by kind, since each drops its own). From then on small icons of its loot show over its head. Loot that drops out of sight isn't learned. See [[inventory-and-equipment]].
-- **Inspect (2026-12-07):** **L** (or a right click) starts looking; arrows / WASD or the mouse move a cursor, Tab jumps to the next creature or item in view, L / Esc stops. It costs **no steps** and the world waits (placeholder answer to the open question below). A panel shows:
+- **Inspect (2026-12-07):** **L** (or a right click) starts looking; arrows / WASD or the mouse move a cursor, Tab jumps to the next creature or item in view, L / Esc stops. It costs **no steps** and the world waits (owner, 2026-12-07: looking shouldn't cost anything). A panel shows:
   - a character or monster: its description, then HP, defence, attack, "weak to" and "immune to", each shown as "?" until learned by fighting; what it drops (if known), whether it's after Seth, and whether its path is known;
   - Seth: all his numbers and the spells he knows today;
   - items on the ground: what each one does and its description;
   - props (`metadata/inspect_name` and `inspect_text` on the prop scene), ways out (`AreaExit.description`, default "The way to the …") and places with a `PlaceMarker.description`; plain ground or rock otherwise.
   - Descriptions live in `CombatStats.description` (one per kind, `data/combat/*.tres`) and `ItemData.description`. They are **draft text** written from the wiki's visual descriptions; the owner should rewrite them.
   - Not on the world map yet. Things more than about a screen away are "too far away to make out".
+- **Learning about enemies (owner, 2026-12-07):** fighting an enemy teaches about it, and **beating one teaches everything but its weaknesses and immunities**: HP and defence from the first hit, its attack when it hits Seth (or when beaten), and its dodge, crit, strength, agility, intelligence and luck once beaten. A weakness or immunity stays "?" until Seth **tries that damage type** on it. Kept forever, by kind.
+- **The hint (2026-12-07):** anything new is told in the combat log ("New in the codex: Skeleton: HP, defence, weak to bludgeoning (J)"), and a small "Codex: something new (J)" line stays in the bottom-right corner until it's read.
+- **Codex (2026-12-07):** **J** opens it, for free. Four tabs: **Creatures** (every kind in `data/combat`, opened by seeing one; the page fills in as above), **Places** (opened by visiting; the Maw by seeing the catastrophe), **Items** (opened by holding one) and **Notes** (facts from dialogue and finished quests, e.g. what Trina gives for her dog). Pages not found yet show "???", with an "n / m found" count; a page that says more than when it was last read gets a dot until read. Code: `Codex` (pages, text, unread), `CodexScreen`; places and notes in `data/codex/codex.json` (draft text by Claude). Kept in `LoopState` (`seen_kinds`, `items_known`, `unlocked`, `codex_read`). Not story lore, per the owner.
 - Not built yet: dialogue log.
 
 ## Open questions
-- Does inspecting cost steps? Built as free for now.
-- Should inspect show dodge, crit and the character stats (strength etc.) of enemies once learned, and how would they be learned?
+- Should finding things out ever need more than fighting (books, people telling Seth)? The owner wasn't sure (2026-12-07); for now fighting is enough.
+- Should the codex also cover people (Veronica, Trina) differently from monsters? For now they are "creatures" too.
 - Is a path known after seeing the NPC walk any of it, or only the parts actually seen?
 - Does "the character's view of the world grows" mean the map or fog of war expands, or something else?

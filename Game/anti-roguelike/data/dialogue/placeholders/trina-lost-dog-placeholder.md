@@ -43,10 +43,11 @@ Trina, wherever she is in Stillbrook (she wanders all day).
 ### returned
 **requires:** has trinas-dog
 **priority:** 2
-**Trina:** "You found him!! Thank you, thank you so much!"
+**Trina:** "You found him!! Thank you, thank you so much! Here, take my lucky charm. For luck!"
 **mood:** happy
 - "He was in the cave. Keep him close." -> end
   - **effects:** takes trinas-dog
+  - **effects:** gives lucky-charm
   - **effects:** ends quest [[lost-dog-quest]] done
 
 ### thanks
@@ -56,7 +57,7 @@ Trina, wherever she is in Stillbrook (she wanders all day).
 - "Good." -> end
 
 ### dog-dead
-**requires:** [[trinas-dog]] dead and quest [[lost-dog-quest]] started
+**requires:** [[trinas-dog]] dead
 **priority:** 3
 **Trina:** "...He's not coming back, is he?"
 **mood:** crying
@@ -73,6 +74,9 @@ What she said is knowledge (free to reread). The quest and the dog reset with th
 Default: 1 step per new line.
 
 ## If it goes wrong
-If the dog is killed, the quest fails.
+If the dog is killed, the quest fails at once (the dog's `fails_quest`), and Trina knows when Seth next talks to her.
+
+## Reward (placeholder)
+Trina's lucky charm (necklace, +1 luck). The pitch's reward is still a TODO.
 
 ## Anything else

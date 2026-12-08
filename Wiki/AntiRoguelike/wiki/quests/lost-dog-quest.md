@@ -20,7 +20,7 @@ objectives:
   - "Enter the cave and fight the monsters."
   - "Find the dog and interact with it; it follows Seth."
   - "Lead the dog back to Trina."
-rewards: ["happy dialogue from Trina (placeholder)"]
+rewards: ["Trina's lucky charm (placeholder)"]
 failure_conditions: ["the dog is killed"]
 step_estimate: "under 150"
 loop_knowledge:
@@ -34,7 +34,7 @@ related:
   - "[[time-loop]]"
   - "[[knowledge-progression]]"
 sources: [raw/gdd.md, raw/character-pitches/Pitch-Trina.md, raw/quest-pitches/qp-trina-dog.md, raw/notes/lost-dog.md]
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-07
 ---
 
 # The Lost Dog (first playable quest)
@@ -53,7 +53,7 @@ After the quest, the first playable quickly tests the death mechanic ([[time-loo
 The slice should also include melee, ranged and magic combat, an inventory, and equippable items ([[inventory-and-equipment]]).
 
 ## Rewards
-For now, only happy dialogue from Trina. A real reward is still to be found (TODO in the pitch). Learning the reward is itself loop knowledge.
+A real reward is still to be found (TODO in the pitch). **Placeholder (2026-12-07):** Trina gives Seth her **lucky charm** (necklace, +1 luck; draft icon). Learning the reward is itself loop knowledge: once the quest has been done, the codex's Notes say what she gives.
 
 ## Failure
 - The quest fails if the dog is killed.
@@ -69,10 +69,11 @@ See frontmatter `loop_knowledge`. Nothing from the quest itself carries over.
 Playable since 2026-11-29 ([[dialogue]]):
 - Trina's conversation starts the quest. **Her lines are a placeholder** written by Claude from her pitch and the quest pitch (`data/dialogue/placeholders/trina-lost-dog-placeholder.md`), until a real Trina conversation is written. If Seth heard Veronica's town news, he can tell Trina about the mountains.
 - In the cave, pressing E on the dog (placeholder conversation, "Come on, boy") makes it follow Seth, through the world map and back to Stillbrook.
-- Talking to Trina with the dog: "You found him!!", the quest is done and the dog stays with her. If the dog was killed, she says so and the quest fails.
+- Talking to Trina with the dog: "You found him!!", she gives her lucky charm, the quest is done and the dog stays with her.
+- **If the dog dies** (by Seth's hand or a demon's), the quest fails at once (`RouteNPC.fails_quest` on the dog) and the log says so. Next time Seth talks to Trina she knows (2026-12-07).
 - The quest shows at the top right while it's going, with a tick when done.
 
 ## Open questions
-- What does the player get for returning the dog? (Placeholder: happy dialogue.)
+- What does the player get for returning the dog? (Placeholder: Trina's lucky charm.)
 - The dog's name?
 - How does a following dog move: one step behind Seth each world turn?

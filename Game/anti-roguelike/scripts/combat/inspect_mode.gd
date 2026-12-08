@@ -208,23 +208,8 @@ func _describe_npc(npc: RouteNPC, lines: Array) -> void:
 	if s and s.description != "":
 		lines.append([s.description, TEXT])
 	if s:
-		var kind := s.kind
-		var k: Dictionary = LoopState.known_stats.get(kind, {})
 		lines.append(["", TEXT])
-		lines.append([("HP %d / %d" % [npc.hp, s.max_hp]) if k.has("hp") else "HP ?", TEXT if k.has("hp") else DIM])
-		lines.append([("Defence %d" % s.defense) if k.has("defense") else "Defence ?", TEXT if k.has("defense") else DIM])
-		if k.has("attack"):
-			lines.append(["Attack: %s, %d %s" % [s.attack_name, s.attack_damage, s.damage_type], TEXT])
-		elif k.has("hp") and not s.can_attack():
-			lines.append(["Doesn't fight back.", TEXT])
-		else:
-			lines.append(["Attack: ?", DIM])
-		var weak: Array = k.get("weak", {}).keys()
-		var immune: Array = k.get("immune", {}).keys()
-		lines.append(["Weak to: " + (", ".join(weak) if not weak.is_empty() else "?"), GOOD if not weak.is_empty() else DIM])
-		lines.append(["Immune to: " + (", ".join(immune) if not immune.is_empty() else "?"), BAD if not immune.is_empty() else DIM])
-		if k.is_empty() and npc.hostile:
-			lines.append(["Fight it to learn more.", DIM])
+		lines.append_array(Codex.known_numbers(s, npc.hp))
 	var known: Dictionary = LoopState.known_loot.get(turn_manager._npc_key(npc), {})
 	if not known.is_empty():
 		var names := known.keys().map(func(id: Variant) -> String: return ItemData.describe_count(str(id), int(known[id])))

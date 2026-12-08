@@ -55,6 +55,10 @@ func give(id: String, n := 1) -> void:
 	if n <= 0:
 		return
 	DayState.items[id] = count(id) + n
+	if not LoopState.items_known.has(id) and ItemData.find(id):
+		LoopState.items_known[id] = true
+		if turn_manager:
+			turn_manager._codex_changed()
 	changed.emit()
 
 

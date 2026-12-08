@@ -22,7 +22,7 @@ parameters:
   hidden_slots: [necklace, earring_left, earring_right, ring_left, ring_right, waist]
 godot_notes: "Built 2026-11-30: ItemData (data/items/<id>.tres), Inventory (scripts/items/inventory.gd, state in DayState.items/equipped), InventoryScreen (I / Tab), ItemPickup (loot on the ground, DayState.ground); RouteNPC.loot; LoopState.known_loot."
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-07
 ---
 
 # Inventory and Equipment
@@ -65,6 +65,7 @@ Built 2026-11-30 (first pass, for the first playable):
 - **More items (2026-11-30, with ranged and magic, see [[combat]]):** shortbow (F to shoot), book of firebolt (read: learn Firebolt for the day), scroll of frost shard (read: cast once, no mana). Items placed by hand lie on the ground from the first visit of the day (`ItemSpot` nodes in a scene, `DayState.seeded`).
 - The old sandbox (`scenes/sandbox.tscn`) keeps the G / H gear prototype keys and has no inventory.
 - Test: `tests/test_items.gd`. Screenshots: `tests/capture_items.gd`.
+- **Lucky charm (2026-12-07, draft):** necklace, +1 luck, Trina's reward for the lost dog ([[lost-dog-quest]]). Icon from Pixellab (draft — awaiting approval). Items Seth has held get a codex page ([[knowledge-progression]]).
 
 ## Open questions
 - Is there an inventory size limit? (None for now.)

@@ -523,7 +523,7 @@
       {
        "name": "Trina",
        "npc": "trina",
-       "text": "You found him!! Thank you, thank you so much!"
+       "text": "You found him!! Thank you, thank you so much! Here, take my lucky charm. For luck!"
       }
      ],
      "choices": [
@@ -538,6 +538,13 @@
          "not": false,
          "values": {
           "item": "trinas-dog"
+         }
+        },
+        {
+         "tag": "gives",
+         "not": false,
+         "values": {
+          "item": "lucky-charm"
          }
         },
         {
@@ -639,19 +646,9 @@
          "values": {
           "npc": "trinas_dog"
          }
-        },
-        {
-         "tag": "quest_state",
-         "not": false,
-         "values": {
-          "quest": "lost-dog-quest",
-          "state": "started"
-         }
         }
        ],
-       "ops": [
-        "and"
-       ]
+       "ops": []
       }
      ],
      "effects": [],
@@ -784,6 +781,10 @@
   }
  },
  "characters": {
+  "arcane_wraith": "Arcane wraith",
+  "cinder_demon": "Cinder demon",
+  "hollow_stalker": "Hollow stalker",
+  "magma_brute": "Magma brute",
   "seth": "Seth",
   "skeleton": "Skeleton",
   "trina": "Trina",
