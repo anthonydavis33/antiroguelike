@@ -133,7 +133,7 @@ Until resolved, the wiki page keeps the existing text and notes the conflict in 
 - Every character page stores a canonical visual description in `art.visual_description`. **Reuse it verbatim** as the art prompt for every generation of that character, after the shared style prefix and with the settings from `wiki/systems/art-style.md` (only append pose/animation specifics) so the cast stays visually consistent. Change it only when a human asks.
 - After generating, record `art.pixellab_character_id` and add paths to `art.asset_paths` (files under `Game/anti-roguelike/art/characters/<id>/`, `.../art/tilesets/`, `.../art/ui/`; store paths repo-relative).
 - **Generated art is a draft until the repo owner approves it.** Note "draft — awaiting approval" in the page's Art notes, and mention new art in the PR.
-- **Swappable parts** (`art.parts`, see `wiki/systems/modular-characters.md`): generate each part from the kind's `visual_description` plus the part, store it in `Game/anti-roguelike/art/characters/<id>/parts/<slot>-<option>/` with frame names matching the body's, and list it in that kind's `parts.json`.
+- **Swappable parts** (`art.parts`, see `wiki/systems/modular-characters.md`): generate each part from the kind's `visual_description` plus the part, store it in `Game/anti-roguelike/art/characters/<id>/parts/<slot>-<option>/` with frame names matching the body's, and list it in that kind's `parts.json`. Make parts with Pixellab's equipment tool on the kind's character and import body and parts together with `tools/import_pixellab_outfit.py`; check every facing, since thin parts can come out faint.
 - Locations may also carry an `art` block (tileset prompt, IDs, paths) under the same rules.
 
 ## 9. Godot data rules

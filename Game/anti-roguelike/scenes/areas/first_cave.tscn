@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/ui/loop_hud.gd" id="24_h5ggl"]
 [ext_resource type="Script" path="res://scripts/world/area_exit.gd" id="25_hpyxp"]
 [ext_resource type="Resource" path="res://data/combat/skeleton.tres" id="90_skel"]
+[ext_resource type="Script" path="res://scripts/player/character_look.gd" id="91_look"]
 [ext_resource type="Resource" path="res://data/combat/trinas_dog.tres" id="91_dog"]
 [ext_resource type="Script" path="res://scripts/items/item_spot.gd" id="95_itemspot"]
 
@@ -200,6 +201,13 @@ loot = {
 "bone-club": 1
 }
 
+[node name="Look" type="Node2D" parent="Actors/Skeleton1"]
+script = ExtResource("91_look")
+choices = {
+"bone colour": "yellowed",
+"legs": "ragged pants"
+}
+
 [node name="RouteFollower" type="Node" parent="Actors/Skeleton1" unique_id=1338021964]
 script = ExtResource("14_yt5mb")
 route = ExtResource("20_6m3je")
@@ -217,6 +225,13 @@ loot = {
 "leather-gloves": 1
 }
 
+[node name="Look" type="Node2D" parent="Actors/Skeleton2"]
+script = ExtResource("91_look")
+choices = {
+"head": "dented helmet",
+"shoulders": "one pauldron"
+}
+
 [node name="RouteFollower" type="Node" parent="Actors/Skeleton2" unique_id=1850726788]
 script = ExtResource("14_yt5mb")
 route = ExtResource("21_cae00")
@@ -232,6 +247,15 @@ hostile = true
 loot = {
 "healing-potion": 1,
 "rusty-sword": 1
+}
+
+[node name="Look" type="Node2D" parent="Actors/Skeleton3"]
+script = ExtResource("91_look")
+choices = {
+"bone colour": "grey",
+"head": "dented helmet",
+"legs": "rusted greaves",
+"shoulders": "both pauldrons"
 }
 
 [node name="RouteFollower" type="Node" parent="Actors/Skeleton3" unique_id=1197766743]

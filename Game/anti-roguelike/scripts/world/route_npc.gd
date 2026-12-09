@@ -103,6 +103,12 @@ func _ready() -> void:
 		add_child(front)
 		if look:
 			look.setup(_body, back, front)
+			# Parts it wears that drop (a dented helmet) join its loot.
+			var worn := look.drops()
+			if not worn.is_empty():
+				loot = loot.duplicate()
+				for id: String in worn:
+					loot[id] = int(loot.get(id, 0)) + int(worn[id])
 		_show("idle", 0)
 	if stats:
 		hp = stats.max_hp

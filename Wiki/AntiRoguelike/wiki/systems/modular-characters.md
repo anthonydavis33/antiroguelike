@@ -18,7 +18,7 @@ dependencies:
 parameters: {}
 godot_notes: "Layer body and gear sprites, then outline and light the composite. Swappable parts for NPCs and enemies: CharacterLook + parts.json (built 2026-12-08); see Implementation notes."
 sources: [raw/notes/art-direction.md]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-09
 ---
 
 # Modular Characters
@@ -71,10 +71,15 @@ Owner (chat, 2026-12-08): one pitch per kind of character (e.g. a warrior skelet
 - **In Godot:** `art/characters/<id>/parts.json` lists the same slots and options. An option can be:
   - nothing (the default look);
   - a **layer**: its own `sprites.json` whose frames have the body's frame names (`idle_south`, `walk_east_2`, `attack_north_0`...), drawn over the body and following every frame. A frame it lacks falls back to its idle frame for that facing, so a part can start with 4 idle frames and get walk and attack frames later. `"behind": ["north"]` draws it behind the body for those facings (a shield on the back);
-  - a **tint**: the body is multiplied by a colour (bone colour, rust).
+  - a **tint**: the body is multiplied by a colour (everything on it, sword included);
+  - a **recolour** (2026-12-09): only the body's pale, low-saturation pixels (bones) are turned toward a colour, keeping their shading; saturated ones (rust, a sword) and outlines stay. Used for bone colour, so "grey" really goes grey (`scripts/player/recolour.gdshader`);
+  - **wears**: how inspect names it ("It wears a single pauldron and a dented helmet.");
+  - **drops**: an item id it drops when it dies, added to that character's loot. Since parts are picked by hand, its loot is still the same every loop.
 - **Picking parts:** add a **CharacterLook** node as a child of the NPC (`scripts/player/character_look.gd`). The inspector shows a **Parts** group with a dropdown per slot, and the editor draws a preview of the character with the chosen parts. Each character's choice is saved in the scene, so it looks the same every loop ([[deterministic-world]]).
 - **Art for a part:** generated with Pixellab from the kind's `visual_description` plus the part (equipment layers per frame), stored in `art/characters/<id>/parts/<slot>-<option>/`, drafts until approved ([[art-style]]).
-- No kind has a parts list yet; the owner is adding them to the enemy pitches. Test: `tests/test_parts.gd` with placeholder pauldrons in `tests/fixtures/parts/` (not game art); screenshot `tests/capture_parts.gd`.
+- **Making part art (2026-12-09):** Pixellab's equipment tool (`character_equipment`): `make_item` draws a piece on the character's rotations, `dress_animation` puts it on each animation, and the outfit download has the bare body plus every item as its own layer, lined up. `tools/import_pixellab_outfit.py <outfit> <character folder> --slot bottoms=legs` cuts body and parts with the same window (96px, centred on the 64px figure, so a helmet fits above the head) and writes their `sprites.json`. Parts that cover little (thin legs) can come out faint or broken from some sides: check every facing and remake with a more explicit description.
+- **Placing enemies:** `scenes/characters/skeleton.tscn` is a skeleton ready to drop into an area's `Actors` (RouteNPC + Look + RouteFollower): set its name/`npc_id`, draw its route, pick its parts and its loot.
+- **First kind with parts: the [[skeleton]]** (legs, shoulders, head, bone colour). The three in [[first-cave]] each wear a different mix. Test: `tests/test_parts.gd` with placeholder pauldrons in `tests/fixtures/parts/` (not game art); screenshot `tests/capture_parts.gd`.
 
 ## Open questions
 - **Animation with layered gear:** does the approach above (frame-by-frame body, colour swaps, attachment points) work for us? It still needs testing with a real walk animation. How many animations does each character need, and how do creatures work? The note leaves this for discussion. See [[open-questions]].

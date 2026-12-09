@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/route_npc.gd" id="1_npc"]
+[ext_resource type="Resource" path="res://data/combat/skeleton.tres" id="2_stats"]
+[ext_resource type="Script" path="res://scripts/player/character_look.gd" id="3_look"]
+[ext_resource type="Script" path="res://addons/route_editor/route_follower.gd" id="4_follow"]
+
+[node name="Skeleton" type="Node2D"]
+script = ExtResource("1_npc")
+display_name = "Skeleton"
+color = Color(0.9, 0.88, 0.78, 1)
+sprite_data_path = "res://art/characters/skeleton/sprites.json"
+stats = ExtResource("2_stats")
+hostile = true
+
+[node name="Look" type="Node2D" parent="."]
+script = ExtResource("3_look")
+
+[node name="RouteFollower" type="Node" parent="."]
+script = ExtResource("4_follow")

@@ -207,6 +207,11 @@ func _describe_npc(npc: RouteNPC, lines: Array) -> void:
 	var s := npc.stats
 	if s and s.description != "":
 		lines.append([s.description, TEXT])
+	var worn: Array[String] = []
+	if npc.look:
+		worn = npc.look.wearing()
+	if not worn.is_empty():
+		lines.append(["It wears " + TurnManager._and_list(worn) + ".", TEXT])
 	if s:
 		lines.append(["", TEXT])
 		lines.append_array(Codex.known_numbers(s, npc.hp))

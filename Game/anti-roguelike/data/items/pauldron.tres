@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+display_name = "pauldron"
+description = "A single rusty shoulder plate. Its pair is long gone."
+slot = &"shoulders"
+color = Color(0.5, 0.48, 0.46, 1)

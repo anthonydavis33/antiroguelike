@@ -1,0 +1,32 @@
+{
+ "_comment": "The warrior skeleton's parts (wiki: skeleton, modular-characters). Pick them per skeleton with its CharacterLook node. Layers: Pixellab equipment, imported with tools/import_pixellab_outfit.py. Draft art, awaiting approval.",
+ "slots": {
+  "legs": {
+   "options": {
+    "bare bones": {},
+    "ragged pants": {"layer": "parts/legs-ragged-pants/sprites.json", "wears": "ragged pants", "drops": "ragged-pants"},
+    "rusted greaves": {"layer": "parts/legs-rusted-greaves/sprites.json", "wears": "rusted greaves", "drops": "rusted-greaves"}
+   }
+  },
+  "shoulders": {
+   "options": {
+    "none": {},
+    "one pauldron": {"layer": "parts/shoulders-one-pauldron/sprites.json", "wears": "a single pauldron", "drops": "pauldron"},
+    "both pauldrons": {"layer": "parts/shoulders-both-pauldrons/sprites.json", "wears": "a pair of pauldrons", "drops": "pair-of-pauldrons"}
+   }
+  },
+  "head": {
+   "options": {
+    "bare skull": {},
+    "dented helmet": {"layer": "parts/head-dented-helmet/sprites.json", "wears": "a dented helmet", "drops": "dented-helmet"}
+   }
+  },
+  "bone colour": {
+   "options": {
+    "off-white": {},
+    "yellowed": {"recolour": "#e2d09f"},
+    "grey": {"recolour": "#c4c4c0"}
+   }
+  }
+ }
+}

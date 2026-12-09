@@ -64,7 +64,7 @@ func _initialize() -> void:
 	_check(skel.dead, "the skeleton falls")
 	_check(LoopState.knows_stat(kind, "attack") and LoopState.knows_stat(kind, "studied"), "beating it teaches its attack, dodge, crit and stats")
 	text = _text(Codex.lines("creature:skeleton"))
-	_check(text.contains("Dodge 5%") and text.contains("Attack: rusty sword"), "the page shows them (%s)" % text)
+	_check(text.contains("Dodge 5%") and text.contains("Attack: rusty two-handed sword"), "the page shows them (%s)" % text)
 	_check(text.contains("Immune to: ?"), "immunities still only by trying")
 	_check(Codex.is_new("creature:skeleton"), "the page is marked new")
 

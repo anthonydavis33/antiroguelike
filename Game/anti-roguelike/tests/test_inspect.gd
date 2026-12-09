@@ -56,7 +56,7 @@ func _initialize() -> void:
 	text = _text(look.describe(skel.cell))
 	_check(text.contains("HP %d / %d" % [skel.hp, skel.stats.max_hp]), "HP shows once learned (%s)" % text)
 	_check(text.contains("Defence %d" % skel.stats.defense), "defence too")
-	_check(text.contains("Attack: rusty sword, 2 slashing"), "and its attack")
+	_check(text.contains("Attack: rusty two-handed sword, 2 slashing"), "and its attack")
 	_check(text.contains("Weak to: bludgeoning"), "and what it's weak to")
 	_check(text.contains("Immune to: ?"), "immunities still unknown")
 	LoopState.known_loot[tm._npc_key(skel)] = {"bone-club": 1}

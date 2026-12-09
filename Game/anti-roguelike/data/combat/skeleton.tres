@@ -4,13 +4,13 @@
 
 [resource]
 script = ExtResource("1_stats")
-description = "Weathered off-white bones and dark, empty eye sockets, with scraps of tattered brown cloth at the waist and shoulder."
+description = "Pale off-white bones and dark, empty eye sockets. It drags a rusty two-handed sword."
 kind = &"skeleton"
 max_hp = 8
 defense = 1
 dodge = 5
 crit = 5
-attack_name = "rusty sword"
+attack_name = "rusty two-handed sword"
 attack_damage = 2
 damage_type = &"slashing"
 vulnerabilities = Array[StringName]([&"bludgeoning"])

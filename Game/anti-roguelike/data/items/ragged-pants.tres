@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+display_name = "ragged pants"
+description = "Torn cloth trousers off a skeleton. They cover the bones, not much else."
+slot = &"legs"
+color = Color(0.55, 0.42, 0.3, 1)

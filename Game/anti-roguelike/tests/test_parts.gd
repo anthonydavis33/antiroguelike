@@ -17,10 +17,18 @@ func _initialize() -> void:
 	DayState.reset()
 	var scene: Node2D = load(CAVE).instantiate()
 	var skel: RouteNPC = scene.get_node("Actors/Skeleton1")
+	# Skeleton 1 swaps its own look for one reading the test fixture.
+	var old := skel.get_node("Look")
+	skel.remove_child(old)
+	old.free()
 	var look := CharacterLook.new()
 	look.name = "Look"
 	look.parts_file = FIXTURE
 	skel.add_child(look)
+	# Skeletons 2 and 3 wear the real warrior parts, picked in the cave scene.
+	var skel2: RouteNPC = scene.get_node("Actors/Skeleton2")
+	var skel3: RouteNPC = scene.get_node("Actors/Skeleton3")
+	var real: CharacterLook = skel2.get_node("Look")
 	var tm: TurnManager = scene.get_node("TurnManager")
 	tm.auto_restart = false
 	root.add_child(scene)
@@ -28,6 +36,22 @@ func _initialize() -> void:
 		await process_frame
 
 	_check(skel.look == look, "the skeleton finds its look")
+	_check(real.slots() == ["legs", "shoulders", "head", "bone colour"], "the skeleton's own parts file (%s)" % str(real.slots()))
+	_check(real.wearing() == ["a single pauldron", "a dented helmet"], "inspect names what it wears (%s)" % str(real.wearing()))
+	_check(skel2.loot.get("dented-helmet") == 1 and skel2.loot.get("pauldron") == 1 and skel2.loot.get("gold") == 5,
+			"worn parts join its loot (%s)" % str(skel2.loot))
+	_check(skel2._body.material == null, "off-white bones: no recolour")
+	_check(skel3._body.material is ShaderMaterial and skel3._body.self_modulate == Color.WHITE, "grey bones recolour the body, not tint it")
+	_check(real.layer("head") != null and real.layer("head").texture != null, "the helmet layer is drawn")
+	var insp := tm.get_node_or_null("../InspectMode")
+	if insp == null:
+		for n in scene.find_children("*", "InspectMode", true, false):
+			insp = n
+	if insp:
+		var info: Dictionary = insp.describe(skel2.cell)
+		var said := "
+".join((info.get("lines", []) as Array).map(func(l: Array) -> String: return str(l[0])))
+		_check(said.contains("It wears a single pauldron and a dented helmet."), "inspect says what it wears")
 	_check(look.slots() == ["shoulders", "bone colour"], "slots in the file's order (%s)" % str(look.slots()))
 	_check(look.chosen("shoulders") == "none" and look.chosen("bone colour") == "off-white", "first option by default")
 	_check(look.layer("shoulders") == null and skel._body.self_modulate == Color.WHITE, "defaults: no layer, no tint")

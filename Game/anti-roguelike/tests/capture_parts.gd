@@ -1,6 +1,6 @@
 extends SceneTree
-## Screenshot of swappable parts: two skeletons side by side, one plain and one with
-## the test fixture's placeholder pauldrons and yellowed bones.
+## Screenshot of swappable parts: the three cave skeletons side by side, each with the
+## parts picked for it in first_cave.tscn (art/characters/skeleton/parts.json).
 ## Needs a real renderer (not --headless):
 ##   Godot_v4.7.2-stable_win64_console.exe --path Game/anti-roguelike -s res://tests/capture_parts.gd -- <output folder>
 
@@ -12,11 +12,6 @@ func _initialize() -> void:
 	DayState.reset()
 	DayState.arrival = &"world_map"
 	var scene: Node2D = load("res://scenes/areas/first_cave.tscn").instantiate()
-	var skel: RouteNPC = scene.get_node("Actors/Skeleton2")
-	var look := CharacterLook.new()
-	look.parts_file = "res://tests/fixtures/parts/parts.json"
-	look.choices = {"shoulders": "pauldrons", "bone colour": "yellowed"}
-	skel.add_child(look)
 	var tm: TurnManager = scene.get_node("TurnManager")
 	tm.auto_restart = false
 	root.add_child(scene)
@@ -24,7 +19,7 @@ func _initialize() -> void:
 	var seth: GridPlayer = scene.get_node("Actors/Seth")
 	seth.cell = Vector2i(9, 8)
 	seth.position = seth.cell_to_position(seth.cell)
-	for pair: Array in [["Skeleton1", Vector2i(8, 10)], ["Skeleton2", Vector2i(11, 10)]]:
+	for pair: Array in [["Skeleton1", Vector2i(8, 10)], ["Skeleton2", Vector2i(9, 10)], ["Skeleton3", Vector2i(10, 10)]]:
 		var n: RouteNPC = scene.get_node("Actors/" + pair[0])
 		n.cell = pair[1]
 		n.global_position = n.follower.cell_to_global(n.cell)

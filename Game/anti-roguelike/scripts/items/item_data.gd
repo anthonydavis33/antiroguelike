@@ -8,9 +8,10 @@ const DIR := "res://data/items/"
 
 ## Where it's worn or held. "" = not equippable (gold, potions, quest items).
 ## main_hand: weapons and other things held in the right hand (the torch).
-## Shown on the sprite: head, chest, hands, legs, feet (+ main_hand).
+## Shown on the sprite: head, chest, hands, legs, feet (+ main_hand). Shoulders: pauldrons
+## (one item each: a single pauldron, or a pair).
 ## Not shown: necklace, earring, ring, waist.
-const SLOTS: Array[StringName] = [&"main_hand", &"head", &"chest", &"hands", &"legs", &"feet", &"necklace", &"earring", &"ring", &"waist"]
+const SLOTS: Array[StringName] = [&"main_hand", &"head", &"shoulders", &"chest", &"hands", &"legs", &"feet", &"necklace", &"earring", &"ring", &"waist"]
 
 @export var display_name := ""
 @export_multiline var description := ""

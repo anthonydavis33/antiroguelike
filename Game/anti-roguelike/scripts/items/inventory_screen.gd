@@ -8,7 +8,7 @@ extends CanvasLayer
 const PANEL := Vector2(620, 380)
 const ROW := 34.0
 const SLOT_NAMES := {
-	&"main_hand": "Main hand", &"head": "Head", &"chest": "Chest", &"hands": "Hands",
+	&"main_hand": "Main hand", &"head": "Head", &"shoulders": "Shoulders", &"chest": "Chest", &"hands": "Hands",
 	&"legs": "Legs", &"feet": "Feet", &"necklace": "Necklace", &"earring": "Earring",
 	&"ring": "Ring", &"waist": "Waist",
 }

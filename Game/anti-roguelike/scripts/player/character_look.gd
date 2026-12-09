@@ -20,7 +20,12 @@ extends Node2D
 ##             idle frame of that facing.
 ##   "behind": facings where the layer is drawn behind the body, e.g. ["north"] for a
 ##             shield on the back.
-##   "tint":   a colour the body is multiplied by (bone colour, rust ...).
+##   "tint":   a colour the body is multiplied by (everything on it, sword included).
+##   "recolour": a colour the body's pale, low-saturation pixels (bones) are turned
+##             toward, keeping their shading; saturated ones (rust, a sword) stay. Use
+##             it for bone colour: "grey" really goes grey. (recolour.gdshader)
+##   "wears":  how inspect names it, e.g. "a dented helmet" ("It wears a dented helmet.").
+##   "drops":  an item id (data/items) it drops when it dies, added to its loot.
 ##
 ## In the inspector, every slot is a dropdown under "Parts", and the editor shows a
 ## preview of the body (idle, facing its start facing) with the chosen parts. Picked
@@ -39,6 +44,8 @@ var choices: Dictionary = {}:
 	set(v):
 		choices = v
 		queue_redraw()
+
+const RECOLOUR := preload("res://scripts/player/recolour.gdshader")
 
 var _data := {}
 ## Runtime layers: {slot: {sprite: Sprite2D, sprites: CharacterSprites, behind: Array}}.
@@ -99,7 +106,28 @@ func choose(slot: String, name: String) -> void:
 		setup(_body, _back, _front)
 
 
-## "legs: ragged pants, bone colour: yellowed" (for inspect and debugging).
+## What inspect says it wears: ["ragged pants", "a dented helmet"], from each chosen
+## option's "wears".
+func wearing() -> Array[String]:
+	var out: Array[String] = []
+	for s: String in slots():
+		var w := str(option(s).get("wears", ""))
+		if w != "":
+			out.append(w)
+	return out
+
+
+## Items its chosen parts drop when it dies: {item id: 1}.
+func drops() -> Dictionary:
+	var out := {}
+	for s: String in slots():
+		var id := str(option(s).get("drops", ""))
+		if id != "":
+			out[id] = int(out.get(id, 0)) + 1
+	return out
+
+
+## "legs: ragged pants, bone colour: yellowed" (for debugging).
 func describe() -> String:
 	var parts: Array[String] = []
 	for s: String in slots():
@@ -166,10 +194,13 @@ func setup(body: Sprite2D, back: Node2D, front: Node2D) -> void:
 	_layers.clear()
 	var base := path().get_base_dir()
 	var tint := Color.WHITE
+	var recolour := ""
 	for s: String in slots():
 		var o := option(s)
 		if o.has("tint"):
 			tint *= Color(str(o.tint))
+		if o.has("recolour"):
+			recolour = str(o.recolour)
 		if str(o.get("layer", "")) == "":
 			continue
 		var spr := Sprite2D.new()
@@ -177,6 +208,13 @@ func setup(body: Sprite2D, back: Node2D, front: Node2D) -> void:
 		front.add_child(spr)
 		_layers[s] = {"sprite": spr, "sprites": CharacterSprites.load_from(base.path_join(str(o.layer))), "behind": o.get("behind", [])}
 	body.self_modulate = tint
+	if recolour != "":
+		var m := ShaderMaterial.new()
+		m.shader = RECOLOUR
+		m.set_shader_parameter("target", Color(recolour))
+		body.material = m
+	else:
+		body.material = null
 
 
 ## Show the parts for body frame [param index] of [param anim] facing [param dir].
@@ -217,6 +255,9 @@ func _draw() -> void:
 		var o := option(s)
 		if o.has("tint"):
 			tint *= Color(str(o.tint))
+		if o.has("recolour"):  # close enough for a preview: the real one spares the sword
+			var r := Color(str(o.recolour))
+			tint *= Color(r.r / 0.93, r.g / 0.87, r.b / 0.75)
 		if str(o.get("layer", "")) != "":
 			var t := _idle(base.path_join(str(o.layer)), facing)
 			if t:

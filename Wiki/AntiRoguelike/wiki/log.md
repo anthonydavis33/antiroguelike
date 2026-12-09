@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-09 — ingest — Warrior skeleton art, parts and shoulders slot
+- **Base commit:** 805ca26
+- **Raw sources:** chat 2026-12-09 (shoulders slot; regenerate the skeleton for parts, animation and bone colours; damage stays 2; inspect text to match)
+- **Pages created:** none
+- **Pages updated:** [[skeleton]], [[inventory-and-equipment]], [[modular-characters]], [[open-questions]] (resolved: warrior skeleton parts and loot)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-12-08 — ingest — Warrior skeleton pitch
 - **Base commit:** 3449f77
 - **Raw sources:** raw/character-pitches/Enemies/Pitch-Warrior-Skeleton.md
