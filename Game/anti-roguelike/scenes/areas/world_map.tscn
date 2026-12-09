@@ -121,6 +121,12 @@ places = {
 "cell": Vector2i(4, 4),
 "name": "Stillbrook",
 "scene": "res://scenes/areas/stillbrook.tscn"
+},
+&"sword_glade": {
+"arrival": &"world_map",
+"cell": Vector2i(7, 5),
+"name": "Forest",
+"scene": "res://scenes/areas/wild/sword_glade.tscn"
 }
 }
 

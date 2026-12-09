@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://art/items/knights-sword_icon.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("2_icon")
+display_name = "knight's sword"
+description = "An old sword pulled from a tree. Placeholder: its story and numbers are still to be decided."
+slot = &"main_hand"
+color = Color(0.78, 0.8, 0.84, 1)
+is_weapon = true
+attack_name = "knight's sword"
+attack_damage = 4
+damage_type = &"slashing"

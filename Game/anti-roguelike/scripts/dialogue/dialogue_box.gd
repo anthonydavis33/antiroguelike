@@ -19,7 +19,8 @@ signal finished(conversation_id: String)
 
 var turn_manager: TurnManager
 var convo: Dictionary = {}
-var npc: RouteNPC
+## Who or what the player is talking to: a RouteNPC, or an Interactable (a thing).
+var npc: Node2D
 var forced := false
 var ctx: Dictionary = {}
 var _steps := 0
@@ -48,11 +49,16 @@ func is_open() -> bool:
 
 # --- Starting ---------------------------------------------------------------------
 
-## The player talks to [param who]. Returns true if a conversation started.
-func talk_to(who: RouteNPC) -> bool:
+## The player talks to [param who] (a RouteNPC or an Interactable). Returns true if a
+## conversation started.
+func talk_to(who: Node2D) -> bool:
 	var c := pick_conversation(who, false)
 	if c.is_empty():
-		var name := who.display_name if who.display_name else String(who.npc_id)
+		if who is Interactable:
+			if turn_manager:
+				turn_manager.combat_message.emit((who as Interactable).nothing_text())
+			return false
+		var name: String = who.display_name if who.display_name else String(who.npc_id)
 		if turn_manager:
 			var mood := str(DayState.moods.get(String(who.npc_id), ""))
 			if mood in ["upset", "angry", "sad", "crying"]:
@@ -65,10 +71,18 @@ func talk_to(who: RouteNPC) -> bool:
 
 ## The best conversation the player can start with [param who] now, or {}.
 ## [param any_start]: also ones only the NPC starts (tests).
-func pick_conversation(who: RouteNPC, any_start: bool) -> Dictionary:
+func pick_conversation(who: Node2D, any_start: bool) -> Dictionary:
 	var best := {}
 	var best_score := -1.0
-	for c: Dictionary in DialogueDB.for_npc(who.npc_id):
+	var options: Array[Dictionary] = []
+	if who is Interactable:
+		for id in (who as Interactable).conversations:
+			var found := DialogueDB.conversation(id)
+			if not found.is_empty():
+				options.append(found)
+	else:
+		options = DialogueDB.for_npc(who.npc_id)
+	for c: Dictionary in options:
 		if not any_start and not _player_can_start(c):
 			continue
 		var x := _context(c, who)
@@ -126,11 +140,11 @@ func entry_line(c: Dictionary, x: Dictionary) -> Dictionary:
 	return {}
 
 
-func _context(c: Dictionary, who: RouteNPC) -> Dictionary:
+func _context(c: Dictionary, who: Node2D) -> Dictionary:
 	return {"tm": turn_manager, "npc": who, "convo": c.get("id", ""), "extra_steps": 0}
 
 
-func start(c: Dictionary, who: RouteNPC, is_forced: bool) -> bool:
+func start(c: Dictionary, who: Node2D, is_forced: bool) -> bool:
 	ctx = _context(c, who)
 	var entry := entry_line(c, ctx)
 	if entry.is_empty():
@@ -146,13 +160,14 @@ func start(c: Dictionary, who: RouteNPC, is_forced: bool) -> bool:
 		DayState.once[c.id] = true
 		if c.once == "ever":
 			LoopState.flags["once:" + c.id] = true
-	var id := String(who.npc_id)
+	var id := String(who.get("npc_id"))
 	LoopState.met[id] = true
 	DayState.met[id] = true
 	DayState.talked[id] = int(DayState.talked.get(id, 0)) + 1
 	if turn_manager and turn_manager.player:
 		turn_manager.player.input_enabled = false
-		who.face_toward(turn_manager.player.cell)
+		if who is RouteNPC:
+			(who as RouteNPC).face_toward(turn_manager.player.cell)
 	_panel.show()
 	started.emit(c.id)
 	_show_line(entry.id)

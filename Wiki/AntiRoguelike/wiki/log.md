@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-09 — ingest — Every world-map tile enterable; interactables (sword in a tree)
+- **Base commit:** 3200b46
+- **Raw sources:** chat 2026-12-09 ("every walkable open map tile you can go into"; "a sword that's in a tree and you need a certain strength to get it out", hinted at in NPC conversation)
+- **Pages created:** [[interactables]]
+- **Pages updated:** [[world-map-travel]], [[inventory-and-equipment]], [[open-questions]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 1 (see [[open-questions]])
+
 ## 2026-12-09 — ingest — Warrior skeleton art, parts and shoulders slot
 - **Base commit:** 805ca26
 - **Raw sources:** chat 2026-12-09 (shoulders slot; regenerate the skeleton for parts, animation and bone colours; damage stays 2; inspect text to match)

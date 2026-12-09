@@ -324,6 +324,165 @@
    ],
    "quests": []
   },
+  "sword-in-the-tree-placeholder": {
+   "id": "sword-in-the-tree-placeholder",
+   "title": "Sword in the tree (PLACEHOLDER)",
+   "owner": "",
+   "placeholder": true,
+   "starts": [
+    {
+     "tag": "start_player",
+     "not": false,
+     "values": {}
+    }
+   ],
+   "requires": [],
+   "once": "",
+   "ends_if": [],
+   "lines": {
+    "start": {
+     "speakers": [
+      {
+       "name": "The sword",
+       "npc": "",
+       "text": "*An old sword is driven deep into the trunk, moss creeping over its guard.*"
+      }
+     ],
+     "choices": [
+      {
+       "text": "Pull it out.",
+       "kind": "action",
+       "target": "pulled",
+       "requires": [],
+       "effects": [],
+       "check": {
+        "stat": "strength",
+        "n": 3,
+        "fail": "too-heavy"
+       }
+      },
+      {
+       "text": "(Leave it.)",
+       "kind": "other",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [
+      {
+       "terms": [
+        {
+         "tag": "flag",
+         "not": true,
+         "values": {
+          "flag": "took-tree-sword"
+         }
+        }
+       ],
+       "ops": []
+      }
+     ],
+     "effects": []
+    },
+    "too-heavy": {
+     "speakers": [
+      {
+       "name": "The sword",
+       "npc": "",
+       "text": "*You heave until your arms shake. It doesn't move an inch.*"
+      }
+     ],
+     "choices": [
+      {
+       "text": "(Let go.)",
+       "kind": "other",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [],
+     "effects": []
+    },
+    "pulled": {
+     "speakers": [
+      {
+       "name": "The sword",
+       "npc": "",
+       "text": "*With a crack of splitting wood, the blade comes free.*"
+      }
+     ],
+     "choices": [
+      {
+       "text": "(Take it.)",
+       "kind": "other",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [],
+     "effects": [
+      {
+       "tag": "gives",
+       "not": false,
+       "values": {
+        "item": "knights-sword"
+       }
+      },
+      {
+       "tag": "set_flag",
+       "not": false,
+       "values": {
+        "flag": "took-tree-sword"
+       }
+      }
+     ]
+    },
+    "empty": {
+     "speakers": [
+      {
+       "name": "The sword",
+       "npc": "",
+       "text": "*A deep, clean slit in the bark, where the sword was.*"
+      }
+     ],
+     "choices": [
+      {
+       "text": "(Leave.)",
+       "kind": "other",
+       "target": "end",
+       "requires": [],
+       "effects": []
+      }
+     ],
+     "requires": [
+      {
+       "terms": [
+        {
+         "tag": "flag",
+         "not": false,
+         "values": {
+          "flag": "took-tree-sword"
+         }
+        }
+       ],
+       "ops": []
+      }
+     ],
+     "effects": [],
+     "priority": "2"
+    }
+   },
+   "order": [
+    "start",
+    "too-heavy",
+    "pulled",
+    "empty"
+   ],
+   "quests": []
+  },
   "trina-lost-dog-placeholder": {
    "id": "trina-lost-dog-placeholder",
    "title": "Trina, lost dog (PLACEHOLDER)",
@@ -786,6 +945,8 @@
   "hollow_stalker": "Hollow stalker",
   "magma_brute": "Magma brute",
   "seth": "Seth",
+  "skeleton_archer": "Skeleton archer",
+  "skeleton_mage": "Skeleton mage",
   "skeleton": "Skeleton",
   "trina": "Trina",
   "trinas_dog": "Trina's dog",

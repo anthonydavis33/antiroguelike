@@ -1,0 +1,668 @@
+[gd_scene format=4]
+
+[ext_resource type="TileSet" path="res://art/tilesets/stillbrook/stillbrook_ground.tres" id="1_nbsoi"]
+[ext_resource type="Script" path="res://scripts/world/ground_autotiler.gd" id="2_ichpa"]
+[ext_resource type="TileSet" path="res://art/tilesets/stillbrook/stillbrook_terrain_paint.tres" id="3_nsmi8"]
+[ext_resource type="Script" path="res://scripts/world/path_preview.gd" id="4_odp2e"]
+[ext_resource type="PackedScene" path="res://scenes/characters/seth.tscn" id="5_6gma1"]
+[ext_resource type="Shader" path="res://shaders/gear_recolor.gdshader" id="6_iujto"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/idle_south.png" id="7_16f7p"]
+[ext_resource type="Script" path="res://scripts/player/grid_player.gd" id="8_62f14"]
+[ext_resource type="Resource" path="res://data/combat/seth.tres" id="9_nqxed"]
+[ext_resource type="Texture2D" path="res://art/items/torch.png" id="10_hmt4r"]
+[ext_resource type="Script" path="res://scripts/player/character_gear.gd" id="11_500cy"]
+[ext_resource type="PackedScene" path="res://scenes/props/pine_tree.tscn" id="12_5dvyb"]
+[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/objects/pine_tree.png" id="13_uhbir"]
+[ext_resource type="PackedScene" path="res://scenes/props/leafy_tree.tscn" id="14_1n374"]
+[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/objects/leafy_tree.png" id="15_nrh17"]
+[ext_resource type="PackedScene" path="res://scenes/props/pebbles.tscn" id="16_kuswc"]
+[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/objects/pebbles.png" id="17_vmu7f"]
+[ext_resource type="PackedScene" path="res://scenes/props/boulders.tscn" id="18_amkv8"]
+[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/objects/boulders.png" id="19_joaqv"]
+[ext_resource type="Script" path="res://scripts/core/turn_manager.gd" id="20_h2wug"]
+[ext_resource type="Script" path="res://scripts/ui/loop_hud.gd" id="21_1v0dk"]
+[ext_resource type="Script" path="res://scripts/world/area_exit.gd" id="22_tg66u"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tyw8n"]
+resource_local_to_scene = true
+shader = ExtResource("6_iujto")
+shader_parameter/recolor_on = null
+shader_parameter/mask_only = null
+shader_parameter/tone_dark = null
+shader_parameter/tone_mid = null
+shader_parameter/tone_light = null
+shader_parameter/dark_below = null
+shader_parameter/light_above = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pqcq5"]
+resource_local_to_scene = true
+shader = ExtResource("6_iujto")
+shader_parameter/recolor_on = null
+shader_parameter/mask_only = true
+shader_parameter/tone_dark = null
+shader_parameter/tone_mid = null
+shader_parameter/tone_light = null
+shader_parameter/dark_below = null
+shader_parameter/light_above = null
+
+[node name="Forest" type="Node2D" unique_id=1680822339]
+
+[node name="WorldTint" type="CanvasModulate" parent="." unique_id=1244526086]
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=732968555 node_paths=PackedStringArray("paint_layer", "watch")]
+tile_set = ExtResource("1_nbsoi")
+script = ExtResource("2_ichpa")
+paint_layer = NodePath("../TerrainPaint")
+watch = NodePath("../Actors/Seth")
+
+[node name="TerrainPaint" type="TileMapLayer" parent="." unique_id=2105556839]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAAEAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAEAAEAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAGAAEAAAAAAAAAAAAHAAEAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAIAAEAAAAAAAAAAAAJAAEAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAKAAEAAAAAAAAAAAALAAEAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAMAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAOAAEAAAAAAAAAAAAPAAEAAAAAAAAAAAAQAAAAAAABAAAAAAARAAAAAAABAAAAAAAQAAEAAAABAAAAAAARAAEAAAABAAAAAAASAAAAAAABAAAAAAATAAAAAAABAAAAAAASAAEAAAABAAAAAAATAAEAAAABAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAUAAEAAAAAAAAAAAAVAAEAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAWAAEAAAAAAAAAAAAXAAEAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAYAAEAAAAAAAAAAAAZAAEAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAaAAEAAAAAAAAAAAAbAAEAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAcAAEAAAAAAAAAAAAdAAEAAAAAAAAAAAAeAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAeAAEAAAAAAAAAAAAfAAEAAAAAAAAAAAAgAAAAAAAAAAAAAAAhAAAAAAAAAAAAAAAgAAEAAAAAAAAAAAAhAAEAAAAAAAAAAAAiAAAAAAAAAAAAAAAjAAAAAAAAAAAAAAAiAAEAAAAAAAAAAAAjAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAABAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAMAAAAAAAAAAAACAAIAAAAAAAAAAAADAAIAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAAAAAAAAAAEAAIAAAAAAAAAAAAFAAIAAAAAAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAIAAAAAAAAAAAAHAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAHAAMAAAAAAAAAAAAIAAIAAAAAAAAAAAAJAAIAAAAAAAAAAAAIAAMAAAAAAAAAAAAJAAMAAAAAAAAAAAAKAAIAAAAAAAAAAAALAAIAAAAAAAAAAAAKAAMAAAAAAAAAAAALAAMAAAAAAAAAAAAMAAIAAAAAAAAAAAANAAIAAAAAAAAAAAAMAAMAAAAAAAAAAAANAAMAAAAAAAAAAAAOAAIAAAAAAAAAAAAPAAIAAAAAAAAAAAAOAAMAAAAAAAAAAAAPAAMAAAAAAAAAAAAQAAIAAAABAAAAAAARAAIAAAABAAAAAAAQAAMAAAABAAAAAAARAAMAAAABAAAAAAASAAIAAAABAAAAAAATAAIAAAABAAAAAAASAAMAAAABAAAAAAATAAMAAAABAAAAAAAUAAIAAAAAAAAAAAAVAAIAAAAAAAAAAAAUAAMAAAAAAAAAAAAVAAMAAAAAAAAAAAAWAAIAAAAAAAAAAAAXAAIAAAAAAAAAAAAWAAMAAAAAAAAAAAAXAAMAAAAAAAAAAAAYAAIAAAAAAAAAAAAZAAIAAAAAAAAAAAAYAAMAAAAAAAAAAAAZAAMAAAAAAAAAAAAaAAIAAAAAAAAAAAAbAAIAAAAAAAAAAAAaAAMAAAAAAAAAAAAbAAMAAAAAAAAAAAAcAAIAAAAAAAAAAAAdAAIAAAAAAAAAAAAcAAMAAAAAAAAAAAAdAAMAAAAAAAAAAAAeAAIAAAAAAAAAAAAfAAIAAAAAAAAAAAAeAAMAAAAAAAAAAAAfAAMAAAAAAAAAAAAgAAIAAAAAAAAAAAAhAAIAAAAAAAAAAAAgAAMAAAAAAAAAAAAhAAMAAAAAAAAAAAAiAAIAAAAAAAAAAAAjAAIAAAAAAAAAAAAiAAMAAAAAAAAAAAAjAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAABAAUAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAACAAUAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAGAAUAAAAAAAAAAAAHAAUAAAAAAAAAAAAIAAQAAAAAAAAAAAAJAAQAAAAAAAAAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAAKAAQAAAAAAAAAAAALAAQAAAAAAAAAAAAKAAUAAAAAAAAAAAALAAUAAAAAAAAAAAAMAAQAAAAAAAAAAAANAAQAAAAAAAAAAAAMAAUAAAAAAAAAAAANAAUAAAAAAAAAAAAOAAQAAAAAAAAAAAAPAAQAAAAAAAAAAAAOAAUAAAAAAAAAAAAPAAUAAAAAAAAAAAAQAAQAAAABAAAAAAARAAQAAAABAAAAAAAQAAUAAAABAAAAAAARAAUAAAABAAAAAAASAAQAAAABAAAAAAATAAQAAAABAAAAAAASAAUAAAABAAAAAAATAAUAAAABAAAAAAAUAAQAAAAAAAAAAAAVAAQAAAAAAAAAAAAUAAUAAAAAAAAAAAAVAAUAAAAAAAAAAAAWAAQAAAAAAAAAAAAXAAQAAAAAAAAAAAAWAAUAAAAAAAAAAAAXAAUAAAAAAAAAAAAYAAQAAAAAAAAAAAAZAAQAAAAAAAAAAAAYAAUAAAAAAAAAAAAZAAUAAAAAAAAAAAAaAAQAAAAAAAAAAAAbAAQAAAAAAAAAAAAaAAUAAAAAAAAAAAAbAAUAAAAAAAAAAAAcAAQAAAAAAAAAAAAdAAQAAAAAAAAAAAAcAAUAAAAAAAAAAAAdAAUAAAAAAAAAAAAeAAQAAAAAAAAAAAAfAAQAAAAAAAAAAAAeAAUAAAAAAAAAAAAfAAUAAAAAAAAAAAAgAAQAAAAAAAAAAAAhAAQAAAAAAAAAAAAgAAUAAAAAAAAAAAAhAAUAAAAAAAAAAAAiAAQAAAAAAAAAAAAjAAQAAAAAAAAAAAAiAAUAAAAAAAAAAAAjAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAABAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAABAAcAAAAAAAAAAAACAAYAAAAAAAAAAAADAAYAAAAAAAAAAAACAAcAAAAAAAAAAAADAAcAAAAAAAAAAAAEAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAGAAYAAAAAAAAAAAAHAAYAAAAAAAAAAAAGAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAIAAYAAAAAAAAAAAAJAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAJAAcAAAAAAAAAAAAKAAYAAAAAAAAAAAALAAYAAAAAAAAAAAAKAAcAAAAAAAAAAAALAAcAAAAAAAAAAAAMAAYAAAAAAAAAAAANAAYAAAAAAAAAAAAMAAcAAAAAAAAAAAANAAcAAAAAAAAAAAAOAAYAAAAAAAAAAAAPAAYAAAAAAAAAAAAOAAcAAAAAAAAAAAAPAAcAAAAAAAAAAAAQAAYAAAABAAAAAAARAAYAAAABAAAAAAAQAAcAAAABAAAAAAARAAcAAAABAAAAAAASAAYAAAABAAAAAAATAAYAAAABAAAAAAASAAcAAAABAAAAAAATAAcAAAABAAAAAAAUAAYAAAAAAAAAAAAVAAYAAAAAAAAAAAAUAAcAAAAAAAAAAAAVAAcAAAAAAAAAAAAWAAYAAAAAAAAAAAAXAAYAAAAAAAAAAAAWAAcAAAAAAAAAAAAXAAcAAAAAAAAAAAAYAAYAAAAAAAAAAAAZAAYAAAAAAAAAAAAYAAcAAAAAAAAAAAAZAAcAAAAAAAAAAAAaAAYAAAAAAAAAAAAbAAYAAAAAAAAAAAAaAAcAAAAAAAAAAAAbAAcAAAAAAAAAAAAcAAYAAAAAAAAAAAAdAAYAAAAAAAAAAAAcAAcAAAAAAAAAAAAdAAcAAAAAAAAAAAAeAAYAAAAAAAAAAAAfAAYAAAAAAAAAAAAeAAcAAAAAAAAAAAAfAAcAAAAAAAAAAAAgAAYAAAAAAAAAAAAhAAYAAAAAAAAAAAAgAAcAAAAAAAAAAAAhAAcAAAAAAAAAAAAiAAYAAAAAAAAAAAAjAAYAAAAAAAAAAAAiAAcAAAAAAAAAAAAjAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAABAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAgAAAAAAAAAAAADAAgAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAgAAAAAAAAAAAAHAAgAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAAkAAAAAAAAAAAAKAAgAAAAAAAAAAAALAAgAAAAAAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAgAAAAAAAAAAAANAAgAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAOAAgAAAAAAAAAAAAPAAgAAAAAAAAAAAAOAAkAAAAAAAAAAAAPAAkAAAAAAAAAAAAQAAgAAAABAAAAAAARAAgAAAABAAAAAAAQAAkAAAABAAAAAAARAAkAAAABAAAAAAASAAgAAAABAAAAAAATAAgAAAABAAAAAAASAAkAAAABAAAAAAATAAkAAAABAAAAAAAUAAgAAAAAAAAAAAAVAAgAAAAAAAAAAAAUAAkAAAAAAAAAAAAVAAkAAAAAAAAAAAAWAAgAAAAAAAAAAAAXAAgAAAAAAAAAAAAWAAkAAAAAAAAAAAAXAAkAAAAAAAAAAAAYAAgAAAAAAAAAAAAZAAgAAAAAAAAAAAAYAAkAAAAAAAAAAAAZAAkAAAAAAAAAAAAaAAgAAAAAAAAAAAAbAAgAAAAAAAAAAAAaAAkAAAAAAAAAAAAbAAkAAAAAAAAAAAAcAAgAAAAAAAAAAAAdAAgAAAAAAAAAAAAcAAkAAAAAAAAAAAAdAAkAAAAAAAAAAAAeAAgAAAAAAAAAAAAfAAgAAAAAAAAAAAAeAAkAAAAAAAAAAAAfAAkAAAAAAAAAAAAgAAgAAAAAAAAAAAAhAAgAAAAAAAAAAAAgAAkAAAAAAAAAAAAhAAkAAAAAAAAAAAAiAAgAAAAAAAAAAAAjAAgAAAAAAAAAAAAiAAkAAAAAAAAAAAAjAAkAAAAAAAAAAAAAAAoAAAABAAAAAAABAAoAAAABAAAAAAAAAAsAAAABAAAAAAABAAsAAAABAAAAAAACAAoAAAABAAAAAAADAAoAAAABAAAAAAACAAsAAAABAAAAAAADAAsAAAABAAAAAAAEAAoAAAABAAAAAAAFAAoAAAABAAAAAAAEAAsAAAABAAAAAAAFAAsAAAABAAAAAAAGAAoAAAABAAAAAAAHAAoAAAABAAAAAAAGAAsAAAABAAAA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AAALAA4AAAAAAAAAAAAKAA8AAAAAAAAAAAALAA8AAAAAAAAAAAAMAA4AAAAAAAAAAAANAA4AAAAAAAAAAAAMAA8AAAAAAAAAAAANAA8AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAOAA8AAAAAAAAAAAAPAA8AAAAAAAAAAAAQAA4AAAABAAAAAAARAA4AAAABAAAAAAAQAA8AAAABAAAAAAARAA8AAAABAAAAAAASAA4AAAABAAAAAAATAA4AAAABAAAAAAASAA8AAAABAAAAAAATAA8AAAABAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAUAA8AAAAAAAAAAAAVAA8AAAAAAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAWAA8AAAAAAAAAAAAXAA8AAAAAAAAAAAAYAA4AAAAAAAAAAAAZAA4AAAAAAAAAAAAYAA8AAAAAAAAAAAAZAA8AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAaAA8AAAAAAAAAAAAbAA8AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAcAA8AAAAAAAAAAAAdAA8AAAAAAAAAAAAeAA4AAAAAAAAAAAAfAA4AAAAAAAAAAAAeAA8AAAAAAAAAAAAfAA8AAAAAAAAAAAAgAA4AAAAAAAAAAAAhAA4AAAAAAAAAAAAgAA8AAAAAAAAAAAAhAA8AAAAAAAAAAAAiAA4AAAAAAAAAAAAjAA4AAAAAAAAAAAAiAA8AAAAAAAAAAAAjAA8AAAAAAAAAAAAAABAAAAAAAAAAAAABABAAAAAAAAAAAAAAABEAAAAAAAAAAAABABEAAAAAAAAAAAACABAAAAAAAAAAAAADABAAAAAAAAAAAAACABEAAAAAAAAAAAADABEAAAAAAAAAAAAEABAAAAAAAAAAAAAFABAAAAAAAAAAAAAEABEAAAAAAAAAAAAFABEAAAAAAAAAAAAGABAAAAAAAAAAAAAHABAAAAAAAAAAAAAGABEAAAAAAAAAAAAHABEAAAAAAAAAAAAIABAAAAAAAAAAAAAJABAAAAAAAAAAAAAIABEAAAAAAAAAAAAJABEAAAAAAAAAAAAKABAAAAAAAAAAAAALABAAAAAAAAAAAAAKABEAAAAAAAAAAAALABEAAAAAAAAAAAAMABAAAAAAAAAAAAANABAAAAAAAAAAAAAMABEAAAAAAAAAAAANABEAAAAAAAAAAAAOABAAAAAAAAAAAAAPABAAAAAAAAAAAAAOABEAAAAAAAAAAAAPABEAAAAAAAAAAAAQABAAAAABAAAAAAARABAAAAABAAAAAAAQABEAAAABAAAAAAARABEAAAABAAAAAAASABAAAAABAAAAAAATABAAAAABAAAAAAASABEAAAABAAAAAAATABEAAAABAAAAAAAUABAAAAAAAAAAAAAVABAAAAAAAAAAAAAUABEAAAAAAAAAAAAVABEAAAAAAAAAAAAWABAAAAAAAAAAAAAXABAAAAAAAAAAAAAWABEAAAAAAAAAAAAXABEAAAAAAAAAAAAYABAAAAAAAAAAAAAZABAAAAAAAAAAAAAYABEAAAAAAAAAAAAZABEAAAAAAAAAAAAaABAAAAAAAAAAAAAbABAAAAAAAAAAAAAaABEAAAAAAAAAAAAbABEAAAAAAAAAAAAcABAAAAAAAAAAAAAdABAAAAAAAAAAAAAcABEAAAAAAAAAAAAdABEAAAAAAAAAAAAeABAAAAAAAAAAAAAfABAAAAAAAAAAAAAeABEAAAAAAAAAAAAfABEAAAAAAAAAAAAgABAAAAAAAAAAAAAhABAAAAAAAAAAAAAgABEAAAAAAAAAAAAhABEAAAAAAAAAAAAiABAAAAAAAAAAAAAjABAAAAAAAAAAAAAiABEAAAAAAAAAAAAjABEAAAAAAAAAAAAAABIAAAAAAAAAAAABABIAAAAAAAAAAAAAABMAAAAAAAAAAAABABMAAAAAAAAAAAACABIAAAAAAAAAAAADABIAAAAAAAAAAAACABMAAAAAAAAAAAADABMAAAAAAAAAAAAEABIAAAAAAAAAAAAFABIAAAAAAAAAAAAEABMAAAAAAAAAAAAFABMAAAAAAAAAAAAGABIAAAAAAAAAAAAHABIAAAAAAAAAAAAGABMAAAAAAAAAAAAHABMAAAAAAAAAAAAIABIAAAAAAAAAAAAJABIAAAAAAAAAAAAIABMAAAAAAAAAAAAJABMAAAAAAAAAAAAKABIAAAAAAAAAAAALABIAAAAAAAAAAAAKABMAAAAAAAAAAAALABMAAAAAAAAAAAAMABIAAAAAAAAAAAANABIAAAAAAAAAAAAMABMAAAAAAAAAAAANABMAAAAAAAAAAAAOABIAAAAAAAAAAAAPABIAAAAAAAAAAAAOABMAAAAAAAAAAAAPABMAAAAAAAAAAAAQABIAAAABAAAAAAARABIAAAABAAAAAAAQABMAAAABAAAAAAARABMAAAABAAAAAAASABIAAAABAAAAAAATABIAAAABAAAAAAASABMAAAABAAAAAAATABMAAAABAAAAAAAUABIAAAAAAAAAAAAVABIAAAAAAAAAAAAUABMAAAAAAAAAAAAVABMAAAAAAAAAAAAWABIAAAAAAAAAAAAXABIAAAAAAAAAAAAWABMAAAAAAAAAAAAXABMAAAAAAAAAAAAYABIAAAAAAAAAAAAZABIAAAAAAAAAAAAYABMAAAAAAAAAAAAZABMAAAAAAAAAAAAaABIAAAAAAAAAAAAbABIAAAAAAAAAAAAaABMAAAAAAAAAAAAbABMAAAAAAAAAAAAcABIAAAAAAAAAAAAdABIAAAAAAAAAAAAcABMAAAAAAAAAAAAdABMAAAAAAAAAAAAeABIAAAAAAAAAAAAfABIAAAAAAAAAAAAeABMAAAAAAAAAAAAfABMAAAAAAAAAAAAgABIAAAAAAAAAAAAhABIAAAAAAAAAAAAgABMAAAAAAAAAAAAhABMAAAAAAAAAAAAiABIAAAAAAAAAAAAjABIAAAAAAAAAAAAiABMAAAAAAAAAAAAjABMAAAAAAAAAAAAAABQAAAAAAAAAAAABABQAAAAAAAAAAAAAABUAAAAAAAAAAAABABUAAAAAAAAAAAACABQAAAAAAAAAAAADABQAAAAAAAAAAAACABUAAAAAAAAAAAADABUAAAAAAAAAAAAEABQAAAAAAAAAAAAFABQAAAAAAAAAAAAEABUAAAAAAAAAAAAFABUAAAAAAAAAAAAGABQAAAAAAAAAAAAHABQAAAAAAAAAAAAGABUAAAAAAAAAAAAHABUAAAAAAAAAAAAIABQAAAAAAAAAAAAJABQAAAAAAAAAAAAIABUAAAAAAAAAAAAJABUAAAAAAAAAAAAKABQAAAAAAAAAAAALABQAAAAAAAAAAAAKABUAAAAAAAAAAAALABUAAAAAAAAAAAAMABQAAAAAAAAAAAANABQAAAAAAAAAAAAMABUAAAAAAAAAAAANABUAAAAAAAAAAAAOABQAAAAAAAAAAAAPABQAAAAAAAAAAAAOABUAAAAAAAAAAAAPABUAAAAAAAAAAAAQABQAAAABAAAAAAARABQAAAABAAAAAAAQABUAAAABAAAAAAARABUAAAABAAAAAAASABQAAAABAAAAAAATABQAAAABAAAAAAASABUAAAABAAAAAAATABUAAAABAAAAAAAUABQAAAAAAAAAAAAVABQAAAAAAAAAAAAUABUAAAAAAAAAAAAVABUAAAAAAAAAAAAWABQAAAAAAAAAAAAXABQAAAAAAAAAAAAWABUAAAAAAAAAAAAXABUAAAAAAAAAAAAYABQAAAAAAAAAAAAZABQAAAAAAAAAAAAYABUAAAAAAAAAAAAZABUAAAAAAAAAAAAaABQAAAAAAAAAAAAbABQAAAAAAAAAAAAaABUAAAAAAAAAAAAbABUAAAAAAAAAAAAcABQAAAAAAAAAAAAdABQAAAAAAAAAAAAcABUAAAAAAAAAAAAdABUAAAAAAAAAAAAeABQAAAAAAAAAAAAfABQAAAAAAAAAAAAeABUAAAAAAAAAAAAfABUAAAAAAAAAAAAgABQAAAAAAAAAAAAhABQAAAAAAAAAAAAgABUAAAAAAAAAAAAhABUAAAAAAAAAAAAiABQAAAAAAAAAAAAjABQAAAAAAAAAAAAiABUAAAAAAAAAAAAjABUAAAAAAAAAAAAAABYAAAAAAAAAAAABABYAAAAAAAAAAAAAABcAAAAAAAAAAAABABcAAAAAAAAAAAACABYAAAAAAAAAAAADABYAAAAAAAAAAAACABcAAAAAAAAAAAADABcAAAAAAAAAAAAEABYAAAAAAAAAAAAFABYAAAAAAAAAAAAEABcAAAAAAAAAAAAFABcAAAAAAAAAAAAGABYAAAAAAAAAAAAHABYAAAAAAAAAAAAGABcAAAAAAAAAAAAHABcAAAAAAAAAAAAIABYAAAAAAAAAAAAJABYAAAAAAAAAAAAIABcAAAAAAAAAAAAJABcAAAAAAAAAAAAKABYAAAAAAAAAAAALABYAAAAAAAAAAAAKABcAAAAAAAAAAAALABcAAAAAAAAAAAAMABYAAAAAAAAAAAANABYAAAAAAAAAAAAMABcAAAAAAAAAAAANABcAAAAAAAAAAAAOABYAAAAAAAAAAAAPABYAAAAAAAAAAAAOABcAAAAAAAAAAAAPABcAAAAAAAAAAAAQABYAAAABAAAAAAARABYAAAABAAAAAAAQABcAAAABAAAAAAARABcAAAABAAAAAAASABYAAAABAAAAAAATABYAAAABAAAAAAASABcAAAABAAAAAAATABcAAAABAAAAAAAUABYAAAABAAAAAAAVABYAAAABAAAAAAAUABcAAAABAAAAAAAVABcAAAABAAAAAAAWABYAAAAAAAAAAAAXABYAAAAAAAAAAAAWABcAAAAAAAAAAAAXABcAAAAAAAAAAAAYABYAAAAAAAAAAAAZABYAAAAAAAAAAAAYABcAAAAAAAAAAAAZABcAAAAAAAAAAAAaABYAAAAAAAAAAAAbABYAAAAAAAAAAAAaABcAAAAAAAAAAAAbABcAAAAAAAAAAAAcABYAAAAAAAAAAAAdABYAAAAAAAAAAAAcABcAAAAAAAAAAAAdABcAAAAAAAAAAAAeABYAAAAAAAAAAAAfABYAAAAAAAAAAAAeABcAAAAAAAAAAAAfABcAAAAAAAAAAAAgABYAAAAAAAAAAAAhABYAAAAAAAAAAAAgABcAAAAAAAAAAAAhABcAAAAAAAAAAAAiABYAAAAAAAAAAAAjABYAAAAAAAAAAAAiABcAAAAAAAAAAAAjABcAAAAAAAAAAAA=")
+tile_set = ExtResource("3_nsmi8")
+
+[node name="PathPreview" type="Node2D" parent="." unique_id=111768309 node_paths=PackedStringArray("turn_manager")]
+script = ExtResource("4_odp2e")
+turn_manager = NodePath("../TurnManager")
+
+[node name="Actors" type="Node2D" parent="." unique_id=488662926]
+y_sort_enabled = true
+
+[node name="Seth" parent="Actors" unique_id=1424771258 instance=ExtResource("5_6gma1")]
+material = SubResource("ShaderMaterial_tyw8n")
+texture = ExtResource("7_16f7p")
+script = ExtResource("8_62f14")
+sprite_data_path = "res://art/characters/seth/sprites.json"
+start_cell = Vector2i(9, 11)
+bounds = Rect2i(0, 0, 18, 12)
+stats = ExtResource("9_nqxed")
+
+[node name="HandR" parent="Actors/Seth" index="0"]
+position = Vector2(-17, 10)
+
+[node name="HeldItem" parent="Actors/Seth/HandR" index="0"]
+texture = ExtResource("10_hmt4r")
+centered = false
+offset = Vector2(-3, -15)
+
+[node name="HandOverlay" parent="Actors/Seth" index="1"]
+material = SubResource("ShaderMaterial_pqcq5")
+texture = ExtResource("7_16f7p")
+
+[node name="Gear" parent="Actors/Seth" index="2" node_paths=PackedStringArray("hand_point", "held_item", "hand_overlay")]
+script = ExtResource("11_500cy")
+hand_point = NodePath("../HandR")
+held_item = NodePath("../HandR/HeldItem")
+hand_overlay = NodePath("../HandOverlay")
+
+[node name="Camera2D" parent="Actors/Seth" index="3"]
+zoom = Vector2(2, 2)
+limit_left = 0
+limit_top = 0
+limit_right = 1152
+limit_bottom = 768
+
+[node name="PineTree" type="Sprite2D" parent="Actors" unique_id=2052300321 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(32, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree2" type="Sprite2D" parent="Actors" unique_id=775888938 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(96, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree3" type="Sprite2D" parent="Actors" unique_id=229635474 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(160, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree4" type="Sprite2D" parent="Actors" unique_id=987182955 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(224, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree5" type="Sprite2D" parent="Actors" unique_id=958003732 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(288, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree6" type="Sprite2D" parent="Actors" unique_id=1470379449 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(352, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree7" type="Sprite2D" parent="Actors" unique_id=1337715942 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(416, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree8" type="Sprite2D" parent="Actors" unique_id=683083133 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(480, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree9" type="Sprite2D" parent="Actors" unique_id=893933387 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(672, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree10" type="Sprite2D" parent="Actors" unique_id=1825454428 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(736, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree11" type="Sprite2D" parent="Actors" unique_id=815307731 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(800, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree12" type="Sprite2D" parent="Actors" unique_id=1699657043 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(864, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree13" type="Sprite2D" parent="Actors" unique_id=626342441 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(928, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree14" type="Sprite2D" parent="Actors" unique_id=1312612047 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(992, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree15" type="Sprite2D" parent="Actors" unique_id=1060188944 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1056, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree16" type="Sprite2D" parent="Actors" unique_id=580066366 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1120, 48)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree17" type="Sprite2D" parent="Actors" unique_id=461219638 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(32, 112)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree18" type="Sprite2D" parent="Actors" unique_id=1309439545 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(96, 112)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="LeafyTree" type="Sprite2D" parent="Actors" unique_id=2047945934 groups=["blocks_sight", "solid"] instance=ExtResource("14_1n374")]
+position = Vector2(224, 112)
+texture = ExtResource("15_nrh17")
+offset = Vector2(0, -48)
+metadata/inspect_name = "Tree"
+metadata/inspect_text = "A leafy tree. You can't see past it."
+
+[node name="PineTree19" type="Sprite2D" parent="Actors" unique_id=2043201346 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(928, 112)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree20" type="Sprite2D" parent="Actors" unique_id=332681077 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1056, 112)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree21" type="Sprite2D" parent="Actors" unique_id=1373238156 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1120, 112)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree22" type="Sprite2D" parent="Actors" unique_id=703009652 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(32, 176)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree23" type="Sprite2D" parent="Actors" unique_id=465849423 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(224, 176)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="Pebbles" type="Sprite2D" parent="Actors" unique_id=1823908211 instance=ExtResource("16_kuswc")]
+position = Vector2(416, 176)
+texture = ExtResource("17_vmu7f")
+offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."
+
+[node name="LeafyTree2" type="Sprite2D" parent="Actors" unique_id=1608998484 groups=["blocks_sight", "solid"] instance=ExtResource("14_1n374")]
+position = Vector2(800, 176)
+texture = ExtResource("15_nrh17")
+offset = Vector2(0, -48)
+metadata/inspect_name = "Tree"
+metadata/inspect_text = "A leafy tree. You can't see past it."
+
+[node name="PineTree24" type="Sprite2D" parent="Actors" unique_id=401622361 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1120, 176)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree25" type="Sprite2D" parent="Actors" unique_id=78748821 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(32, 240)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="LeafyTree3" type="Sprite2D" parent="Actors" unique_id=1016539899 groups=["blocks_sight", "solid"] instance=ExtResource("14_1n374")]
+position = Vector2(160, 240)
+texture = ExtResource("15_nrh17")
+offset = Vector2(0, -48)
+metadata/inspect_name = "Tree"
+metadata/inspect_text = "A leafy tree. You can't see past it."
+
+[node name="PineTree26" type="Sprite2D" parent="Actors" unique_id=643197125 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(928, 240)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree27" type="Sprite2D" parent="Actors" unique_id=2080528415 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1120, 240)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree28" type="Sprite2D" parent="Actors" unique_id=1536162993 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(32, 304)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree29" type="Sprite2D" parent="Actors" unique_id=1743949968 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(352, 304)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="Pebbles2" type="Sprite2D" parent="Actors" unique_id=2110524592 instance=ExtResource("16_kuswc")]
+position = Vector2(736, 304)
+texture = ExtResource("17_vmu7f")
+offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."
+
+[node name="PineTree30" type="Sprite2D" parent="Actors" unique_id=1513097846 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1120, 304)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree31" type="Sprite2D" parent="Actors" unique_id=2001037401 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(32, 496)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="Pebbles3" type="Sprite2D" parent="Actors" unique_id=1417324948 instance=ExtResource("16_kuswc")]
+position = Vector2(224, 496)
+texture = ExtResource("17_vmu7f")
+offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."
+
+[node name="LeafyTree4" type="Sprite2D" parent="Actors" unique_id=281680884 groups=["blocks_sight", "solid"] instance=ExtResource("14_1n374")]
+position = Vector2(864, 496)
+texture = ExtResource("15_nrh17")
+offset = Vector2(0, -48)
+metadata/inspect_name = "Tree"
+metadata/inspect_text = "A leafy tree. You can't see past it."
+
+[node name="PineTree32" type="Sprite2D" parent="Actors" unique_id=256954577 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1120, 496)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree33" type="Sprite2D" parent="Actors" unique_id=328635370 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(32, 560)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree34" type="Sprite2D" parent="Actors" unique_id=1389656529 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(160, 560)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="LeafyTree5" type="Sprite2D" parent="Actors" unique_id=1480252614 groups=["blocks_sight", "solid"] instance=ExtResource("14_1n374")]
+position = Vector2(352, 560)
+texture = ExtResource("15_nrh17")
+offset = Vector2(0, -48)
+metadata/inspect_name = "Tree"
+metadata/inspect_text = "A leafy tree. You can't see past it."
+
+[node name="PineTree35" type="Sprite2D" parent="Actors" unique_id=1017980957 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(992, 560)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree36" type="Sprite2D" parent="Actors" unique_id=856524528 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1120, 560)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree37" type="Sprite2D" parent="Actors" unique_id=750193268 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(32, 624)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="Boulders" type="Sprite2D" parent="Actors" unique_id=1081613965 groups=["solid"] instance=ExtResource("18_amkv8")]
+position = Vector2(800, 624)
+texture = ExtResource("19_joaqv")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="PineTree38" type="Sprite2D" parent="Actors" unique_id=600417172 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1120, 624)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree39" type="Sprite2D" parent="Actors" unique_id=607945353 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(32, 688)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree40" type="Sprite2D" parent="Actors" unique_id=447979754 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(96, 688)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="Boulders2" type="Sprite2D" parent="Actors" unique_id=1915107256 groups=["solid"] instance=ExtResource("18_amkv8")]
+position = Vector2(288, 688)
+texture = ExtResource("19_joaqv")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="PineTree41" type="Sprite2D" parent="Actors" unique_id=1469571202 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(864, 688)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree42" type="Sprite2D" parent="Actors" unique_id=425816421 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1056, 688)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree43" type="Sprite2D" parent="Actors" unique_id=2063588962 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1120, 688)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree44" type="Sprite2D" parent="Actors" unique_id=1533951088 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(32, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree45" type="Sprite2D" parent="Actors" unique_id=567109586 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(96, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree46" type="Sprite2D" parent="Actors" unique_id=1954056654 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(160, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree47" type="Sprite2D" parent="Actors" unique_id=95531676 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(224, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree48" type="Sprite2D" parent="Actors" unique_id=485564287 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(288, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree49" type="Sprite2D" parent="Actors" unique_id=1329332492 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(352, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree50" type="Sprite2D" parent="Actors" unique_id=1252971977 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(416, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree51" type="Sprite2D" parent="Actors" unique_id=1148129112 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(480, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree52" type="Sprite2D" parent="Actors" unique_id=1847538486 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(736, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree53" type="Sprite2D" parent="Actors" unique_id=1659465999 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(800, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree54" type="Sprite2D" parent="Actors" unique_id=1970513433 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(864, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree55" type="Sprite2D" parent="Actors" unique_id=2145972404 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(928, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree56" type="Sprite2D" parent="Actors" unique_id=1028077344 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(992, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree57" type="Sprite2D" parent="Actors" unique_id=1759988092 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1056, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="PineTree58" type="Sprite2D" parent="Actors" unique_id=110938545 groups=["blocks_sight", "solid"] instance=ExtResource("12_5dvyb")]
+position = Vector2(1120, 752)
+texture = ExtResource("13_uhbir")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="TurnManager" type="Node" parent="." unique_id=597889538 node_paths=PackedStringArray("player")]
+script = ExtResource("20_h2wug")
+player = NodePath("../Actors/Seth")
+location_id = "wild"
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1209017526]
+
+[node name="Help" type="Label" parent="HUD" unique_id=142786513]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 12.0
+offset_bottom = 8.0
+text = "WASD / arrows: move    Space: wait    E: use / talk    Yellow arrows: back to the world map"
+
+[node name="LoopHud" type="CanvasLayer" parent="." unique_id=1085523472 node_paths=PackedStringArray("turn_manager", "world_tint")]
+layer = 2
+script = ExtResource("21_1v0dk")
+turn_manager = NodePath("../TurnManager")
+world_tint = NodePath("../WorldTint")
+
+[node name="StepMeter" type="Label" parent="LoopHud" unique_id=1137965107]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 34.0
+grow_horizontal = 0
+horizontal_alignment = 2
+
+[node name="Message" type="Label" parent="LoopHud" unique_id=9821726]
+anchors_preset = -1
+anchor_top = 0.75
+anchor_right = 1.0
+anchor_bottom = 0.75
+offset_bottom = 30.0
+grow_horizontal = 2
+horizontal_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="LoopHud" unique_id=787174706]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="ExitToWorldMap" type="Node2D" parent="." unique_id=1164061985 node_paths=PackedStringArray("player", "turn_manager")]
+script = ExtResource("22_tg66u")
+player = NodePath("../Actors/Seth")
+turn_manager = NodePath("../TurnManager")
+cells = Rect2i(8, 11, 3, 1)
+arrive_cell = Vector2i(9, 11)
+target_arrival = &"wild"
+description = "Back out to the world map."
+
+[node name="ExitNorth" type="Node2D" parent="." unique_id=1761653289 node_paths=PackedStringArray("player", "turn_manager")]
+script = ExtResource("22_tg66u")
+player = NodePath("../Actors/Seth")
+turn_manager = NodePath("../TurnManager")
+id = &"north"
+cells = Rect2i(8, 0, 2, 1)
+direction = Vector2i(0, -1)
+arrive_cell = Vector2i(8, 0)
+target_arrival = &"wild"
+description = "Back out to the world map."
+
+[node name="ExitWest" type="Node2D" parent="." unique_id=315934506 node_paths=PackedStringArray("player", "turn_manager")]
+script = ExtResource("22_tg66u")
+player = NodePath("../Actors/Seth")
+turn_manager = NodePath("../TurnManager")
+id = &"west"
+cells = Rect2i(0, 5, 1, 2)
+direction = Vector2i(-1, 0)
+arrive_cell = Vector2i(0, 5)
+target_arrival = &"wild"
+description = "Back out to the world map."
+
+[node name="ExitEast" type="Node2D" parent="." unique_id=2072082920 node_paths=PackedStringArray("player", "turn_manager")]
+script = ExtResource("22_tg66u")
+player = NodePath("../Actors/Seth")
+turn_manager = NodePath("../TurnManager")
+id = &"east"
+cells = Rect2i(17, 5, 1, 2)
+direction = Vector2i(1, 0)
+arrive_cell = Vector2i(17, 5)
+target_arrival = &"wild"
+description = "Back out to the world map."
+
+[editable path="Actors/Seth"]

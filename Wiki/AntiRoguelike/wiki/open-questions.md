@@ -102,6 +102,13 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Question:** how close reveals it, and what does sneaking cost Seth?
 - **Decision:** _pending_
 
+### Sword in the tree and wild areas  (opened 2026-12-09)
+- **Pages:** [[interactables]], [[world-map-travel]]
+- **Strength:** nothing raises Seth's strength yet (he has 1), so the placeholder sword (strength 3) can't be pulled in play. Where does strength come from?
+- **The sword:** its story, name, numbers, the strength it needs and which NPC hints at it are placeholders. A failed pull costs what any new line costs (1 step the first time); should it cost more?
+- **Base areas:** leaving a forest or mountain tile by its north, east or west edge goes back to the same world-map tile. Should it lead to the neighbouring tile instead?
+- **Decision:** _pending_
+
 ### UI look  (opened 2026-12-07)
 - **Pages:** [[ui]], [[art-style]]
 - **Question:** the UI section of the art direction is empty. Which direction (wood and parchment, dark with gold, Seth's journal, other), and which pixel font?

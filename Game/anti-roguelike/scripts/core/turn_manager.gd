@@ -61,7 +61,11 @@ const HUNT_SEARCH_LIMIT := 4000
 ## G / H gear prototype keys still work.
 @export var use_inventory := true
 ## The wiki location this area is (e.g. "first-cave"), for "seen [[first-cave]]" in dialogue.
+## "wild" for a terrain's shared base area (WorldMap.wild_areas): it stands for
+## whichever world-map tile the player went into (DayState.wild_tile).
 @export var location_id := ""
+
+const WILD := "wild"
 
 var step := 0
 var catastrophe_happened := false
@@ -107,6 +111,7 @@ func _ready() -> void:
 		dialogue.name = "DialogueBox"
 		dialogue.turn_manager = self
 		add_child(dialogue)
+		dialogue.finished.connect(func(_id: String) -> void: _refresh_interactables())
 		quest_hud = QuestHud.new()
 		quest_hud.name = "QuestHud"
 		add_child(quest_hud)
@@ -149,7 +154,7 @@ func _ready() -> void:
 			demons.turn_manager = self
 			add_child(demons)
 		_time_the_demons()
-	if location_id != "":
+	if location_id != "" and location_id != WILD:
 		LoopState.visited[location_id] = true
 	_codex_changed.call_deferred()
 	_take_away_departed()
@@ -233,9 +238,13 @@ func _time_the_demons() -> void:
 	if steps_per_action > 1:
 		_follow_the_front()
 		return
-	if not maw.area_tiles.has(location_id):
+	var tile := DayState.wild_tile
+	if location_id != WILD:
+		if not maw.area_tiles.has(location_id):
+			return
+		tile = maw.area_tiles[location_id]
+	elif tile.x < 0:
 		return
-	var tile: Vector2i = maw.area_tiles[location_id]
 	steps_to_overrun = maw.overrun_steps(tile)
 	if demons:
 		demons.arrive_steps = maw.arrive_steps(tile)
@@ -400,8 +409,16 @@ func npc_at(c: Vector2i) -> RouteNPC:
 
 
 func _npc_key(npc: RouteNPC) -> String:
+	return DayState.npc_key(area_key(), npc.npc_id)
+
+
+## This area's key in the day's records (items on the ground, NPCs left behind): its
+## scene, plus the world-map tile for a shared base area, so each tile keeps its own.
+func area_key() -> String:
 	var scene := get_parent().scene_file_path if get_parent() else ""
-	return DayState.npc_key(scene, npc.npc_id)
+	if location_id == WILD:
+		scene += "@%d,%d" % [DayState.wild_tile.x, DayState.wild_tile.y]
+	return scene
 
 
 ## Walking into a hostile NPC attacks it.
@@ -666,13 +683,12 @@ func _drop_loot(npc: RouteNPC, seen: bool) -> void:
 
 ## What lies on the ground in this area today (DayState.ground).
 func _ground() -> Array:
-	var scene := get_parent().scene_file_path if get_parent() else ""
-	return DayState.ground.get_or_add(scene, [])
+	return DayState.ground.get_or_add(area_key(), [])
 
 
 ## Put back the items lying here today (after leaving and coming back).
 func _lay_out_ground_items() -> void:
-	var scene := get_parent().scene_file_path if get_parent() else ""
+	var scene := area_key()
 	if not DayState.seeded.has(scene):
 		# First visit today: the items placed in this area (ItemSpot) are lying there.
 		DayState.seeded[scene] = true
@@ -779,13 +795,35 @@ func _killed() -> void:
 
 # --- Dialogue, places and followers --------------------------------------------
 
-## E: talk to whoever the player faces.
+## E: talk to whoever the player faces, or use the thing they face (or stand on).
 func _on_interact(target: Vector2i) -> void:
 	if is_over or dialogue == null or dialogue.is_open() or player.moving or not player.input_enabled:
 		return
 	var npc := npc_at(target)
 	if npc and not npc.hostile:
 		dialogue.talk_to(npc)
+		return
+	if npc:
+		return
+	var thing := interactable_at(target)
+	if thing == null:
+		thing = interactable_at(player.cell)
+	if thing:
+		dialogue.talk_to(thing)
+
+
+## The Interactable on [param cell], or null.
+func interactable_at(cell: Vector2i) -> Interactable:
+	for n in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var it := n as Interactable
+		if it and it.is_inside_tree() and it.cell() == cell:
+			return it
+	return null
+
+
+func _refresh_interactables() -> void:
+	for n in get_tree().get_nodes_in_group(Interactable.GROUP):
+		(n as Interactable).refresh()
 
 
 ## Conversations the NPC starts: when the player reaches a place, or blocks them.
@@ -866,7 +904,7 @@ func release_follower(npc_id: StringName, _near: RouteNPC) -> void:
 			npc.following = false
 			var e := _follower_entry(npc_id)
 			e["following"] = false
-			e["scene"] = get_parent().scene_file_path if get_parent() else ""
+			e["scene"] = area_key()
 			e["cell"] = npc.cell
 			e["hp"] = npc.hp
 
@@ -899,7 +937,7 @@ func _take_away_departed() -> void:
 func _spawn_followers() -> void:
 	if player == null:
 		return
-	var here := get_parent().scene_file_path if get_parent() else ""
+	var here := area_key()
 	for e in DayState.followers:
 		var at := Vector2i.ZERO
 		if e.get("following", false):

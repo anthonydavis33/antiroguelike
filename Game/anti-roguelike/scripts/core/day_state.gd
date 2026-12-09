@@ -12,6 +12,9 @@ static var step := 0
 ## place id). Empty = the player woke up here (start of the day, or a scene run on
 ## its own from the editor).
 static var arrival: StringName = &""
+## The world-map tile the player went into, when it has no area of its own and uses
+## its terrain's shared base area (WorldMap.wild_areas). (-1, -1) = none.
+static var wild_tile := Vector2i(-1, -1)
 ## The player's hit points today. -1 = full (not hurt yet).
 static var player_hp := -1
 ## The player's mana today. -1 = full.
@@ -65,6 +68,7 @@ static func npc_key(scene_path: String, npc_id: StringName) -> String:
 static func reset() -> void:
 	step = 0
 	arrival = &""
+	wild_tile = Vector2i(-1, -1)
 	player_hp = -1
 	player_mana = -1
 	spells.clear()

@@ -192,7 +192,7 @@ class Exporter:
                     if e.get("terms") and all(t.get("tag") for t in e["terms"]):
                         convo["requires"].append(self.expr(e))
         if not owner:
-            self.warnings.append("%s: the first line's speaker isn't a wiki character, so nobody in the game has this conversation." % stem)
+            self.warnings.append("%s: the first line's speaker isn't a wiki character, so only an Interactable in Godot that lists it (conversations) can start it." % stem)
         quests = sorted({t["values"].get("quest") for l in lines.values() for c in [l, *l["choices"]]
                          for t in c.get("effects", []) if t["tag"] == "starts_quest"})
         return {"id": stem, "title": doc["title"], "owner": owner, "placeholder": placeholder,
@@ -218,7 +218,8 @@ class Exporter:
         kept = []
         for c in convos:
             if c["placeholder"]:
-                same = [r for r in real if r["owner"] == c["owner"]]
+                # Conversations of things (no owner) are only replaced by the same file name.
+                same = [r for r in real if r["owner"] == c["owner"] and (c["owner"] or r["id"] == c["id"])]
                 if any(set(r["quests"]) & set(c["quests"]) for r in same) or (same and not c["quests"]):
                     self.warnings.append("Placeholder %s replaced by the real conversation." % c["id"])
                     continue

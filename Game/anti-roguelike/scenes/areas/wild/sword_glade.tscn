@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/areas/wild/forest.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/props/leafy_tree.tscn" id="2_tree"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://art/props/tree_sword.png" id="4_sword"]
+
+[node name="SwordGlade" instance=ExtResource("1_base")]
+
+[node name="OldTree" parent="Actors" instance=ExtResource("2_tree")]
+position = Vector2(864.0, 176.0)
+metadata/inspect_name = "Old tree"
+metadata/inspect_text = "A broad old tree."
+
+[node name="SwordInTheTree" type="Node2D" parent="Actors"]
+position = Vector2(864.0, 177.0)
+script = ExtResource("3_use")
+npc_id = &"sword_in_the_tree"
+display_name = "Sword in the tree"
+conversations = PackedStringArray("sword-in-the-tree-placeholder")
+description = "An old sword, driven deep into the trunk. Moss grows on the guard."
+gone_flag = "took-tree-sword"
+hide_when_gone = Array[NodePath]([NodePath("Sword")])
+
+[node name="Sword" type="Sprite2D" parent="Actors/SwordInTheTree"]
+position = Vector2(-28, -37)
+texture = ExtResource("4_sword")
+centered = false

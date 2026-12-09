@@ -158,6 +158,16 @@ func describe(c: Vector2i) -> Dictionary:
 			lines.append(["Lying here:", GOLD])
 			_describe_items(items, lines, false)
 	if title == "":
+		var it := tm.interactable_at(c)
+		if it:
+			title = it.display_name if it.display_name else "Something"
+			if it.description != "":
+				lines.append([it.description, TEXT])
+			var prop := _prop_at(c)
+			if prop and prop.get_meta("inspect_text", "") != "" and it.description == "":
+				lines.append([str(prop.get_meta("inspect_text")), TEXT])
+			lines.append(["E: use it (stand next to it, facing it).", DIM])
+	if title == "":
 		var thing := _prop_at(c)
 		if thing:
 			title = str(thing.get_meta("inspect_name"))

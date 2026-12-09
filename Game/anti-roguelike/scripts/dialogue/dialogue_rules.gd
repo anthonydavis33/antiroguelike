@@ -102,13 +102,13 @@ static func _term(term: Dictionary, ctx: Dictionary) -> bool:
 		"quest_done_ever":
 			return LoopState.quests_done.has(str(v.get("quest", "")))
 		"npc_at":
-			var npc: RouteNPC = ctx.get("npc")
+			var npc: RouteNPC = ctx.get("npc") as RouteNPC
 			return npc != null and tm != null and tm.npc_is_at(npc, str(v.get("place", "")))
 		"npc_hurt":
-			var n2: RouteNPC = ctx.get("npc")
+			var n2: RouteNPC = ctx.get("npc") as RouteNPC
 			return n2 != null and n2.stats != null and n2.hp < n2.stats.max_hp
 		"npc_mood":
-			var n3: RouteNPC = ctx.get("npc")
+			var n3: RouteNPC = ctx.get("npc") as RouteNPC
 			return n3 != null and str(DayState.moods.get(String(n3.npc_id), "")) == str(v.get("mood", ""))
 		"dead":
 			var who := ":" + str(v.get("npc", ""))
@@ -161,7 +161,7 @@ static func quest_state(quest_id: String) -> String:
 static func apply(term: Dictionary, ctx: Dictionary) -> String:
 	var v: Dictionary = term.get("values", {})
 	var tm: TurnManager = ctx.get("tm")
-	var npc: RouteNPC = ctx.get("npc")
+	var npc: RouteNPC = ctx.get("npc") as RouteNPC
 	match str(term.get("tag", "")):
 		"starts_quest":
 			var q := str(v.get("quest", ""))

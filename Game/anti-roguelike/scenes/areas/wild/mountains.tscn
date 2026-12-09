@@ -1,0 +1,680 @@
+[gd_scene format=4]
+
+[ext_resource type="TileSet" path="res://art/tilesets/stillbrook/stillbrook_ground.tres" id="1_c6bop"]
+[ext_resource type="Script" path="res://scripts/world/ground_autotiler.gd" id="2_j4qjo"]
+[ext_resource type="TileSet" path="res://art/tilesets/stillbrook/stillbrook_terrain_paint.tres" id="3_gvj5k"]
+[ext_resource type="Script" path="res://scripts/world/path_preview.gd" id="4_ne14y"]
+[ext_resource type="PackedScene" path="res://scenes/characters/seth.tscn" id="5_85s85"]
+[ext_resource type="Shader" path="res://shaders/gear_recolor.gdshader" id="6_diiy1"]
+[ext_resource type="Texture2D" path="res://art/characters/seth/idle_south.png" id="7_utlxm"]
+[ext_resource type="Script" path="res://scripts/player/grid_player.gd" id="8_hmxh5"]
+[ext_resource type="Resource" path="res://data/combat/seth.tres" id="9_3j68r"]
+[ext_resource type="Texture2D" path="res://art/items/torch.png" id="10_eg6xk"]
+[ext_resource type="Script" path="res://scripts/player/character_gear.gd" id="11_8yvm7"]
+[ext_resource type="PackedScene" path="res://scenes/props/boulders.tscn" id="12_gihbf"]
+[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/objects/boulders.png" id="13_6d81x"]
+[ext_resource type="PackedScene" path="res://scenes/props/pebbles.tscn" id="14_xjbvm"]
+[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/objects/pebbles.png" id="15_thlir"]
+[ext_resource type="PackedScene" path="res://scenes/props/pine_tree.tscn" id="16_fomob"]
+[ext_resource type="Texture2D" path="res://art/tilesets/stillbrook/objects/pine_tree.png" id="17_kj5ac"]
+[ext_resource type="Script" path="res://scripts/core/turn_manager.gd" id="18_tpbn7"]
+[ext_resource type="Script" path="res://scripts/ui/loop_hud.gd" id="19_lbfxj"]
+[ext_resource type="Script" path="res://scripts/world/area_exit.gd" id="20_aoeui"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_51msp"]
+resource_local_to_scene = true
+shader = ExtResource("6_diiy1")
+shader_parameter/recolor_on = null
+shader_parameter/mask_only = null
+shader_parameter/tone_dark = null
+shader_parameter/tone_mid = null
+shader_parameter/tone_light = null
+shader_parameter/dark_below = null
+shader_parameter/light_above = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_776nc"]
+resource_local_to_scene = true
+shader = ExtResource("6_diiy1")
+shader_parameter/recolor_on = null
+shader_parameter/mask_only = true
+shader_parameter/tone_dark = null
+shader_parameter/tone_mid = null
+shader_parameter/tone_light = null
+shader_parameter/dark_below = null
+shader_parameter/light_above = null
+
+[node name="Mountains" type="Node2D" unique_id=35733247]
+
+[node name="WorldTint" type="CanvasModulate" parent="." unique_id=788332076]
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1141360668 node_paths=PackedStringArray("paint_layer", "watch")]
+tile_set = ExtResource("1_c6bop")
+script = ExtResource("2_j4qjo")
+paint_layer = NodePath("../TerrainPaint")
+watch = NodePath("../Actors/Seth")
+
+[node name="TerrainPaint" type="TileMapLayer" parent="." unique_id=449645436]
+tile_map_data = PackedByteArray("AAAAAAAAAAABAAAAAAABAAAAAAABAAAAAAAAAAEAAAABAAAAAAABAAEAAAABAAAAAAACAAAAAAABAAAAAAADAAAAAAABAAAAAAACAAEAAAABAAAAAAADAAEAAAABAAAAAAAEAAAAAAABAAAAAAAFAAAAAAABAAAAAAAEAAEAAAABAAAAAAAFAAEAAAABAAAAAAAGAAAAAAABAAAAAAAHAAAAAAABAAAAAAAGAAEAAAABAAAAAAAHAAEAAAABAAAAAAAIAAAAAAABAAAAAAAJAAAAAAABAAAAAAAIAAEAAAABAAAAAAAJAAEAAAABAAAAAAAKAAAAAAABAAAAAAALAAAAAAABAAAAAAAKAAEAAAABAAAAAAALAAEAAAABAAAAAAAMAAAAAAABAAAAAAANAAAAAAABAAAAAAAMAAEAAAABAAAAAAANAAEAAAABAAAAAAAOAAAAAAABAAAAAAAPAAAAAAABAAAAAAAOAAEAAAABAAAAAAAPAAEAAAABAAAAAAAQAAAAAAACAAAAAAARAAAAAAACAAAAAAAQAAEAAAACAAAAAAARAAEAAAACAAAAAAASAAAAAAACAAAAAAATAAAAAAACAAAAAAASAAEAAAACAAAAAAATAAEAAAACAAAAAAAUAAAAAAABAAAAAAAVAAAAAAABAAAAAAAUAAEAAAABAAAAAAAVAAEAAAABAAAAAAAWAAAAAAABAAAAAAAXAAAAAAABAAAAAAAWAAEAAAABAAAAAAAXAAEAAAABAAAAAAAYAAAAAAABAAAAAAAZAAAAAAABAAAAAAAYAAEAAAABAAAAAAAZAAEAAAABAAAAAAAaAAAAAAABAAAAAAAbAAAAAAABAAAAAAAaAAEAAAABAAAAAAAbAAEAAAABAAAAAAAcAAAAAAABAAAAAAAdAAAAAAABAAAAAAAcAAEAAAABAAAAAAAdAAEAAAABAAAAAAAeAAAAAAABAAAAAAAfAAAAAAABAAAAAAAeAAEAAAABAAAAAAAfAAEAAAABAAAAAAAgAAAAAAABAAAAAAAhAAAAAAABAAAAAAAgAAEAAAABAAAAAAAhAAEAAAABAAAAAAAiAAAAAAABAAAAAAAjAAAAAAABAAAAAAAiAAEAAAABAAAAAAAjAAEAAAABAAAAAAAAAAIAAAABAAAAAAABAAIAAAABAAAAAAAAAAMAAAABAAAAAAABAAMAAAABAAAAAAACAAIAAAABAAAAAAADAAIAAAABAAAAAAACAAMAAAABAAAAAAADAAMAAAABAAAAAAAEAAIAAAABAAAAAAAFAAIAAAABAAAAAAAEAAMAAAABAAAAAAAFAAMAAAABAAAAAAAGAAIAAAABAAAAAAAHAAIAAAABAAAAAAAGAAMAAAABAAAAAAAHAAMAAAABAAAAAAAIAAIAAAABAAAAAAAJAAIAAAABAAAAAAAIAAMAAAABAAAAAAAJAAMAAAABAAAAAAAKAAIAAAABAAAAAAALAAIAAAABAAAAAAAKAAMAAAABAAAAAAALAAMAAAABAAAAAAAMAAIAAAABAAAAAAANAAIAAAABAAAAAAAMAAMAAAABAAAAAAANAAMAAAABAAAAAAAOAAIAAAABAAAAAAAPAAIAAAABAAAAAAAOAAMAAAABAAAAAAAPAAMAAAABAAAAAAAQAAIAAAACAAAAAAARAAIAAAACAAAAAAAQAAMAAAACAAAAAAARAAMAAAACAAAAAAASAAIAAAACAAAAAAATAAIAAAACAAAAAAASAAMAAAACAAAAAAATAAMAAAACAAAAAAAUAAIAAAABAAAAAAAVAAIAAAABAAAAAAAUAAMAAAABAAAAAAAVAAMAAAABAAAAAAAWAAIAAAABAAAAAAAXAAIAAAABAAAAAAAWAAMAAAABAAAAAAAXAAMAAAABAAAAAAAYAAIAAAABAAAAAAAZAAIAAAABAAAAAAAYAAMAAAABAAAAAAAZAAMAAAABAAAAAAAaAAIAAAABAAAAAAAbAAIAAAABAAAAAAAaAAMAAAABAAAAAAAbAAMAAAABAAAAAAAcAAIAAAABAAAAAAAdAAIAAAABAAAAAAAcAAMAAAABAAAAAAAdAAMAAAABAAAAAAAeAAIAAAABAAAAAAAfAAIAAAABAAAAAAAeAAMAAAABAAAAAAAfAAMAAAABAAAAAAAgAAIAAAABAAAAAAAhAAIAAAABAAAAAAAgAAMAAAABAAAAAAAhAAMAAAABAAAAAAAiAAIAAAABAAAAAAAjAAIAAAABAAAAAAAiAAMAAAABAAAAAAAjAAMAAAABAAAAAAAAAAQAAAABAAAAAAABAAQAAAABAAAAAAAAAAUAAAABAAAAAAABAAUAAAABAAAAAAACAAQAAAABAAAAAAADAAQAAAABAAAAAAACAAUAAAABAAAAAAADAAUAAAABAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAGAAUAAAAAAAAAAAAHAAUAAAAAAAAAAAAIAAQAAAABAAAAAAAJAAQAAAABAAAAAAAIAAUAAAABAAAAAAAJAAUAAAABAAAAAAAKAAQAAAABAAAAAAALAAQAAAABAAAAAAAKAAUAAAABAAAAAAALAAUAAAABAAAAAAAMAAQAAAABAAAAAAANAAQAAAABAAAAAAAMAAUAAAABAAAAAAANAAUAAAABAAAAAAAOAAQAAAABAAAAAAAPAAQAAAABAAAAAAAOAAUAAAABAAAAAAAPAAUAAAABAAAAAAAQAAQAAAACAAAAAAARAAQAAAACAAAAAAAQAAUAAAACAAAAAAARAAUAAAACAAAAAAASAAQAAAACAAAAAAATAAQAAAACAAAAAAASAAUAAAACAAAAAAATAAUAAAACAAAAAAAUAAQAAAABAAAAAAAVAAQAAAABAAAAAAAUAAUAAAABAAAAAAAVAAUAAAABAAAAAAAWAAQAAAABAAAAAAAXAAQAAAABAAAAAAAWAAUAAAABAAAAAAAXAAUAAAABAAAAAAAYAAQAAAABAAAAAAAZAAQAAAABAAAAAAAYAAUAAAABAAAAAAAZAAUAAAABAAAAAAAaAAQAAAABAAAAAAAbAAQAAAABAAAAAAAaAAUAAAABAAAAAAAbAAUAAAABAAAAAAAcAAQAAAABAAAAAAAdAAQAAAABAAAAAAAcAAUAAAABAAAAAAAdAAUAAAABAAAAAAAeAAQAAAABAAAAAAAfAAQAAAABAAAAAAAeAAUAAAABAAAAAAAfAAUAAAABAAAAAAAgAAQAAAABAAAAAAAhAAQAAAABAAAAAAAgAAUAAAABAAAAAAAhAAUAAAABAAAAAAAiAAQAAAABAAAAAAAjAAQAAAABAAAAAAAiAAUAAAABAAAAAAAjAAUAAAABAAAAAAAAAAYAAAABAAAAAAABAAYAAAABAAAAAAAAAAcAAAABAAAAAAABAAcAAAABAAAAAAACAAYAAAABAAAAAAADAAYAAAABAAAAAAACAAcAAAABAAAAAAADAAcAAAABAAAAAAAEAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAGAAYAAAABAAAAAAAHAAYAAAABAAAAAAAGAAcAAAABAAAAAAAHAAcAAAABAAAAAAAIAAYAAAABAAAAAAAJAAYAAAABAAAAAAAIAAcAAAABAAAAAAAJAAcAAAABAAAAAAAKAAYAAAABAAAAAAALAAYAAAABAAAAAAAKAAcAAAABAAAAAAALAAcAAAABAAAAAAAMAAYAAAABAAAAAAANAAYAAAABAAAAAAAMAAcAAAABAAAAAAANAAcAAAABAAAAAAAOAAYAAAABAAAAAAAPAAYAAAABAAAAAAAOAAcAAAABAAAAAAAPAAcAAAABAAAAAAAQAAYAAAACAAAAAAARAAYAAAACAAAAAAAQAAcAAAACAAAAAAARAAcAAAACAAAAAAASAAYAAAACAAAAAAATAAYAAAACAAAAAAASAAcAAAACAAAAAAATAAcAAAACAAAAAAAUAAYAAAABAAAAAAAVAAYAAAABAAAAAAAUAAcAAAABAAAAAAAVAAcAAAABAAAAAAAWAAYAAAABAAAAAAAXAAYAAAABAAAAAAAWAAcAAAABAAAAAAAXAAcAAAABAAAAAAAYAAYAAAABAAAAAAAZAAYAAAABAAAAAAAYAAcAAAABAAAAAAAZAAcAAAABAAAAAAAaAAYAAAABAAAAAAAbAAYAAAABAAAAAAAaAAcAAAABAAAAAAAbAAcAAAABAAAAAAAcAAYAAAAAAAAAAAAdAAYAAAAAAAAAAAAcAAcAAAAAAAAAAAAdAAcAAAAAAAAAAAAeAAYAAAAAAAAAAAAfAAYAAAAAAAAAAAAeAAcAAAAAAAAAAAAfAAcAAAAAAAAAAAAgAAYAAAABAAAAAAAhAAYAAAABAAAAAAAgAAcAAAABAAAAAAAhAAcAAAABAAAAAAAiAAYAAAABAAAAAAAjAAYAAAABAAAAAAAiAAcAAAABAAAAAAAjAAcAAAABAAAAAAAAAAgAAAABAAAAAAABAAgAAAABAAAAAAAAAAkAAAABAAAAAAABAAkAAAABAAAAAAACAAgAAAABAAAAAAADAAgAAAABAAAAAAACAAkAAAABAAAAAAADAAkAAAABAAAAAAAEAAgAAAABAAAAAAAFAAgAAAABAAAAAAAEAAkAAAABAAAAAAAFAAkAAAABAAAAAAAGAAgAAAABAAAAAAAHAAgAAAABAAAAAAAGAAkAAAABAAAAAAAHAAkAAAABAAAAAAAIAAgAAAABAAAAAAAJAAgAAAABAAAAAAAIAAkAAAABAAAAAAAJAAkAAAABAAAAAAAKAAgAAAABAAAAAAALAAgAAAABAAAAAAAKAAkAAAABAAAAAAALAAkAAAABAAAAAAAMAAgAAAABAAAAAAANAAgAAAABAAAAAAAMAAkAAAABAAAAAAANAAkAAAABAAAAAAAOAAgAAAABAAAAAAAPAAgAAAABAAAAAAAOAAkAAAABAAAAAAAPAAkAAAABAAAAAAAQAAgAAAACAAAAAAARAAgAAAACAAAAAAAQAAkAAAACAAAAAAARAAkAAAACAAAAAAASAAgAAAACAAAAAAATAAgAAAACAAAAAAASAAkAAAACAAAAAAATAAkAAAACAAAAAAAUAAgAAAABAAAAAAAVAAgAAAABAAAAAAAUAAkAAAABAAAAAAAVAAkAAAABAAAAAAAWAAgAAAABAAAAAAAXAAgAAAABAAAAAAAWAAkAAAABAAAAAAAXAAkAAAABAAAAAAAYAAgAAAABAAAAAAAZAAgAAAABAAAAAAAYAAkAAAABAAAAAAAZAAkAAAABAAAAAAAaAAgAAAAAAAAAAAAbAAgAAAAAAAAAAAAaAAkAAAAAAAAAAAAbAAkAAAAAAAAAAAAcAAgAAAAAAAAAAAAdAAgAAAAAAAAAAAAcAAkAAAAAAAAAAAAdAAkAAAAAAAAAAAAeAAgAAAABAAAAAAAfAAgAAAABAAAAAAAeAAkAAAABAAAAAAAfAAkAAAABAAAAAAAgAAgAAAABAAAAAAAhAAgAAAABAAAAAAAgAAkAAAABAAAAAAAhAAkAAAABAAAAAAAiAAgAAAABAAAAAAAjAAgAAAABAAAAAAAiAAkAAAABAAAAAAAjAAkAAAABAAAAAAAAAAoAAAACAAAAAAABAAoAAAACAAAAAAAAAAsAAAACAAAAAAABAAsAAAACAAAAAAACAAoAAAACAAAAAAADAAoAAAACAAAAAAACAAsAAAACAAAAAAADAAsAAAACAAAAAAAEAAoAAAACAAAAAAAFAAoAAAACAAAAAAAEAAsAAAACAAAAAAAFAAsAAAACAAAAAAAGAAoAAAACAAAAAAAHAAoAAAACAAAAAAAGAAsAAAACAAAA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AAALAA4AAAABAAAAAAAKAA8AAAABAAAAAAALAA8AAAABAAAAAAAMAA4AAAABAAAAAAANAA4AAAABAAAAAAAMAA8AAAABAAAAAAANAA8AAAABAAAAAAAOAA4AAAABAAAAAAAPAA4AAAABAAAAAAAOAA8AAAABAAAAAAAPAA8AAAABAAAAAAAQAA4AAAACAAAAAAARAA4AAAACAAAAAAAQAA8AAAACAAAAAAARAA8AAAACAAAAAAASAA4AAAACAAAAAAATAA4AAAACAAAAAAASAA8AAAACAAAAAAATAA8AAAACAAAAAAAUAA4AAAABAAAAAAAVAA4AAAABAAAAAAAUAA8AAAABAAAAAAAVAA8AAAABAAAAAAAWAA4AAAABAAAAAAAXAA4AAAABAAAAAAAWAA8AAAABAAAAAAAXAA8AAAABAAAAAAAYAA4AAAABAAAAAAAZAA4AAAABAAAAAAAYAA8AAAABAAAAAAAZAA8AAAABAAAAAAAaAA4AAAABAAAAAAAbAA4AAAABAAAAAAAaAA8AAAABAAAAAAAbAA8AAAABAAAAAAAcAA4AAAABAAAAAAAdAA4AAAABAAAAAAAcAA8AAAABAAAAAAAdAA8AAAABAAAAAAAeAA4AAAABAAAAAAAfAA4AAAABAAAAAAAeAA8AAAABAAAAAAAfAA8AAAABAAAAAAAgAA4AAAABAAAAAAAhAA4AAAABAAAAAAAgAA8AAAABAAAAAAAhAA8AAAABAAAAAAAiAA4AAAABAAAAAAAjAA4AAAABAAAAAAAiAA8AAAABAAAAAAAjAA8AAAABAAAAAAAAABAAAAABAAAAAAABABAAAAABAAAAAAAAABEAAAABAAAAAAABABEAAAABAAAAAAACABAAAAABAAAAAAADABAAAAABAAAAAAACABEAAAABAAAAAAADABEAAAABAAAAAAAEABAAAAABAAAAAAAFABAAAAABAAAAAAAEABEAAAABAAAAAAAFABEAAAABAAAAAAAGABAAAAABAAAAAAAHABAAAAABAAAAAAAGABEAAAABAAAAAAAHABEAAAABAAAAAAAIABAAAAABAAAAAAAJABAAAAABAAAAAAAIABEAAAABAAAAAAAJABEAAAABAAAAAAAKABAAAAAAAAAAAAALABAAAAAAAAAAAAAKABEAAAAAAAAAAAALABEAAAAAAAAAAAAMABAAAAAAAAAAAAANABAAAAAAAAAAAAAMABEAAAAAAAAAAAANABEAAAAAAAAAAAAOABAAAAABAAAAAAAPABAAAAABAAAAAAAOABEAAAABAAAAAAAPABEAAAABAAAAAAAQABAAAAACAAAAAAARABAAAAACAAAAAAAQABEAAAACAAAAAAARABEAAAACAAAAAAASABAAAAACAAAAAAATABAAAAACAAAAAAASABEAAAACAAAAAAATABEAAAACAAAAAAAUABAAAAABAAAAAAAVABAAAAABAAAAAAAUABEAAAABAAAAAAAVABEAAAABAAAAAAAWABAAAAABAAAAAAAXABAAAAABAAAAAAAWABEAAAABAAAAAAAXABEAAAABAAAAAAAYABAAAAABAAAAAAAZABAAAAABAAAAAAAYABEAAAABAAAAAAAZABEAAAABAAAAAAAaABAAAAABAAAAAAAbABAAAAABAAAAAAAaABEAAAABAAAAAAAbABEAAAABAAAAAAAcABAAAAABAAAAAAAdABAAAAABAAAAAAAcABEAAAABAAAAAAAdABEAAAABAAAAAAAeABAAAAABAAAAAAAfABAAAAABAAAAAAAeABEAAAABAAAAAAAfABEAAAABAAAAAAAgABAAAAABAAAAAAAhABAAAAABAAAAAAAgABEAAAABAAAAAAAhABEAAAABAAAAAAAiABAAAAABAAAAAAAjABAAAAABAAAAAAAiABEAAAABAAAAAAAjABEAAAABAAAAAAAAABIAAAABAAAAAAABABIAAAABAAAAAAAAABMAAAABAAAAAAABABMAAAABAAAAAAACABIAAAABAAAAAAADABIAAAABAAAAAAACABMAAAABAAAAAAADABMAAAABAAAAAAAEABIAAAABAAAAAAAFABIAAAABAAAAAAAEABMAAAABAAAAAAAFABMAAAABAAAAAAAGABIAAAABAAAAAAAHABIAAAABAAAAAAAGABMAAAABAAAAAAAHABMAAAABAAAAAAAIABIAAAABAAAAAAAJABIAAAABAAAAAAAIABMAAAABAAAAAAAJABMAAAABAAAAAAAKABIAAAAAAAAAAAALABIAAAAAAAAAAAAKABMAAAAAAAAAAAALABMAAAAAAAAAAAAMABIAAAAAAAAAAAANABIAAAAAAAAAAAAMABMAAAAAAAAAAAANABMAAAAAAAAAAAAOABIAAAABAAAAAAAPABIAAAABAAAAAAAOABMAAAABAAAAAAAPABMAAAABAAAAAAAQABIAAAACAAAAAAARABIAAAACAAAAAAAQABMAAAACAAAAAAARABMAAAACAAAAAAASABIAAAACAAAAAAATABIAAAACAAAAAAASABMAAAACAAAAAAATABMAAAACAAAAAAAUABIAAAABAAAAAAAVABIAAAABAAAAAAAUABMAAAABAAAAAAAVABMAAAABAAAAAAAWABIAAAABAAAAAAAXABIAAAABAAAAAAAWABMAAAABAAAAAAAXABMAAAABAAAAAAAYABIAAAABAAAAAAAZABIAAAABAAAAAAAYABMAAAABAAAAAAAZABMAAAABAAAAAAAaABIAAAABAAAAAAAbABIAAAABAAAAAAAaABMAAAABAAAAAAAbABMAAAABAAAAAAAcABIAAAABAAAAAAAdABIAAAABAAAAAAAcABMAAAABAAAAAAAdABMAAAABAAAAAAAeABIAAAABAAAAAAAfABIAAAABAAAAAAAeABMAAAABAAAAAAAfABMAAAABAAAAAAAgABIAAAABAAAAAAAhABIAAAABAAAAAAAgABMAAAABAAAAAAAhABMAAAABAAAAAAAiABIAAAABAAAAAAAjABIAAAABAAAAAAAiABMAAAABAAAAAAAjABMAAAABAAAAAAAAABQAAAABAAAAAAABABQAAAABAAAAAAAAABUAAAABAAAAAAABABUAAAABAAAAAAACABQAAAABAAAAAAADABQAAAABAAAAAAACABUAAAABAAAAAAADABUAAAABAAAAAAAEABQAAAABAAAAAAAFABQAAAABAAAAAAAEABUAAAABAAAAAAAFABUAAAABAAAAAAAGABQAAAABAAAAAAAHABQAAAABAAAAAAAGABUAAAABAAAAAAAHABUAAAABAAAAAAAIABQAAAABAAAAAAAJABQAAAABAAAAAAAIABUAAAABAAAAAAAJABUAAAABAAAAAAAKABQAAAABAAAAAAALABQAAAABAAAAAAAKABUAAAABAAAAAAALABUAAAABAAAAAAAMABQAAAABAAAAAAANABQAAAABAAAAAAAMABUAAAABAAAAAAANABUAAAABAAAAAAAOABQAAAABAAAAAAAPABQAAAABAAAAAAAOABUAAAABAAAAAAAPABUAAAABAAAAAAAQABQAAAACAAAAAAARABQAAAACAAAAAAAQABUAAAACAAAAAAARABUAAAACAAAAAAASABQAAAACAAAAAAATABQAAAACAAAAAAASABUAAAACAAAAAAATABUAAAACAAAAAAAUABQAAAABAAAAAAAVABQAAAABAAAAAAAUABUAAAABAAAAAAAVABUAAAABAAAAAAAWABQAAAABAAAAAAAXABQAAAABAAAAAAAWABUAAAABAAAAAAAXABUAAAABAAAAAAAYABQAAAABAAAAAAAZABQAAAABAAAAAAAYABUAAAABAAAAAAAZABUAAAABAAAAAAAaABQAAAABAAAAAAAbABQAAAABAAAAAAAaABUAAAABAAAAAAAbABUAAAABAAAAAAAcABQAAAABAAAAAAAdABQAAAABAAAAAAAcABUAAAABAAAAAAAdABUAAAABAAAAAAAeABQAAAABAAAAAAAfABQAAAABAAAAAAAeABUAAAABAAAAAAAfABUAAAABAAAAAAAgABQAAAABAAAAAAAhABQAAAABAAAAAAAgABUAAAABAAAAAAAhABUAAAABAAAAAAAiABQAAAABAAAAAAAjABQAAAABAAAAAAAiABUAAAABAAAAAAAjABUAAAABAAAAAAAAABYAAAABAAAAAAABABYAAAABAAAAAAAAABcAAAABAAAAAAABABcAAAABAAAAAAACABYAAAABAAAAAAADABYAAAABAAAAAAACABcAAAABAAAAAAADABcAAAABAAAAAAAEABYAAAABAAAAAAAFABYAAAABAAAAAAAEABcAAAABAAAAAAAFABcAAAABAAAAAAAGABYAAAABAAAAAAAHABYAAAABAAAAAAAGABcAAAABAAAAAAAHABcAAAABAAAAAAAIABYAAAABAAAAAAAJABYAAAABAAAAAAAIABcAAAABAAAAAAAJABcAAAABAAAAAAAKABYAAAABAAAAAAALABYAAAABAAAAAAAKABcAAAABAAAAAAALABcAAAABAAAAAAAMABYAAAABAAAAAAANABYAAAABAAAAAAAMABcAAAABAAAAAAANABcAAAABAAAAAAAOABYAAAABAAAAAAAPABYAAAABAAAAAAAOABcAAAABAAAAAAAPABcAAAABAAAAAAAQABYAAAACAAAAAAARABYAAAACAAAAAAAQABcAAAACAAAAAAARABcAAAACAAAAAAASABYAAAACAAAAAAATABYAAAACAAAAAAASABcAAAACAAAAAAATABcAAAACAAAAAAAUABYAAAACAAAAAAAVABYAAAACAAAAAAAUABcAAAACAAAAAAAVABcAAAACAAAAAAAWABYAAAABAAAAAAAXABYAAAABAAAAAAAWABcAAAABAAAAAAAXABcAAAABAAAAAAAYABYAAAABAAAAAAAZABYAAAABAAAAAAAYABcAAAABAAAAAAAZABcAAAABAAAAAAAaABYAAAABAAAAAAAbABYAAAABAAAAAAAaABcAAAABAAAAAAAbABcAAAABAAAAAAAcABYAAAABAAAAAAAdABYAAAABAAAAAAAcABcAAAABAAAAAAAdABcAAAABAAAAAAAeABYAAAABAAAAAAAfABYAAAABAAAAAAAeABcAAAABAAAAAAAfABcAAAABAAAAAAAgABYAAAABAAAAAAAhABYAAAABAAAAAAAgABcAAAABAAAAAAAhABcAAAABAAAAAAAiABYAAAABAAAAAAAjABYAAAABAAAAAAAiABcAAAABAAAAAAAjABcAAAABAAAAAAA=")
+tile_set = ExtResource("3_gvj5k")
+
+[node name="PathPreview" type="Node2D" parent="." unique_id=183149086 node_paths=PackedStringArray("turn_manager")]
+script = ExtResource("4_ne14y")
+turn_manager = NodePath("../TurnManager")
+
+[node name="Actors" type="Node2D" parent="." unique_id=2049929454]
+y_sort_enabled = true
+
+[node name="Seth" parent="Actors" unique_id=1990541581 instance=ExtResource("5_85s85")]
+material = SubResource("ShaderMaterial_51msp")
+texture = ExtResource("7_utlxm")
+script = ExtResource("8_hmxh5")
+sprite_data_path = "res://art/characters/seth/sprites.json"
+start_cell = Vector2i(9, 11)
+bounds = Rect2i(0, 0, 18, 12)
+stats = ExtResource("9_3j68r")
+
+[node name="HandR" parent="Actors/Seth" index="0"]
+position = Vector2(-17, 10)
+
+[node name="HeldItem" parent="Actors/Seth/HandR" index="0"]
+texture = ExtResource("10_eg6xk")
+centered = false
+offset = Vector2(-3, -15)
+
+[node name="HandOverlay" parent="Actors/Seth" index="1"]
+material = SubResource("ShaderMaterial_776nc")
+texture = ExtResource("7_utlxm")
+
+[node name="Gear" parent="Actors/Seth" index="2" node_paths=PackedStringArray("hand_point", "held_item", "hand_overlay")]
+script = ExtResource("11_8yvm7")
+hand_point = NodePath("../HandR")
+held_item = NodePath("../HandR/HeldItem")
+hand_overlay = NodePath("../HandOverlay")
+
+[node name="Camera2D" parent="Actors/Seth" index="3"]
+zoom = Vector2(2, 2)
+limit_left = 0
+limit_top = 0
+limit_right = 1152
+limit_bottom = 768
+
+[node name="Boulders" type="Sprite2D" parent="Actors" unique_id=284177488 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(32, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders2" type="Sprite2D" parent="Actors" unique_id=1654239488 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(96, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders3" type="Sprite2D" parent="Actors" unique_id=1445332981 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(160, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders4" type="Sprite2D" parent="Actors" unique_id=987722488 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(224, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders5" type="Sprite2D" parent="Actors" unique_id=510677972 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(288, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders6" type="Sprite2D" parent="Actors" unique_id=363596675 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(352, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders7" type="Sprite2D" parent="Actors" unique_id=471573391 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(416, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders8" type="Sprite2D" parent="Actors" unique_id=616049854 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(480, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders9" type="Sprite2D" parent="Actors" unique_id=346110300 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(672, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders10" type="Sprite2D" parent="Actors" unique_id=5165054 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(736, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders11" type="Sprite2D" parent="Actors" unique_id=1727057094 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(800, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders12" type="Sprite2D" parent="Actors" unique_id=622778535 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(864, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders13" type="Sprite2D" parent="Actors" unique_id=1433706801 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(928, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders14" type="Sprite2D" parent="Actors" unique_id=662031341 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(992, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders15" type="Sprite2D" parent="Actors" unique_id=1437496543 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1056, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders16" type="Sprite2D" parent="Actors" unique_id=1664737518 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1120, 48)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders17" type="Sprite2D" parent="Actors" unique_id=2039613225 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(32, 112)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders18" type="Sprite2D" parent="Actors" unique_id=1771983754 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(96, 112)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Pebbles" type="Sprite2D" parent="Actors" unique_id=88032913 instance=ExtResource("14_xjbvm")]
+position = Vector2(288, 112)
+texture = ExtResource("15_thlir")
+offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."
+
+[node name="Boulders19" type="Sprite2D" parent="Actors" unique_id=846918810 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(800, 112)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Pebbles2" type="Sprite2D" parent="Actors" unique_id=493405459 instance=ExtResource("14_xjbvm")]
+position = Vector2(992, 112)
+texture = ExtResource("15_thlir")
+offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."
+
+[node name="Boulders20" type="Sprite2D" parent="Actors" unique_id=1921747688 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1056, 112)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders21" type="Sprite2D" parent="Actors" unique_id=776285738 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1120, 112)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders22" type="Sprite2D" parent="Actors" unique_id=2135929734 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(32, 176)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders23" type="Sprite2D" parent="Actors" unique_id=1625706750 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(480, 176)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="PineTree" type="Sprite2D" parent="Actors" unique_id=1789120128 groups=["blocks_sight", "solid"] instance=ExtResource("16_fomob")]
+position = Vector2(1056, 176)
+texture = ExtResource("17_kj5ac")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="Boulders24" type="Sprite2D" parent="Actors" unique_id=1258337629 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1120, 176)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders25" type="Sprite2D" parent="Actors" unique_id=917456948 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(32, 240)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders26" type="Sprite2D" parent="Actors" unique_id=1622308009 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(224, 240)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Pebbles3" type="Sprite2D" parent="Actors" unique_id=411528251 instance=ExtResource("14_xjbvm")]
+position = Vector2(800, 240)
+texture = ExtResource("15_thlir")
+offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."
+
+[node name="Boulders27" type="Sprite2D" parent="Actors" unique_id=865013328 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1120, 240)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders28" type="Sprite2D" parent="Actors" unique_id=1632558521 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(32, 304)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="PineTree2" type="Sprite2D" parent="Actors" unique_id=863728252 groups=["blocks_sight", "solid"] instance=ExtResource("16_fomob")]
+position = Vector2(96, 304)
+texture = ExtResource("17_kj5ac")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="Pebbles4" type="Sprite2D" parent="Actors" unique_id=15353430 instance=ExtResource("14_xjbvm")]
+position = Vector2(480, 304)
+texture = ExtResource("15_thlir")
+offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."
+
+[node name="Boulders29" type="Sprite2D" parent="Actors" unique_id=284312720 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1120, 304)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders30" type="Sprite2D" parent="Actors" unique_id=1074598425 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(32, 496)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders31" type="Sprite2D" parent="Actors" unique_id=675696305 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(224, 496)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Pebbles5" type="Sprite2D" parent="Actors" unique_id=1973820975 instance=ExtResource("14_xjbvm")]
+position = Vector2(864, 496)
+texture = ExtResource("15_thlir")
+offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."
+
+[node name="PineTree3" type="Sprite2D" parent="Actors" unique_id=1999166051 groups=["blocks_sight", "solid"] instance=ExtResource("16_fomob")]
+position = Vector2(1056, 496)
+texture = ExtResource("17_kj5ac")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="Boulders32" type="Sprite2D" parent="Actors" unique_id=1037383749 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1120, 496)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders33" type="Sprite2D" parent="Actors" unique_id=928548465 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(32, 560)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Pebbles6" type="Sprite2D" parent="Actors" unique_id=2127194141 instance=ExtResource("14_xjbvm")]
+position = Vector2(160, 560)
+texture = ExtResource("15_thlir")
+offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."
+
+[node name="Boulders34" type="Sprite2D" parent="Actors" unique_id=1006312768 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(736, 560)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders35" type="Sprite2D" parent="Actors" unique_id=1379454447 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1120, 560)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders36" type="Sprite2D" parent="Actors" unique_id=1713139118 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(32, 624)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="PineTree4" type="Sprite2D" parent="Actors" unique_id=1785574202 groups=["blocks_sight", "solid"] instance=ExtResource("16_fomob")]
+position = Vector2(96, 624)
+texture = ExtResource("17_kj5ac")
+offset = Vector2(0, -56)
+metadata/inspect_name = "Pine tree"
+metadata/inspect_text = "A tall pine. You can't see past it."
+
+[node name="Boulders37" type="Sprite2D" parent="Actors" unique_id=1752022507 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(928, 624)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders38" type="Sprite2D" parent="Actors" unique_id=1144460359 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1120, 624)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders39" type="Sprite2D" parent="Actors" unique_id=113229417 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(32, 688)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders40" type="Sprite2D" parent="Actors" unique_id=1671983326 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(96, 688)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders41" type="Sprite2D" parent="Actors" unique_id=2063177081 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(288, 688)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Pebbles7" type="Sprite2D" parent="Actors" unique_id=1607564827 instance=ExtResource("14_xjbvm")]
+position = Vector2(736, 688)
+texture = ExtResource("15_thlir")
+offset = Vector2(0, -16)
+metadata/inspect_name = "Pebbles"
+metadata/inspect_text = "A scatter of pebbles."
+
+[node name="Boulders42" type="Sprite2D" parent="Actors" unique_id=1855463538 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(992, 688)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders43" type="Sprite2D" parent="Actors" unique_id=1796843395 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1056, 688)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders44" type="Sprite2D" parent="Actors" unique_id=1493533599 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1120, 688)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders45" type="Sprite2D" parent="Actors" unique_id=1837910704 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(32, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders46" type="Sprite2D" parent="Actors" unique_id=2133294941 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(96, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders47" type="Sprite2D" parent="Actors" unique_id=1999169048 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(160, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders48" type="Sprite2D" parent="Actors" unique_id=2075596696 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(224, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders49" type="Sprite2D" parent="Actors" unique_id=883055429 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(288, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders50" type="Sprite2D" parent="Actors" unique_id=1857431107 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(352, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders51" type="Sprite2D" parent="Actors" unique_id=1575612772 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(416, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders52" type="Sprite2D" parent="Actors" unique_id=587263369 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(480, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders53" type="Sprite2D" parent="Actors" unique_id=1314991522 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(736, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders54" type="Sprite2D" parent="Actors" unique_id=1071102587 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(800, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders55" type="Sprite2D" parent="Actors" unique_id=1225518373 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(864, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders56" type="Sprite2D" parent="Actors" unique_id=1105134487 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(928, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders57" type="Sprite2D" parent="Actors" unique_id=2006985387 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(992, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders58" type="Sprite2D" parent="Actors" unique_id=98607943 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1056, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="Boulders59" type="Sprite2D" parent="Actors" unique_id=1270316434 groups=["solid"] instance=ExtResource("12_gihbf")]
+position = Vector2(1120, 752)
+texture = ExtResource("13_6d81x")
+offset = Vector2(0, -32)
+metadata/inspect_name = "Boulders"
+metadata/inspect_text = "A heap of boulders. No way through."
+
+[node name="TurnManager" type="Node" parent="." unique_id=204758121 node_paths=PackedStringArray("player")]
+script = ExtResource("18_tpbn7")
+player = NodePath("../Actors/Seth")
+location_id = "wild"
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=2132238183]
+
+[node name="Help" type="Label" parent="HUD" unique_id=1424235213]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 12.0
+offset_bottom = 8.0
+text = "WASD / arrows: move    Space: wait    E: use / talk    Yellow arrows: back to the world map"
+
+[node name="LoopHud" type="CanvasLayer" parent="." unique_id=103491897 node_paths=PackedStringArray("turn_manager", "world_tint")]
+layer = 2
+script = ExtResource("19_lbfxj")
+turn_manager = NodePath("../TurnManager")
+world_tint = NodePath("../WorldTint")
+
+[node name="StepMeter" type="Label" parent="LoopHud" unique_id=1149748936]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 34.0
+grow_horizontal = 0
+horizontal_alignment = 2
+
+[node name="Message" type="Label" parent="LoopHud" unique_id=180853573]
+anchors_preset = -1
+anchor_top = 0.75
+anchor_right = 1.0
+anchor_bottom = 0.75
+offset_bottom = 30.0
+grow_horizontal = 2
+horizontal_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="LoopHud" unique_id=1686547048]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="ExitToWorldMap" type="Node2D" parent="." unique_id=193377972 node_paths=PackedStringArray("player", "turn_manager")]
+script = ExtResource("20_aoeui")
+player = NodePath("../Actors/Seth")
+turn_manager = NodePath("../TurnManager")
+cells = Rect2i(8, 11, 3, 1)
+arrive_cell = Vector2i(9, 11)
+target_arrival = &"wild"
+description = "Back out to the world map."
+
+[node name="ExitNorth" type="Node2D" parent="." unique_id=639777265 node_paths=PackedStringArray("player", "turn_manager")]
+script = ExtResource("20_aoeui")
+player = NodePath("../Actors/Seth")
+turn_manager = NodePath("../TurnManager")
+id = &"north"
+cells = Rect2i(8, 0, 2, 1)
+direction = Vector2i(0, -1)
+arrive_cell = Vector2i(8, 0)
+target_arrival = &"wild"
+description = "Back out to the world map."
+
+[node name="ExitWest" type="Node2D" parent="." unique_id=1316640367 node_paths=PackedStringArray("player", "turn_manager")]
+script = ExtResource("20_aoeui")
+player = NodePath("../Actors/Seth")
+turn_manager = NodePath("../TurnManager")
+id = &"west"
+cells = Rect2i(0, 5, 1, 2)
+direction = Vector2i(-1, 0)
+arrive_cell = Vector2i(0, 5)
+target_arrival = &"wild"
+description = "Back out to the world map."
+
+[node name="ExitEast" type="Node2D" parent="." unique_id=1431625333 node_paths=PackedStringArray("player", "turn_manager")]
+script = ExtResource("20_aoeui")
+player = NodePath("../Actors/Seth")
+turn_manager = NodePath("../TurnManager")
+id = &"east"
+cells = Rect2i(17, 5, 1, 2)
+direction = Vector2i(1, 0)
+arrive_cell = Vector2i(17, 5)
+target_arrival = &"wild"
+description = "Back out to the world map."
+
+[editable path="Actors/Seth"]
