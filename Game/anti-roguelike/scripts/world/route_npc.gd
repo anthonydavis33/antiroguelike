@@ -78,6 +78,8 @@ var sprites: CharacterSprites
 var _tween: Tween
 var _frames_tween: Tween
 var _body: Sprite2D
+## Its swappable parts (a CharacterLook child), if it has one.
+var look: CharacterLook
 
 @onready var follower: RouteFollower = $RouteFollower
 
@@ -89,9 +91,18 @@ func _ready() -> void:
 	facing = start_facing
 	if sprite_data_path:
 		sprites = CharacterSprites.load_from(sprite_data_path)
+		look = _find_look()
+		var back := Node2D.new()
+		back.name = "PartsBehind"
+		add_child(back)
 		_body = Sprite2D.new()
 		_body.name = "Body"
 		add_child(_body)
+		var front := Node2D.new()
+		front.name = "PartsFront"
+		add_child(front)
+		if look:
+			look.setup(_body, back, front)
 		_show("idle", 0)
 	if stats:
 		hp = stats.max_hp
@@ -99,6 +110,13 @@ func _ready() -> void:
 	overlay.name = "Overlay"
 	add_child(overlay)
 	place_at_step(0)
+
+
+func _find_look() -> CharacterLook:
+	for c in get_children():
+		if c is CharacterLook:
+			return c
+	return null
 
 
 func route() -> RouteData:
@@ -354,6 +372,8 @@ func _show(anim: String, index: int, direction := Vector2i.ZERO) -> void:
 		frames = sprites.strip("idle", dir).get("frames", [])
 	if not frames.is_empty():
 		_body.texture = frames[clampi(index, 0, frames.size() - 1)]
+	if look:
+		look.show_frame(anim if not sprites.strip(anim, dir).is_empty() else "idle", index, dir)
 
 
 ## Play [param anim] once in the current facing (not awaited), then stand idle.

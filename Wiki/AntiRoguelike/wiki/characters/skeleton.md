@@ -32,6 +32,7 @@ art:
   pixellab_character_id: "663a1e6c-1d2e-4e0e-9571-7658babeff47"
   asset_paths:
     - "Game/anti-roguelike/art/characters/skeleton/"
+  parts: {}
 sources: [raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
 last_reviewed: 2026-12-07
 ---

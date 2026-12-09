@@ -16,9 +16,9 @@ dependencies:
   - "[[art-style]]"
   - "[[inventory-and-equipment]]"
 parameters: {}
-godot_notes: "Layer body and gear sprites, then outline and light the composite; see Implementation notes."
+godot_notes: "Layer body and gear sprites, then outline and light the composite. Swappable parts for NPCs and enemies: CharacterLook + parts.json (built 2026-12-08); see Implementation notes."
 sources: [raw/notes/art-direction.md]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-08
 ---
 
 # Modular Characters
@@ -63,6 +63,18 @@ Findings:
 - In side views the far hand swings in and out of sight, so the torch jumps between in front of and behind the body. That's realistic but busy; a held-item pose could fix it.
 - A hand can be cut into pieces (e.g. by the satchel) or be tiny in a frame, and then gloves drop off for that frame. The script now joins skin pieces up to 2 px apart and accepts hands from 8 px (fixed 2026-11-27 for Seth's up-facing walk).
 - Hand finding uses skin colour below the neck, so it would also catch a bare chest (the boxers look). That needs another rule, e.g. drawing hands in reserved colours.
+
+### Swappable parts for NPCs and enemies (built 2026-12-08)
+Owner (chat, 2026-12-08): one pitch per kind of character (e.g. a warrior skeleton), with **parts that can vary** (pants, pauldrons...) so each one looks a little different but is still clearly that kind, without a page per variation.
+- **In a pitch:** under "What do they look like?", a **Base** (every one has it; it becomes `art.visual_description`), **Parts that can vary** (one line per slot, options split by `|`, first = default) and optionally **Never** ([character pitch template](../../templates/pitches/character-pitch.md)).
+- **On the wiki page:** `art.parts`, a map of slot to options, e.g. `{legs: ["bare bones", "ragged pants"], bone colour: ["off-white", "yellowed"]}`. The linter checks it. Parts are looks only: something that changes how a character fights is a different kind with its own page; a part that only adds a number says so in the page text.
+- **In Godot:** `art/characters/<id>/parts.json` lists the same slots and options. An option can be:
+  - nothing (the default look);
+  - a **layer**: its own `sprites.json` whose frames have the body's frame names (`idle_south`, `walk_east_2`, `attack_north_0`...), drawn over the body and following every frame. A frame it lacks falls back to its idle frame for that facing, so a part can start with 4 idle frames and get walk and attack frames later. `"behind": ["north"]` draws it behind the body for those facings (a shield on the back);
+  - a **tint**: the body is multiplied by a colour (bone colour, rust).
+- **Picking parts:** add a **CharacterLook** node as a child of the NPC (`scripts/player/character_look.gd`). The inspector shows a **Parts** group with a dropdown per slot, and the editor draws a preview of the character with the chosen parts. Each character's choice is saved in the scene, so it looks the same every loop ([[deterministic-world]]).
+- **Art for a part:** generated with Pixellab from the kind's `visual_description` plus the part (equipment layers per frame), stored in `art/characters/<id>/parts/<slot>-<option>/`, drafts until approved ([[art-style]]).
+- No kind has a parts list yet; the owner is adding them to the enemy pitches. Test: `tests/test_parts.gd` with placeholder pauldrons in `tests/fixtures/parts/` (not game art); screenshot `tests/capture_parts.gd`.
 
 ## Open questions
 - **Animation with layered gear:** does the approach above (frame-by-frame body, colour swaps, attachment points) work for us? It still needs testing with a real walk animation. How many animations does each character need, and how do creatures work? The note leaves this for discussion. See [[open-questions]].

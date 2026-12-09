@@ -30,6 +30,9 @@ art:
   visual_description: ""   # canonical Pixellab prompt; reuse verbatim for every generation
   pixellab_character_id: ""
   asset_paths: []          # e.g. Game/anti-roguelike/art/characters/<id>/idle_s.png
+  parts: {}                # swappable looks, slot: [options], first = default, e.g.
+                           # {legs: ["bare bones", "ragged pants"], bone colour: ["off-white", "yellowed"]}
+                           # Godot: art/characters/<id>/parts.json, picked per character with CharacterLook
 sources: []                # raw files, e.g. raw/character-pitches/<file>.md
 last_reviewed: ""          # YYYY-MM-DD
 ---

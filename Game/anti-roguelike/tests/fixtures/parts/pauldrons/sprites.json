@@ -1,0 +1,24 @@
+{
+ "strips": {
+  "idle_south": {
+   "frames": [
+    "idle_south.png"
+   ]
+  },
+  "idle_north": {
+   "frames": [
+    "idle_north.png"
+   ]
+  },
+  "idle_east": {
+   "frames": [
+    "idle_east.png"
+   ]
+  },
+  "idle_west": {
+   "frames": [
+    "idle_west.png"
+   ]
+  }
+ }
+}

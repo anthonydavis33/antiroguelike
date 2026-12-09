@@ -31,6 +31,7 @@ art:
   visual_description: ""
   pixellab_character_id: ""
   asset_paths: []
+  parts: {}
 sources: [raw/character-pitches/Enemies/Pitch-Basic-Skeleton.md]
 last_reviewed: 2026-12-07
 ---

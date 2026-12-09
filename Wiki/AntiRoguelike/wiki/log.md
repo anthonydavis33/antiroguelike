@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-08 — ingest — Swappable parts in pitches and in Godot
+- **Base commit:** 72c8c8e
+- **Raw sources:** chat 2026-12-08 (one pitch per kind with parts that vary, e.g. pants or pauldrons on warrior skeletons; update the pitch template; add the game side)
+- **Pages created:** none
+- **Pages updated:** [[modular-characters]], [[skeleton]], [[skeleton-archer]], [[skeleton-mage]], [[cinder-demon]], [[hollow-stalker]], [[magma-brute]], [[arcane-wraith]] (empty `art.parts`), [[index]]; templates `character.md`, `pitches/character-pitch.md`, example page (schema change: optional `art.parts`, checked by the linter)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-12-07 — ingest — Skills not kept, free rereads, conditions from use, UI started
 - **Base commit:** 6fb5293
 - **Raw sources:** chat 2026-12-07 (skills aren't kept, only where they're learned; rereading a known book, scroll or conversation is free, and the UI must say so; the journal is free; conditions come from what you use; a new stealth creature later; the owner writes the archer and mage pitches; start the UI)

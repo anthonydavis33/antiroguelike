@@ -28,6 +28,7 @@ art:
   pixellab_character_id: "341c7cbb-60ae-4680-bb84-79bfede31ab9"
   asset_paths:
     - "Game/anti-roguelike/art/characters/arcane-wraith/"
+  parts: {}
 sources: [raw/notes/art-direction.md]
 last_reviewed: 2026-11-30
 ---

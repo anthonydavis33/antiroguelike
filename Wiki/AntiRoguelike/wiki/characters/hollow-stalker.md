@@ -28,6 +28,7 @@ art:
   pixellab_character_id: "6fd68188-910e-416f-958f-358e038b0ac9"
   asset_paths:
     - "Game/anti-roguelike/art/characters/hollow-stalker/"
+  parts: {}
 sources: [raw/notes/art-direction.md]
 last_reviewed: 2026-11-30
 ---

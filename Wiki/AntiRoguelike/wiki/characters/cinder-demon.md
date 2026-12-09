@@ -28,6 +28,7 @@ art:
   pixellab_character_id: "a956a162-6b14-47bc-baad-97208a7d26a7"
   asset_paths:
     - "Game/anti-roguelike/art/characters/cinder-demon/"
+  parts: {}
 sources: [raw/notes/art-direction.md]
 last_reviewed: 2026-11-30
 ---

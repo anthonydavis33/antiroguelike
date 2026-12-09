@@ -15,6 +15,18 @@ _Home town or location, faction, family or crew._
 ## What do they look like?
 _Build, clothing, colors, a signature item or feature. This becomes the art prompt, so be concrete._
 
+**Base** (what every one of them has; this becomes the art prompt):
+
+
+**Parts that can vary** (optional; one line per slot, options split by `|`, the first is the default. Each one placed in the game gets its own mix, picked by hand, so it looks the same every loop):
+- Legs: bare bones | ragged pants | rusted greaves
+- Shoulders: none | one pauldron | both pauldrons
+- Bone colour: off-white | yellowed | grey
+
+**Never** (optional; what would make it a different kind):
+
+_Parts are for looks only. If a part changes how it fights (a bow instead of a sword), it's a different kind with its own pitch. If a part only adds a number (a pauldron gives +1 defence), say so next to it._
+
 
 ## Personality and voice
 _How they act and talk. A sample line or two of dialogue helps a lot._

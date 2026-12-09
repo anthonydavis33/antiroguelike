@@ -28,6 +28,7 @@ art:
   pixellab_character_id: "6b97100e-c2cf-4acb-98d2-91e8dc1da4f6"
   asset_paths:
     - "Game/anti-roguelike/art/characters/magma-brute/"
+  parts: {}
 sources: [raw/notes/art-direction.md]
 last_reviewed: 2026-11-30
 ---

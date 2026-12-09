@@ -76,6 +76,10 @@ ART_SCHEMA = {
     "faction": {"visual_identity": S, "asset_paths": L},
     "location": {"tileset_description": S, "pixellab_tileset_id": S, "asset_paths": L},
 }
+# Optional art fields, checked only when present.
+ART_OPTIONAL = {
+    "character": {"parts": M},
+}
 # Fields whose non-empty values should be [[links]] (warning if not).
 LINK_FIELDS = {
     "faction", "home_location", "leader", "headquarters", "region",
@@ -474,6 +478,14 @@ def lint_page(rep, path: Path, ptype: str, fm) -> None:
     art_schema = ART_SCHEMA.get(ptype)
     if art_schema and isinstance(fm.get("art"), dict):
         check_fields(rep, path, fm["art"], art_schema, prefix="art.")
+        for field, kind in ART_OPTIONAL.get(ptype, {}).items():
+            if field in fm["art"] and not kind_ok(fm["art"][field], kind):
+                rep.error(path, f"field 'art.{field}' should be a {kind}, got {type(fm['art'][field]).__name__}")
+        parts = fm["art"].get("parts")
+        if isinstance(parts, dict):
+            for slot, opts in parts.items():
+                if not isinstance(opts, list) or not opts:
+                    rep.error(path, f"art.parts.{slot} should be a non-empty list of options (first = default)")
 
     if ptype == "character" and isinstance(fm.get("relationships"), list):
         for n, rel in enumerate(fm["relationships"], 1):

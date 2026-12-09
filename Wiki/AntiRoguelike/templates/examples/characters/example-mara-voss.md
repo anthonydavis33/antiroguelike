@@ -33,6 +33,9 @@ art:
   visual_description: "EXAMPLE: 64x64 top-down pixel art, lean woman in a weathered teal coat, brass compass at hip, short black hair, muted coastal palette"
   pixellab_character_id: ""
   asset_paths: []
+  parts:
+    coat: ["grey wool", "patched red"]
+    hat: ["none", "tricorn"]
 sources:
   - raw/character-pitches/example.md
 last_reviewed: 2026-11-26

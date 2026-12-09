@@ -34,7 +34,7 @@ See also: [[log]] · [[open-questions]] · [[post-mvp]]
 - [[ui]] — Every screen and HUD piece, shared rules (say what costs steps; reading is free), and the plan for a real look.
 - [[art-style]] — Style guide: Witchbrook-like proportions, Eastward-like lighting; 64x64, 4 directions; Pixellab prompt prefix.
 - [[dusk-lighting]] — Normal-mapped light that shifts toward dusk as steps run out.
-- [[modular-characters]] — Characters built from a body plus gear layers; NPC builder.
+- [[modular-characters]] — Characters built from a body plus gear layers; swappable parts per NPC (CharacterLook, parts.json).
 
 ## Locations
 - [[world-map]] — The overworld; walkable draft map with Stillbrook and the cave tile, 10 steps a tile.

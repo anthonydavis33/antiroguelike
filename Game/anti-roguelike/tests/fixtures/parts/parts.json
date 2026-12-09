@@ -1,0 +1,21 @@
+{
+ "_comment": "Test fixture for CharacterLook (tests/test_parts.gd): placeholder pauldrons drawn by script, not game art.",
+ "slots": {
+  "shoulders": {
+   "options": {
+    "none": {},
+    "pauldrons": {
+     "layer": "pauldrons/sprites.json"
+    }
+   }
+  },
+  "bone colour": {
+   "options": {
+    "off-white": {},
+    "yellowed": {
+     "tint": "#e9d9a6"
+    }
+   }
+  }
+ }
+}
