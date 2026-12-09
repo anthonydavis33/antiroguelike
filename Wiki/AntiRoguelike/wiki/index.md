@@ -10,7 +10,7 @@ See also: [[log]] · [[open-questions]] · [[post-mvp]]
 - [[hollow-stalker]] — Demon (draft): gaunt, long-limbed shadow demon with glowing eyes; hard to hit.
 - [[magma-brute]] — Demon (draft): hulking lava demon under a spiked rock mantle; tough, hits hard.
 - [[seth]] — Seth: fisherman from Stillbrook, the first playable main character; caught in the loop.
-- [[skeleton]] — Basic enemy; melee version first, for the cave; weak to bludgeoning.
+- [[skeleton]] — Warrior (melee) skeleton, in the cave: rusty two-handed sword, swappable legs, shoulders, head and bone colour; weak to bludgeoning.
 - [[skeleton-archer]] — Ranged skeleton (draft, not built): shoots from a distance, frail, weak to bludgeoning.
 - [[skeleton-mage]] — Magic skeleton (draft, not built): casts firebolt twice then must recover; weak to bludgeoning.
 - [[trina]] — 10-year-old girl who lost her dog; wanders Stillbrook; gives the lost dog quest.

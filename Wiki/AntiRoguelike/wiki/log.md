@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-08 — ingest — Warrior skeleton pitch
+- **Base commit:** 3449f77
+- **Raw sources:** raw/character-pitches/Enemies/Pitch-Warrior-Skeleton.md
+- **Pages created:** none
+- **Pages updated:** [[skeleton]] (new `visual_description` from Base, `art.parts` for legs, shoulders, head and bone colour, never capes, rusty two-handed sword, parts that drop with armour), [[index]], [[open-questions]]
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 1 (see [[open-questions]])
+
 ## 2026-12-08 — ingest — Design Editor: Characters and Items tabs
 - **Base commit:** ed4fecf
 - **Raw sources:** chat 2026-12-08 (a character creator and an item creator like the dialogue wizard, as tabs in the same app; make game design as easy as possible)

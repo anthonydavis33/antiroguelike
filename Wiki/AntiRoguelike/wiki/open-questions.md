@@ -102,6 +102,14 @@ No contradictions found so far. These are gaps that need a decision before the p
 - **Question:** how close reveals it, and what does sneaking cost Seth?
 - **Decision:** _pending_
 
+### Warrior skeleton parts and loot  (opened 2026-12-08)
+- **Pages:** [[skeleton]], [[inventory-and-equipment]], [[modular-characters]]
+- **Assumed:** the warrior skeleton pitch describes the existing melee skeleton in [[first-cave]], so it updated the [[skeleton]] page (the archer and mage keep their own pages). Say if it should be its own kind instead.
+- **Question:** pauldrons drop as armour, but Seth has no shoulders slot (head, chest, hands, legs, feet...). Add one, or count them as chest armour? Do "both pauldrons" drop as one item?
+- **Question:** the new look (bare bones, a rusty two-handed sword) replaces Claude's draft (tattered cloth). Regenerate the sprite and make the parts now? Should the two-handed sword change its damage, or drop?
+- **Source:** raw/character-pitches/Enemies/Pitch-Warrior-Skeleton.md
+- **Decision:** _pending_
+
 ### UI look  (opened 2026-12-07)
 - **Pages:** [[ui]], [[art-style]]
 - **Question:** the UI section of the art direction is empty. Which direction (wood and parchment, dark with gold, Seth's journal, other), and which pixel font?
