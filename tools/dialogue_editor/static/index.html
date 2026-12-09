@@ -2,35 +2,97 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dialogue Editor</title>
+<title>Design Editor</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="topbar">
-  <strong class="brand">Dialogue Editor</strong>
+<nav id="tabs">
+  <strong class="brand">Design Editor</strong>
+  <button data-tab="dialogue" class="active" title="Conversations (raw/dialogue-pitches)">💬 Dialogue</button>
+  <button data-tab="characters" title="Character pitches (raw/character-pitches)">🧍 Characters</button>
+  <button data-tab="items" title="The game's items (Game/anti-roguelike/data/items)">🗡️ Items</button>
+</nav>
+<section id="tab-dialogue" class="tab">
+<header id="topbar" class="topbar">
   <button id="folder-btn" title="Choose the folder your dialogue files are in">📁 <span id="folder-name"></span></button>
   <select id="file-select" title="Open a conversation"></select>
   <button id="new-btn" title="Start a new conversation">New</button>
   <button id="save-btn" class="primary" title="Save (Ctrl+S)">Save</button>
-  <span id="status"></span>
+  <span id="status" class="status"></span>
   <span class="spacer"></span>
   <label class="toggle"><input type="checkbox" id="preview-toggle" checked> Markdown</label>
 </header>
-<div id="layout">
-  <nav id="outline"></nav>
-  <main id="editor"><p class="empty">Open a conversation, or press <b>New</b>.</p></main>
-  <aside id="side">
-    <div id="warnings"></div>
-    <pre id="preview"></pre>
+<div id="layout" class="layout">
+  <nav id="outline" class="outline"></nav>
+  <main id="editor" class="editor"><p class="empty">Open a conversation, or press <b>New</b>.</p></main>
+  <aside id="side" class="side">
+    <div id="warnings" class="warnings"></div>
+    <pre id="preview" class="preview"></pre>
   </aside>
 </div>
+</section>
+
+<section id="tab-characters" class="tab" hidden>
+<header class="topbar">
+  <select id="c-file" title="Open a character pitch"></select>
+  <button id="c-new" title="Start a new character pitch">New</button>
+  <button id="c-save" class="primary" title="Save (Ctrl+S)">Save</button>
+  <span id="c-status" class="status"></span>
+  <span class="spacer"></span>
+  <label class="toggle"><input type="checkbox" id="c-preview-toggle" checked> Markdown</label>
+</header>
+<div id="c-layout" class="layout">
+  <nav id="c-outline" class="outline"></nav>
+  <main id="c-editor" class="editor"><p class="empty">Open a character, or press <b>New</b>.</p></main>
+  <aside class="side">
+    <div id="c-warnings" class="warnings"></div>
+    <pre id="c-preview" class="preview"></pre>
+  </aside>
+</div>
+</section>
+
+<section id="tab-items" class="tab" hidden>
+<header class="topbar">
+  <button id="i-new" title="Make a new item">New item</button>
+  <button id="i-copy" title="Make a new item starting from this one">Copy as new</button>
+  <button id="i-save" class="primary" title="Save (Ctrl+S)">Save</button>
+  <span id="i-status" class="status"></span>
+</header>
+<div id="i-layout" class="layout">
+  <nav id="i-list" class="outline item-list"></nav>
+  <main id="i-editor" class="editor"><p class="empty">Pick an item on the left, or press <b>New item</b>.</p></main>
+  <aside class="side">
+    <div id="i-card"></div>
+    <div id="i-warnings" class="warnings"></div>
+  </aside>
+</div>
+</section>
+
+<dialog id="c-new-dialog">
+  <form method="dialog" id="c-new-form">
+    <h3>New character</h3>
+    <label>Name <input id="c-new-name" placeholder="Warrior Skeleton" required></label>
+    <label>Folder <select id="c-new-folder"></select></label>
+    <label>File name <input id="c-new-file" required></label>
+    <menu><button value="ok" class="primary" style="order:2">Create</button><button value="cancel" formnovalidate>Cancel</button></menu>
+  </form>
+</dialog>
+<dialog id="i-new-dialog">
+  <form method="dialog" id="i-new-form">
+    <h3 id="i-new-title">New item</h3>
+    <label>Name <input id="i-new-name" placeholder="dented helmet" required></label>
+    <label>Id (the file name; loot and dialogue use it) <input id="i-new-id" required pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>
+    <p class="hint">The id can't be changed later, since other files point to it.</p>
+    <menu><button value="ok" class="primary" style="order:2">Create</button><button value="cancel" formnovalidate>Cancel</button></menu>
+  </form>
+</dialog>
 <dialog id="new-dialog">
   <form method="dialog" id="new-form">
     <h3>New conversation</h3>
     <label>Who speaks <input id="new-npc" list="dl-npc-ids" placeholder="trina" required></label>
     <label>About <input id="new-subject" placeholder="lost dog" required></label>
     <label>File name <input id="new-file" required></label>
-    <menu><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary">Create</button></menu>
+    <menu><button value="ok" class="primary" style="order:2">Create</button><button value="cancel" formnovalidate>Cancel</button></menu>
   </form>
 </dialog>
 <dialog id="folder-dialog">
@@ -41,10 +103,13 @@
     <p><button type="button" id="folder-browse">Browse…</button></p>
     <div id="folder-suggested"></div>
     <p class="hint" id="folder-error"></p>
-    <menu><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary" id="folder-ok">Use this folder</button></menu>
+    <menu><button value="ok" class="primary" style="order:2" id="folder-ok">Use this folder</button><button value="cancel" formnovalidate>Cancel</button></menu>
   </form>
 </dialog>
 <div id="datalists"></div>
 <script src="app.js"></script>
+<script src="characters.js"></script>
+<script src="items.js"></script>
+<script src="tabs.js"></script>
 </body>
 </html>

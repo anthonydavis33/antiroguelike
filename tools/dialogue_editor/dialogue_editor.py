@@ -1,4 +1,7 @@
-"""Dialogue Editor: a small local app for writing dialogue pitches.
+"""Design Editor: a small local app for writing dialogue, character pitches and items.
+
+Three tabs: Dialogue (raw/dialogue-pitches), Characters (raw/character-pitches) and
+Items (the game's data/items/*.tres).
 
 Run it from the repo root:
     python tools/dialogue_editor/dialogue_editor.py
@@ -12,6 +15,7 @@ Options:
     --vault PATH     the Obsidian vault (default: Wiki/AntiRoguelike next to this repo's tools/)
     --dialogue PATH  the folder of dialogue files (default: the one you last picked in the
                      editor, else <vault>/raw/dialogue or <vault>/raw/dialogue-pitches)
+    --game PATH      the Godot project whose items the Items tab edits (default: Game/anti-roguelike)
     --port N         port to use (default 8765; the next free one is used if it's taken)
     --no-browser     don't open the browser
 """
@@ -31,6 +35,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import dialogue_format as fmt  # noqa: E402
+import item_format  # noqa: E402
+import pitch_format  # noqa: E402
 import tags  # noqa: E402
 
 REPO = HERE.parent.parent
@@ -40,6 +46,8 @@ NAME_RE = re.compile(r'^[^/\\:*?"<>|.][^/\\:*?"<>|]*\.md$')
 CONFIG = {"vault": REPO / "Wiki" / "AntiRoguelike", "dialogue": None, "routes": REPO / "Game" / "anti-roguelike" / "data" / "routes"}
 # Your own choice of folder, remembered between runs. Not committed (each person's own).
 SETTINGS = HERE / "settings.local.json"
+GAME = REPO / "Game" / "anti-roguelike"
+ITEM_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
 def dialogue_dir() -> Path:
@@ -113,6 +121,99 @@ def load_template():
     t = CONFIG["vault"] / "templates" / "pitches" / "dialogue-pitch.md"
     if t.exists():
         fmt.load_template_prompts(_read(t))
+    c = CONFIG["vault"] / "templates" / "pitches" / "character-pitch.md"
+    if c.exists():
+        pitch_format.load_template(_read(c))
+
+
+# --- Characters tab: raw/character-pitches ------------------------------------------
+
+def char_dir() -> Path:
+    return CONFIG["vault"] / "raw" / "character-pitches"
+
+
+def char_path(rel: str):
+    """The pitch file at [rel] (e.g. "Enemies/Pitch-Warrior-Skeleton.md") inside the
+    character folder, or None if the path is unsafe."""
+    parts = rel.replace("\\", "/").split("/")
+    if not rel or not NAME_RE.match(parts[-1]) or any(not p or p.startswith(".") or not re.match(r'^[^/\\:*?"<>|]+$', p) for p in parts):
+        return None
+    p = (char_dir() / Path(*parts)).resolve()
+    return p if char_dir().resolve() in p.parents else None
+
+
+def char_files():
+    d = char_dir()
+    out = []
+    if d.exists():
+        for p in sorted(d.rglob("*.md")):
+            rel = p.relative_to(d).as_posix()
+            try:
+                name = pitch_format.parse(_read(p))["name"] or p.stem
+            except Exception:
+                name = p.stem
+            out.append({"path": rel, "name": name, "folder": p.parent.relative_to(d).as_posix() if p.parent != d else ""})
+    return out
+
+
+def char_catalog():
+    d = char_dir()
+    folders = sorted({""} | {p.relative_to(d).as_posix() for p in d.rglob("*") if p.is_dir()}) if d.exists() else [""]
+    return {"files": char_files(), "folders": folders, "dir": str(d), "template": pitch_format.template_info(),
+            "damage_types": damage_types(), "items": [i["id"] for i in item_list()]}
+
+
+# --- Items tab: the game's data/items/*.tres -----------------------------------------
+
+def item_fields():
+    return item_format.read_fields(_read(GAME / "scripts" / "items" / "item_data.gd"))
+
+
+def item_file(item_id: str) -> Path:
+    return GAME / "data" / "items" / (item_id + ".tres")
+
+
+def item_list():
+    fields, _ = item_fields()
+    out = []
+    for p in sorted((GAME / "data" / "items").glob("*.tres")):
+        try:
+            v = item_format.read_item(_read(p), fields)["values"]
+        except Exception:
+            v = {}
+        out.append({"id": p.stem, "name": v.get("display_name") or p.stem, "icon": v.get("icon") or "",
+                    "slot": v.get("slot") or "", "color": v.get("color")})
+    return out
+
+
+def _ids(folder: str, key: str):
+    found = set()
+    for p in (GAME / "data" / folder).glob("*.tres"):
+        found |= set(re.findall(r'^%s = &"([^"]+)"' % key, _read(p), re.M))
+    return sorted(found)
+
+
+def damage_types():
+    found = {"slashing", "piercing", "bludgeoning", "fire", "ice", "lightning"}
+    for folder in ("items", "combat", "spells"):
+        for key in ("damage_type", "shot_type"):
+            found |= set(_ids(folder, key))
+    return sorted(found)
+
+
+def item_catalog():
+    fields, slots = item_fields()
+    spells = sorted(p.stem for p in (GAME / "data" / "spells").glob("*.tres"))
+    images = sorted("res://" + p.relative_to(GAME).as_posix() for p in (GAME / "art" / "items").glob("*.png"))
+    chars = _pages("characters")
+    return {"items": item_list(), "fields": fields, "slots": slots, "spells": spells, "images": images,
+            "damage_types": damage_types(), "kinds": _ids("combat", "kind"),
+            "npcs": [c["id"] for c in chars], "places": [p["id"] for p in _pages("locations")]}
+
+
+def item_warnings(values):
+    spells = {p.stem for p in (GAME / "data" / "spells").glob("*.tres")}
+    return item_format.check(values, spells, GAME)
 
 
 def _frontmatter_name(p: Path) -> str:
@@ -263,12 +364,38 @@ class Handler(BaseHTTPRequestHandler):
             doc = fmt.parse(_read(p))
             return self._send(200, {"name": name, "doc": doc, "mtime": p.stat().st_mtime,
                                     "warnings": fmt.check(doc, file_index(), wiki_pages())})
+        if url.path == "/api/chars":
+            return self._send(200, char_catalog())
+        if url.path == "/api/char":
+            rel = (q.get("path") or [""])[0]
+            p = char_path(rel)
+            if not p or not p.exists():
+                return self._send(404, {"error": "No such pitch: %s" % rel})
+            doc = pitch_format.parse(_read(p))
+            return self._send(200, {"path": rel, "doc": doc, "mtime": p.stat().st_mtime,
+                                    "markdown": pitch_format.render(doc), "warnings": pitch_format.check(doc)})
+        if url.path == "/api/items":
+            return self._send(200, item_catalog())
+        if url.path == "/api/item":
+            item_id = (q.get("id") or [""])[0]
+            p = item_file(item_id)
+            if not ITEM_ID_RE.match(item_id) or not p.exists():
+                return self._send(404, {"error": "No such item: %s" % item_id})
+            fields, _ = item_fields()
+            it = item_format.read_item(_read(p), fields)
+            return self._send(200, {"id": item_id, **it, "mtime": p.stat().st_mtime, "warnings": item_warnings(it["values"])})
+        if url.path.startswith("/game/"):
+            # Item pictures, for the Items tab. Only .png files inside the game folder.
+            p = (GAME / url.path[len("/game/"):]).resolve()
+            if p.suffix.lower() != ".png" or GAME.resolve() not in p.parents or not p.exists():
+                return self._send(404, b"not found", "text/plain")
+            return self._send(200, p.read_bytes(), "image/png")
         # Static files
         rel = "index.html" if url.path in ("/", "") else url.path.lstrip("/")
         p = (STATIC / rel).resolve()
         if STATIC not in p.parents or not p.exists():
             return self._send(404, b"not found", "text/plain")
-        ctype = {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}.get(p.suffix, "application/octet-stream")
+        ctype = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}.get(p.suffix, "application/octet-stream")
         return self._send(200, p.read_bytes(), ctype + "; charset=utf-8")
 
     def do_POST(self):
@@ -318,16 +445,66 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:  # saving still worked
                 exported = "Saved, but the game export failed: %s" % e
             return self._send(200, {"name": name, "mtime": p.stat().st_mtime, "exported": exported})
+        if url.path == "/api/char/render":
+            doc = body.get("doc") or {}
+            return self._send(200, {"markdown": pitch_format.render(doc), "warnings": pitch_format.check(doc)})
+        if url.path == "/api/char/new":
+            return self._send(200, {"doc": pitch_format.new_doc(body.get("name") or "")})
+        if url.path == "/api/char/save":
+            rel = body.get("path", "")
+            p = char_path(rel)
+            if not p:
+                return self._send(400, {"error": "A file name ends in .md and has no special characters in it, e.g. Enemies/Pitch-Warrior-Skeleton.md"})
+            err = _changed_on_disk(p, body)
+            if err:
+                return self._send(409, err)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(pitch_format.render(body.get("doc") or {}))
+            return self._send(200, {"path": rel, "mtime": p.stat().st_mtime})
+        if url.path == "/api/item/check":
+            return self._send(200, {"warnings": item_warnings(body.get("values") or {})})
+        if url.path == "/api/item/save":
+            item_id = body.get("id", "")
+            if not ITEM_ID_RE.match(item_id):
+                return self._send(400, {"error": "An item id is lowercase words joined by dashes, e.g. dented-helmet. It's the file name, and what loot and dialogue use."})
+            p = item_file(item_id)
+            err = _changed_on_disk(p, body)
+            if err:
+                return self._send(409, err)
+            fields, _ = item_fields()
+            old = _read(p) if p.exists() else None
+            text = item_format.write_item(body.get("values") or {}, fields, old)
+            with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+            return self._send(200, {"id": item_id, "mtime": p.stat().st_mtime, "warnings": item_warnings(body.get("values") or {})})
         return self._send(404, {"error": "unknown"})
 
 
+def _changed_on_disk(p: Path, body):
+    """An error if saving would overwrite a file the editor didn't open, or one that
+    changed since it was opened (unless "force")."""
+    if not p.exists() or body.get("force"):
+        return None
+    known = body.get("mtime")
+    if known is None:
+        return {"error": "%s already exists. Open it instead, or pick another name." % p.name}
+    if abs(p.stat().st_mtime - float(known)) > 0.001:
+        return {"error": "%s changed on disk since you opened it (your partner, git, or another window). Save anyway to overwrite it, or reopen it to see the other version." % p.name, "conflict": True}
+    return None
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Dialogue Editor for Antiroguelike dialogue pitches.")
+    ap = argparse.ArgumentParser(description="Design Editor for Antiroguelike: dialogue, characters and items.")
     ap.add_argument("--vault", type=Path)
     ap.add_argument("--dialogue", type=Path)
+    ap.add_argument("--game", type=Path)
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
+    if a.game:
+        global GAME
+        GAME = a.game.resolve()
     if a.vault:
         CONFIG["vault"] = a.vault.resolve()
     load_template()
@@ -345,7 +522,7 @@ def main():
     if server is None:
         sys.exit("No free port found from %d." % a.port)
     url = "http://127.0.0.1:%d/" % server.server_address[1]
-    print("Dialogue Editor running at %s" % url)
+    print("Design Editor running at %s" % url)
     print("Dialogue files: %s" % dialogue_dir())
     print("Close this window (or press Ctrl+C) to stop it.")
     if not a.no_browser:

@@ -29,6 +29,8 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 const $ = (id) => document.getElementById(id);
+// Which tab is showing (tabs.js switches them).
+const activeTab = () => document.body.dataset.tab || "dialogue";
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : {
@@ -87,7 +89,7 @@ function updateStatus() {
   if (!S.doc) { st.textContent = ""; return; }
   st.textContent = (S.name || "(not saved yet)") + (S.dirty ? " • unsaved changes" : " • saved");
   st.className = S.dirty ? "dirty" : "";
-  document.title = (S.dirty ? "• " : "") + (S.doc.title || "Dialogue Editor");
+  if (activeTab() === "dialogue") document.title = (S.dirty ? "• " : "") + (S.doc.title || "Design Editor");
 }
 async function refreshPreview() {
   if (!S.doc) return;
@@ -726,7 +728,7 @@ $("new-btn").addEventListener("click", newConversation);
 $("preview-toggle").addEventListener("change", (e) => $("layout").classList.toggle("no-preview", !e.target.checked));
 for (const id of ["new-npc", "new-subject"]) $(id).addEventListener("input", () => { $("new-file").value = newFileName(); });
 $("folder-btn").addEventListener("click", chooseFolder);
-document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); } });
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "s" && activeTab() === "dialogue") { e.preventDefault(); save(); } });
 window.addEventListener("beforeunload", (e) => { if (S.dirty) { e.preventDefault(); e.returnValue = ""; } });
 loadCatalog().then(() => {
   const want = new URLSearchParams(location.search).get("open");

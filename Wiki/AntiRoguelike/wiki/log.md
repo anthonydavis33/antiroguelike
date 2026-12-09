@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-08 — ingest — Design Editor: Characters and Items tabs
+- **Base commit:** ed4fecf
+- **Raw sources:** chat 2026-12-08 (a character creator and an item creator like the dialogue wizard, as tabs in the same app; make game design as easy as possible)
+- **Pages created:** none
+- **Pages updated:** none (tooling only: `tools/dialogue_editor/` is now the Design Editor; Characters writes `raw/character-pitches/`, Items writes `Game/anti-roguelike/data/items/`)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0
+
 ## 2026-12-08 — ingest — Swappable parts in pitches and in Godot
 - **Base commit:** 72c8c8e
 - **Raw sources:** chat 2026-12-08 (one pitch per kind with parts that vary, e.g. pants or pauldrons on warrior skeletons; update the pitch template; add the game side)

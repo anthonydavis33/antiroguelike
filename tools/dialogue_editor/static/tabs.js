@@ -1,0 +1,17 @@
+// Switches between the Dialogue, Characters and Items tabs. The tab shows in the
+// address (#characters) so a reload stays on it.
+"use strict";
+
+function showTab(name) {
+  if (!["dialogue", "characters", "items"].includes(name)) name = "dialogue";
+  document.body.dataset.tab = name;
+  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("active", b.dataset.tab === name);
+  for (const s of document.querySelectorAll(".tab")) s.hidden = s.id !== "tab-" + name;
+  if (location.hash.slice(1) !== name) history.replaceState(null, "", name === "dialogue" ? location.pathname + location.search : "#" + name);
+  document.title = "Design Editor";
+  if (name === "characters") charactersShown();
+  else if (name === "items") itemsShown();
+  else updateStatus();
+}
+for (const b of document.querySelectorAll("#tabs button")) b.addEventListener("click", () => showTab(b.dataset.tab));
+showTab(location.hash.slice(1));

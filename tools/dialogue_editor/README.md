@@ -1,19 +1,25 @@
-# Dialogue Editor
+# Design Editor (dialogue, characters, items)
 
-A small app for writing dialogue pitches without typing the markdown by hand. It opens in your web browser, but runs only on your own computer, and it reads and writes the same markdown files as before, in your dialogue folder (by default `Wiki/AntiRoguelike/raw/dialogue-pitches/`). Files made in the editor and files written by hand (or in Obsidian) are interchangeable.
+A small app for game design without typing markdown or Godot files by hand. It opens in your web browser but runs only on your own computer. Three tabs:
+
+- **💬 Dialogue:** conversations, written to your dialogue folder (by default `Wiki/AntiRoguelike/raw/dialogue-pitches/`).
+- **🧍 Characters:** character pitches, written to `Wiki/AntiRoguelike/raw/character-pitches/` (see [Characters](#characters)).
+- **🗡️ Items:** the game's items, written straight to `Game/anti-roguelike/data/items/` (see [Items](#items)).
+
+Files made in the editor and files written by hand (or in Obsidian) are interchangeable.
 
 ## Start it
 
-- **Windows:** double-click `Dialogue Editor.bat` in this folder.
+- **Windows:** double-click `Design Editor.bat` in this folder (`Dialogue Editor.bat` still works too).
 - **Anywhere:** from the repo root, run `python tools/dialogue_editor/dialogue_editor.py`.
 
-Your browser opens at `http://127.0.0.1:8765`. Keep the black window open while you work; close it to stop the editor. Needs Python 3.9 or newer, nothing else.
+Your browser opens at `http://127.0.0.1:8765`. Keep the black window open while you work; close it to stop the editor. Needs Python 3.9 or newer, nothing else. Each tab has its own **Save** (or Ctrl+S on the tab you're looking at), and warns you before throwing away unsaved changes.
 
-**Which folder:** the 📁 button at the top left shows the folder it's using and how many conversations are in it. Click it to pick another: paste a path, use **Browse…** (a folder picker opens, sometimes behind the browser), or pick one of the project's folders it lists. The editor remembers your choice on your computer only (`settings.local.json`, not committed), so you and your partner can each use your own. Without a choice it uses `raw/dialogue-pitches/` or `raw/dialogue/`, whichever exists. Any `.md` file name works; new files are named `<npc>-<subject>-dialogue.md` unless you change the name.
+**Which dialogue folder:** on the Dialogue tab, the 📁 button at the top left shows the folder it's using and how many conversations are in it. Click it to pick another: paste a path, use **Browse…** (a folder picker opens, sometimes behind the browser), or pick one of the project's folders it lists. The editor remembers your choice on your computer only (`settings.local.json`, not committed), so you and your partner can each use your own. Without a choice it uses `raw/dialogue-pitches/` or `raw/dialogue/`, whichever exists. Any `.md` file name works; new files are named `<npc>-<subject>-dialogue.md` unless you change the name.
 
 **Into the game:** every save also updates the game's copy of all conversations (`Game/anti-roguelike/data/dialogue/dialogue.json`); the status bar says "Sent N conversations to the game". After editing a dialogue file by hand (in Obsidian), run `python tools/dialogue_editor/export_dialogue.py` instead. In the game, press **E** next to someone to talk. The first speaker of a conversation's first line is the character who has it.
 
-## Using it
+## Dialogue
 
 | To | Do |
 |---|---|
@@ -43,10 +49,39 @@ The right side shows the markdown that will be saved, and a list of problems: ch
 - If your partner (or git) changed a file after you opened it, Save warns you instead of overwriting their work.
 - Anything the editor doesn't recognise in a hand-written file is kept as written and shown as a note or as "Write it myself…".
 
+## Characters
+
+A form for the character pitch template (`templates/pitches/character-pitch.md`): one box per section, with the template's hint above it.
+
+| To | Do |
+|---|---|
+| Open a pitch | Pick it from the list (grouped by folder, e.g. *Enemies*). |
+| Start a new one | **New**, then the name and folder. The file is named `Pitch-<Name>.md`. |
+| Describe the look | **Base** is what every one of them has (the art prompt). **Never** is what would make it a different kind. |
+| Add parts that vary | **+ part**, name the slot (Legs, Head, Bone colour...), then fill in the options. The first option is the **default**; ★ makes another one the default. Each option has a **note** for things like "drops, +1 armour". |
+| Give rough numbers | The **Numbers** box under Combat: HP, attack, damage, defence, dodge, what it sees, weak to, immune to, drops. Leave blank what you don't know. |
+
+Saving writes plain markdown (the right side shows it), e.g. `**Base:** ...`, `- Legs: bare bones | ragged pants (drops, +0 armour)` and `- HP: 10`. Text the editor doesn't recognise stays in the section's text box, so nothing in a hand-written pitch is lost. Sections a file doesn't have show faded ("not in the file yet") and are only added if you write in them.
+
+A pitch isn't in the game by itself: ask Claude to ingest it, and it becomes a wiki page (and, for enemies, combat numbers, parts and art).
+
+## Items
+
+Edits the game's own item files (`Game/anti-roguelike/data/items/<id>.tres`), so a saved item is in the game the next time it runs. The list on the left shows each item's icon and slot; the right side shows the item as the inventory would (its one-line summary and description) and any problems.
+
+| To | Do |
+|---|---|
+| Change an item | Click it on the left, edit, **Save**. |
+| Make a new one | **New item** and a name; the id (file name) is made from it. **Copy as new** starts from the open item. The id can't be changed later, since loot, item spots and dialogue (`gives dented-helmet`) point to it. |
+| Pick its picture | **Icon** lists the pictures in `art/items/`. With none, the game draws a coloured square with the item's first letter. |
+| Make it teach something | Under **Use**, **+ something it teaches**: a creature's weakness or numbers, someone's path, a place, or a note. Kept forever in the codex. |
+
+The form is built from the item script itself (`scripts/items/item_data.gd`): each field there is a box here, with its comment as help and its group as a section. A section opens when it fits the slot (Weapon for main hand, Use for things you don't wear) or already has something in it. Saving keeps everything else in the file as it was. New pictures need Godot to import them once (open the project in the editor).
+
 ## For Claude and anyone changing the tags
 
 - `tags.py` is the list of tags, options and their help text. It mirrors `Wiki/AntiRoguelike/templates/pitches/dialogue-tags.md`: when a tag is added there, add it here too.
-- `dialogue_format.py` reads and writes the files; `dialogue_editor.py` is the local server; `static/` is the page.
-- Tests: `python tools/dialogue_editor/test_dialogue_format.py`.
-- Options: `--dialogue PATH` edits another folder (e.g. for testing), `--port N`, `--no-browser`.
+- `dialogue_format.py` reads and writes dialogue files, `pitch_format.py` character pitches, `item_format.py` item `.tres` files; `dialogue_editor.py` is the local server; `static/` is the page (`app.js` dialogue, `characters.js`, `items.js`, `tabs.js`).
+- Tests: `python tools/dialogue_editor/test_dialogue_format.py` and `python tools/dialogue_editor/test_design_formats.py` (the second also checks that every real item and pitch comes back unchanged when saved untouched).
+- Options: `--dialogue PATH` edits another folder, `--vault PATH` another wiki, `--game PATH` another Godot project's items (e.g. copies, for testing), `--port N`, `--no-browser`.
 - A standalone `.exe` (no Python needed) can be built later with PyInstaller.
