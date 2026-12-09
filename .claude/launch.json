@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "design-editor-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["tools/dialogue_editor/dialogue_editor.py", "--no-browser", "--port", "8799",
+        "--vault", "C:/Users/antho/AppData/Local/Temp/claude/dca3522c38183224/90cab629-b35f-4100-898f-5e9e546d7bed/scratchpad/edtest/vault",
+        "--game", "C:/Users/antho/AppData/Local/Temp/claude/dca3522c38183224/90cab629-b35f-4100-898f-5e9e546d7bed/scratchpad/edtest/game"],
+      "port": 8799
+    }
+  ]
+}
