@@ -30,6 +30,18 @@ OUT = GAME / "data" / "dialogue" / "dialogue.json"
 PLACEHOLDERS = GAME / "data" / "dialogue" / "placeholders"
 
 
+def use_folders(vault=None, game=None):
+    """Read the pitches from another vault and write another game's dialogue.json
+    (the Design Editor's --vault and --game)."""
+    global VAULT, GAME, OUT, PLACEHOLDERS
+    if vault:
+        VAULT = Path(vault)
+    if game:
+        GAME = Path(game)
+        OUT = GAME / "data" / "dialogue" / "dialogue.json"
+        PLACEHOLDERS = GAME / "data" / "dialogue" / "placeholders"
+
+
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", str(s).lower().replace("'", "")).strip("-")
 
@@ -230,7 +242,8 @@ class Exporter:
             "characters": {npc_id(cid): c["name"] for cid, c in self.chars.items()},
         }
         OUT.parent.mkdir(parents=True, exist_ok=True)
-        OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        with open(OUT, "w", encoding="utf-8", newline="\n") as fh:  # LF on every computer
+            fh.write(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
         return data, self.warnings
 
 

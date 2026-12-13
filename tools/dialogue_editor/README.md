@@ -1,10 +1,11 @@
-# Design Editor (dialogue, characters, items)
+# Design Editor (dialogue, characters, items, timeline)
 
-A small app for game design without typing markdown or Godot files by hand. It opens in your web browser but runs only on your own computer. Three tabs:
+A small app for game design without typing markdown or Godot files by hand. It opens in your web browser but runs only on your own computer. Four tabs:
 
 - **💬 Dialogue:** conversations, written to your dialogue folder (by default `Wiki/AntiRoguelike/raw/dialogue-pitches/`).
 - **🧍 Characters:** character pitches, written to `Wiki/AntiRoguelike/raw/character-pitches/` (see [Characters](#characters)).
 - **🗡️ Items:** the game's items, written straight to `Game/anti-roguelike/data/items/` (see [Items](#items)).
+- **🕒 Timeline:** every route, conversation and quest on the steps of the day; drag them to change when things happen (see [Timeline](#timeline)).
 
 Files made in the editor and files written by hand (or in Obsidian) are interchangeable.
 
@@ -78,10 +79,34 @@ Edits the game's own item files (`Game/anti-roguelike/data/items/<id>.tres`), so
 
 The form is built from the item script itself (`scripts/items/item_data.gd`): each field there is a box here, with its comment as help and its group as a section. A section opens when it fits the slot (Weapon for main hand, Use for things you don't wear) or already has something in it. Saving keeps everything else in the file as it was. New pictures need Godot to import them once (open the project in the editor).
 
+## Timeline
+
+One picture of the whole day, so you can see who is where and what can happen at each step. Nothing new to fill in: it's read from the files that already exist.
+
+- **Across:** the steps of the day, up to the catastrophe (red line) and on to when the demons reach each area and overrun it (shaded red).
+- **Down:** grouped by area. Each person has their **route** (from the Route Editor's files in `Game/anti-roguelike/data/routes/`: blue blocks are where they wait, dotted lines where they walk, ⚑ the notes on the route) and their **conversations** (green bars over their step window; a dashed bar spanning the day can happen any time). Thin purple strips under a bar are lines with their own step window.
+- **Quests** at the bottom: each beat (▶ starts, ◆ stage, … needs, ■ ends) sits on the conversation that makes it happen, so you can see if the order works. ⚠ marks a beat that ends before the one above it can start.
+- **Point at any step:** the side panel says where everyone is at that step, which conversations can happen, and where the demons are.
+
+| To | Do |
+|---|---|
+| Move when a conversation can happen | Drag its bar. Drag an end to make the window longer or shorter. |
+| Give an any-time conversation a time | Drag an end of its dashed bar. |
+| Type exact steps, or make it any time again | Click the bar; use the boxes and **Set** or **Any time** on the right. |
+| Make someone wait longer or shorter | Drag the right edge of a blue wait block. The rest of their route moves along with it. |
+| Move a note on a route | Drag the ⚑. |
+| Undo | **↶ Undo** or Ctrl+Z (the last 50 changes made on this tab while the editor is open). |
+| Zoom | **+** / **−**, **Whole day**, or Ctrl+scroll. |
+| See your partner's or Godot's changes | **⟳ Reload**. If a file changed since the timeline loaded, a drag is refused and the timeline reloads, so nothing is overwritten. |
+
+What a drag writes: a `step from–to` requirement in the pitch's "Requirements to start it" (or on the line), as a small change that leaves the rest of the file as it was; the game's dialogue is re-exported straight away. On a route, cells are added or removed at that wait (and later notes and turns shift with them). Placeholder conversations (written by Claude, in `Game/anti-roguelike/data/dialogue/placeholders/`) can be moved too, but are better replaced by real pitches.
+
+Not shown yet: Seth himself (he goes wherever the player goes), and how long it takes to walk between areas.
+
 ## For Claude and anyone changing the tags
 
 - `tags.py` is the list of tags, options and their help text. It mirrors `Wiki/AntiRoguelike/templates/pitches/dialogue-tags.md`: when a tag is added there, add it here too.
-- `dialogue_format.py` reads and writes dialogue files, `pitch_format.py` character pitches, `item_format.py` item `.tres` files; `dialogue_editor.py` is the local server; `static/` is the page (`app.js` dialogue, `characters.js`, `items.js`, `tabs.js`).
-- Tests: `python tools/dialogue_editor/test_dialogue_format.py` and `python tools/dialogue_editor/test_design_formats.py` (the second also checks that every real item and pitch comes back unchanged when saved untouched).
+- `dialogue_format.py` reads and writes dialogue files, `pitch_format.py` character pitches, `item_format.py` item `.tres` files; `timeline.py` gathers the timeline and makes its edits; `dialogue_editor.py` is the local server; `static/` is the page (`app.js` dialogue, `characters.js`, `items.js`, `timeline.js`, `tabs.js`).
+- Tests: `python tools/dialogue_editor/test_dialogue_format.py`, `python tools/dialogue_editor/test_design_formats.py` (also checks that every real item and pitch comes back unchanged when saved untouched) and `python tools/dialogue_editor/test_timeline.py` (the timeline's reading and edits, including a round trip on every real pitch and route).
 - Options: `--dialogue PATH` edits another folder, `--vault PATH` another wiki, `--game PATH` another Godot project's items (e.g. copies, for testing), `--port N`, `--no-browser`.
 - A standalone `.exe` (no Python needed) can be built later with PyInstaller.

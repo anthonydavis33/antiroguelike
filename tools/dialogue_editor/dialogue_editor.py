@@ -1,7 +1,8 @@
 """Design Editor: a small local app for writing dialogue, character pitches and items.
 
-Three tabs: Dialogue (raw/dialogue-pitches), Characters (raw/character-pitches) and
-Items (the game's data/items/*.tres).
+Four tabs: Dialogue (raw/dialogue-pitches), Characters (raw/character-pitches),
+Items (the game's data/items/*.tres) and Timeline (every route, conversation and
+quest on the steps of the day; dragging there edits the pitches and route files).
 
 Run it from the repo root:
     python tools/dialogue_editor/dialogue_editor.py
@@ -38,6 +39,7 @@ import dialogue_format as fmt  # noqa: E402
 import item_format  # noqa: E402
 import pitch_format  # noqa: E402
 import tags  # noqa: E402
+import timeline  # noqa: E402
 
 REPO = HERE.parent.parent
 STATIC = HERE / "static"
@@ -318,6 +320,124 @@ def game_places():
     return out
 
 
+# --- Timeline ----------------------------------------------------------------------
+
+# Edits made on the timeline, newest last: {"path", "before", "after", "what"}.
+TIMELINE_UNDO = []
+
+
+def placeholder_dir() -> Path:
+    return GAME / "data" / "dialogue" / "placeholders"
+
+
+def routes_dir() -> Path:
+    return GAME / "data" / "routes"
+
+
+def _exporter_module():
+    """export_dialogue, reading and writing the folders this editor uses."""
+    import export_dialogue
+    export_dialogue.use_folders(CONFIG["vault"], GAME)
+    return export_dialogue
+
+
+def timeline_data():
+    export_dialogue = _exporter_module()
+    ex = export_dialogue.Exporter()
+    sources = [(p, False) for p in dialogue_files()]
+    if placeholder_dir().exists():
+        sources += [(p, True) for p in sorted(placeholder_dir().glob("*.md"))]
+    chars = {export_dialogue.npc_id(c["id"]): c["name"] for c in _pages("characters")}
+    quests = {}
+    for p in sorted((CONFIG["vault"] / "wiki" / "quests").glob("*.md")):
+        m = re.search(r'^step_estimate:\s*"?([^"\n]*)"?\s*$', _read(p), re.M)
+        quests[p.stem] = {"name": _frontmatter_name(p) or p.stem, "step_estimate": m.group(1) if m else ""}
+    data = timeline.build(GAME, sources, lambda n: ex.speaker(n)["npc"], chars, quests)
+    data["undo"] = TIMELINE_UNDO[-1]["what"] if TIMELINE_UNDO else ""
+    return data
+
+
+def _timeline_file(path: str, folders):
+    """A file the timeline may change: inside one of [param folders], or None."""
+    try:
+        p = Path(path).resolve()
+    except (OSError, ValueError):
+        return None
+    if not p.exists() or not any(f.resolve() in p.parents for f in folders if f.exists()):
+        return None
+    return p
+
+
+def timeline_edit(body):
+    """Apply one drag from the timeline. Returns (http code, reply)."""
+    kind = body.get("kind")
+    if kind == "window":
+        p = _timeline_file(body.get("path", ""), [dialogue_dir(), placeholder_dir()])
+        if p is None or p.suffix != ".md":
+            return 400, {"error": "That conversation file isn't in the dialogue folder."}
+    elif kind in ("wait", "note"):
+        p = _timeline_file(str(routes_dir() / body.get("file", "")), [routes_dir()])
+        if p is None or p.suffix != ".tres":
+            return 400, {"error": "No such route file: %s" % body.get("file", "")}
+    else:
+        return 400, {"error": "Unknown change."}
+    if _changed_on_disk(p, {"mtime": body.get("mtime")}):
+        return 409, {"error": "%s changed on disk since the timeline was loaded (your partner, git, Godot or another tab). "
+                              "The timeline now shows the new version; make your change again." % p.name,
+                     "conflict": True, "timeline": timeline_data()}
+    before = _read(p)
+    try:
+        if kind == "window":
+            w = body.get("window")
+            after = timeline.set_window(before, body.get("line", ""), w)
+            what = "%s%s: %s" % (p.stem, " / " + body["line"] if body.get("line") else "",
+                                  "steps %d–%d" % tuple(w) if w else "any time")
+        elif kind == "wait":
+            after = timeline.set_wait(before, int(body["index"]), int(body["delta"]))
+            what = "%s: wait %+d steps" % (p.stem, int(body["delta"]))
+        else:
+            route = timeline.parse_route(before)
+            new_index = timeline.route_index_for_step(route, int(body["step"]))
+            after = timeline.move_note(before, int(body["index"]), new_index)
+            what = "%s: note moved to route step %d" % (p.stem, new_index)
+    except (ValueError, KeyError, TypeError) as e:
+        return 400, {"error": str(e)}
+    if after == before:
+        return 200, {"timeline": timeline_data(), "message": "Nothing changed."}
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(after)
+    TIMELINE_UNDO.append({"path": p, "before": before, "after": after, "what": what})
+    del TIMELINE_UNDO[:-50]
+    msg = "Saved: " + what + "." + _export_note(p)
+    return 200, {"timeline": timeline_data(), "message": msg}
+
+
+def timeline_undo():
+    if not TIMELINE_UNDO:
+        return 400, {"error": "Nothing to undo."}
+    last = TIMELINE_UNDO[-1]
+    p = last["path"]
+    if not p.exists() or _read(p) != last["after"]:
+        TIMELINE_UNDO.clear()
+        return 409, {"error": "%s changed since then (another tab, your partner or git), so it can't be undone here." % p.name,
+                     "timeline": timeline_data()}
+    TIMELINE_UNDO.pop()
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(last["before"])
+    return 200, {"timeline": timeline_data(), "message": "Undone: " + last["what"] + "." + _export_note(p)}
+
+
+def _export_note(p: Path) -> str:
+    """Re-export the game's dialogue after a conversation changed."""
+    if p.suffix != ".md":
+        return ""
+    try:
+        _exporter_module().export()
+        return " Sent to the game."
+    except Exception as e:  # the edit itself worked
+        return " (The game export failed: %s)" % e
+
+
 def file_index():
     return {f: set(info["lines"].keys()) for f, info in build_index()["files"].items()}
 
@@ -376,6 +496,8 @@ class Handler(BaseHTTPRequestHandler):
                                     "markdown": pitch_format.render(doc), "warnings": pitch_format.check(doc)})
         if url.path == "/api/items":
             return self._send(200, item_catalog())
+        if url.path == "/api/timeline":
+            return self._send(200, timeline_data())
         if url.path == "/api/item":
             item_id = (q.get("id") or [""])[0]
             p = item_file(item_id)
@@ -439,8 +561,7 @@ class Handler(BaseHTTPRequestHandler):
             # Keep the game's copy (data/dialogue/dialogue.json) up to date.
             exported = ""
             try:
-                import export_dialogue
-                data, _ = export_dialogue.export()
+                data, _ = _exporter_module().export()
                 exported = "Sent %d conversations to the game." % len(data["conversations"])
             except Exception as e:  # saving still worked
                 exported = "Saved, but the game export failed: %s" % e
@@ -462,6 +583,10 @@ class Handler(BaseHTTPRequestHandler):
             with open(p, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(pitch_format.render(body.get("doc") or {}))
             return self._send(200, {"path": rel, "mtime": p.stat().st_mtime})
+        if url.path == "/api/timeline/edit":
+            return self._send(*timeline_edit(body))
+        if url.path == "/api/timeline/undo":
+            return self._send(*timeline_undo())
         if url.path == "/api/item/check":
             return self._send(200, {"warnings": item_warnings(body.get("values") or {})})
         if url.path == "/api/item/save":
