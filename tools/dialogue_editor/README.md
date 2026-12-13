@@ -1,10 +1,12 @@
-# Design Editor (dialogue, characters, items, timeline)
+# Design Editor (dialogue, characters, items, locations, events, timeline)
 
-A small app for game design without typing markdown or Godot files by hand. It opens in your web browser but runs only on your own computer. Four tabs:
+A small app for game design without typing markdown or Godot files by hand. It opens in your web browser but runs only on your own computer. Six tabs:
 
 - **💬 Dialogue:** conversations, written to your dialogue folder (by default `Wiki/AntiRoguelike/raw/dialogue-pitches/`).
 - **🧍 Characters:** character pitches, written to `Wiki/AntiRoguelike/raw/character-pitches/` (see [Characters](#characters)).
 - **🗡️ Items:** the game's items, written straight to `Game/anti-roguelike/data/items/` (see [Items](#items)).
+- **📍 Locations:** who is in each place (and when), and a click from a person to their conversations (see [Locations](#locations)).
+- **⚡ Events:** world events, things that happen at a set step every loop, written to `Wiki/AntiRoguelike/raw/event-pitches/` (see [Events](#events)).
 - **🕒 Timeline:** every route, conversation and quest on the steps of the day; drag them to change when things happen (see [Timeline](#timeline)).
 
 Files made in the editor and files written by hand (or in Obsidian) are interchangeable.
@@ -79,6 +81,25 @@ Edits the game's own item files (`Game/anti-roguelike/data/items/<id>.tres`), so
 
 The form is built from the item script itself (`scripts/items/item_data.gd`): each field there is a box here, with its comment as help and its group as a section. A section opens when it fits the slot (Weapon for main hand, Use for things you don't wear) or already has something in it. Saving keeps everything else in the file as it was. New pictures need Godot to import them once (open the project in the editor).
 
+## Locations
+
+For finding people, and getting to their conversations fast. Nothing to fill in: it's read from the route files, the wiki and the dialogue.
+
+- **Left:** every place (wiki location pages and Godot areas) with how many people are there.
+- **Middle:** the people in the place, with their picture, role and what they're doing. **Step** (the slider or box) shows who is there at that step, and what they're doing then; people who are there at other times are greyed out. **Whole day** shows everyone. World events in the place (⚡) and when the demons arrive are at the top.
+- **Click a person:** the right side lists where they are, and all their conversations with when they can happen. **Click a conversation** to open it in the Dialogue tab. **Open their character pitch** goes to the Characters tab.
+- **Can't remember where a line is?** Type in the search box: it finds people by name, and by the titles of their conversations, in every place.
+
+Where someone is comes from, strongest first: their **route file** (all day in that area), their wiki page's **`schedule`** (`- step: 40` / `location: "[[the-cave]]"` entries: here from step 40 to the next entry, which is how someone travels from town to town), or only their **`home_location`** ("lives here, no route yet").
+
+## Events
+
+World events are things that happen at a set step every loop, whatever the player does (bandits take the town at step 3000). Each is a pitch in `raw/event-pitches/`; Claude turns it into a wiki page under `wiki/events/`.
+
+- **New**, a name, then the **Step**, **Where** (a wiki location) and the sections (what happens, what changes afterwards, what the player loses, whether it can be stopped, how the player finds out). **Save** (Ctrl+S).
+- **Conversations tied to it** lists every conversation that says `before event [[this]]` or `after event [[this]]`; click one to open it.
+- Changing the step here also changes its wiki page's `step:`, so the timeline and the game agree. It's on the timeline straight away.
+
 ## Timeline
 
 One picture of the whole day, so you can see who is where and what can happen at each step. Nothing new to fill in: it's read from the files that already exist.
@@ -109,7 +130,7 @@ Not shown yet: Seth himself (he goes wherever the player goes), and how long it 
 ## For Claude and anyone changing the tags
 
 - `tags.py` is the list of tags, options and their help text. It mirrors `Wiki/AntiRoguelike/templates/pitches/dialogue-tags.md`: when a tag is added there, add it here too.
-- `dialogue_format.py` reads and writes dialogue files, `pitch_format.py` character pitches, `item_format.py` item `.tres` files; `timeline.py` gathers the timeline and makes its edits; `dialogue_editor.py` is the local server; `static/` is the page (`app.js` dialogue, `characters.js`, `items.js`, `timeline.js`, `tabs.js`).
+- `dialogue_format.py` reads and writes dialogue files, `pitch_format.py` character pitches, `item_format.py` item `.tres` files; `timeline.py` gathers the timeline and makes its edits; `dialogue_editor.py` is the local server; `event_format.py` event pitches; `static/` is the page (`app.js` dialogue, `characters.js`, `items.js`, `locations.js`, `events.js`, `timeline.js`, `tabs.js`).
 - Tests: `python tools/dialogue_editor/test_dialogue_format.py`, `python tools/dialogue_editor/test_design_formats.py` (also checks that every real item and pitch comes back unchanged when saved untouched) and `python tools/dialogue_editor/test_timeline.py` (the timeline's reading and edits, including a round trip on every real pitch and route).
 - Options: `--dialogue PATH` edits another folder, `--vault PATH` another wiki, `--game PATH` another Godot project's items (e.g. copies, for testing), `--port N`, `--no-browser`.
 - A standalone `.exe` (no Python needed) can be built later with PyInstaller.

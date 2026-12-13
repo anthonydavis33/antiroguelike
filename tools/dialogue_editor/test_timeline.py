@@ -229,5 +229,63 @@ finally:
     export_dialogue.use_folders(VAULT, GAME)
     shutil.rmtree(tmp)
 
+# --- Locations tab ----------------------------------------------------------------------
+check(tl.schedule("schedule:\n  - step: 0\n    location: \"[[a]]\"\n  - step: 40\n    location: \"[[b]]\"\nloot: []\n") == [(0, "a"), (40, "b")],
+      "a wiki schedule is read")
+fake = {"budget": 100, "areas": [{"id": "town", "name": "Town", "location": "starting-town", "demons_at": 120}],
+        "lanes": [{"npc": "trina", "name": "Trina", "areas": ["town"], "convos": [{"id": "c1", "title": "Hi"}],
+                   "routes": [{"file": "town__trina.tres", "area": "town", "loop": "repeats", "segments": []}]}],
+        "events": [{"id": "raid", "name": "Raid", "step": 50, "location": "town"}]}
+chars = [{"id": "trina", "name": "Trina", "home_location": "starting-town", "schedule": [(0, "starting-town")]},
+         {"id": "pedlar", "name": "Pedlar", "home_location": "", "schedule": [(0, "starting-town"), (30, "the-cave"), (60, "starting-town")]},
+         {"id": "hermit", "name": "Hermit", "home_location": "the-cave", "schedule": []}]
+v = tl.locations_view(fake, chars, [{"id": "starting-town", "name": "Stillbrook", "kind": "town"}, {"id": "world", "name": "World", "kind": "region"}])
+pl = {p["id"]: p for p in v["places"]}
+check("world" not in pl and pl["starting-town"]["name"] == "Stillbrook" and pl["starting-town"]["area"] == "town", "places from the wiki and Godot areas, regions left out")
+town = {p["npc"]: p for p in pl["starting-town"]["people"]}
+check([s["how"] for s in town["trina"]["spans"]] == ["route"] and town["trina"]["convos"] == ["c1"], "a route places someone, with their conversations")
+check([(s["from"], s["to"]) for s in town["pedlar"]["spans"]] == [(0, 29), (60, None)] and [(s["from"], s["to"]) for s in {x["npc"]: x for x in pl["the-cave"]["people"]}["pedlar"]["spans"]] == [(30, 59)],
+      "someone moving between towns by their wiki schedule")
+check([s["how"] for s in {x["npc"]: x for x in pl["the-cave"]["people"]}["hermit"]["spans"]] == ["home"], "someone with only a home")
+check(pl["starting-town"]["events"][0]["name"] == "Raid", "an event placed by its Godot area lands in the place")
+
+# --- Events tab --------------------------------------------------------------------------
+import event_format as ef  # noqa: E402
+TEMPLATE = (VAULT / "templates" / "pitches" / "event-pitch.md").read_text(encoding="utf-8")
+ef.load_template(TEMPLATE)
+blank = ef.render(ef.parse(TEMPLATE.replace("{{title}}", "Raid")))
+check("_" not in blank and "> A world event" not in blank and "**Step:** \n" in blank, "the template's hints and note are dropped")
+check(ef.render(ef.parse(blank)) == blank, "an event pitch is stable")
+hand = blank.replace("**Step:** ", "**Step:** 3000").replace("## What happens\n", "## What happens\nBandits _storm_ the gate.\n_my own note_\n")
+d = ef.parse(hand)
+check(d["step"] == "3000" and "Bandits _storm_ the gate." in ef.render(d) and "_my own note_" in ef.render(d), "hand-written text (and italics) are kept")
+check(tl.set_event_step(ef.render(d), 10).count("**Step:** 10") == 1, "the timeline can move an editor-saved pitch")
+check(any("whole number" in w for w in ef.check({**d, "step": "soon"})) and not ef.check({**d, "where": "[[x]]"}), "checks")
+
+# Saving a pitch keeps its wiki page's step the same (and doesn't wipe the page).
+import dialogue_editor as de  # noqa: E402
+tmp = Path(tempfile.mkdtemp())
+old_vault = de.CONFIG["vault"]
+try:
+    (tmp / "wiki" / "events").mkdir(parents=True)
+    (tmp / "raw" / "event-pitches").mkdir(parents=True)
+    page = tmp / "wiki" / "events" / "bandit-raid.md"
+    page.write_text(PAGE, encoding="utf-8")
+    pitch = tmp / "raw" / "event-pitches" / "bandit-raid.md"
+    pitch.write_text(PITCH_EV, encoding="utf-8")
+    de.CONFIG["vault"] = tmp
+    d = ef.parse(PITCH_EV)
+    d["step"] = "2800"
+    code, r = de.event_save({"file": "bandit-raid.md", "doc": d, "mtime": pitch.stat().st_mtime})
+    check(code == 200 and "step: 2800" in page.read_text(encoding="utf-8") and "Bandit raid" in page.read_text(encoding="utf-8"),
+          "saving a pitch moves its wiki page too, and keeps the page (%s)" % r)
+    code, r = de.event_save({"file": "bandit-raid.md", "doc": d, "mtime": 1})
+    check(code == 409, "a pitch changed on disk isn't overwritten")
+    code, r = de.event_save({"file": "../escape.md", "doc": d})
+    check(code == 400, "a file outside the folder is refused")
+finally:
+    de.CONFIG["vault"] = old_vault
+    shutil.rmtree(tmp)
+
 print("%d failure(s)" % fails)
 sys.exit(1 if fails else 0)

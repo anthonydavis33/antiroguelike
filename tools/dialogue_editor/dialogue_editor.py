@@ -36,6 +36,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import dialogue_format as fmt  # noqa: E402
+import event_format  # noqa: E402
 import item_format  # noqa: E402
 import pitch_format  # noqa: E402
 import tags  # noqa: E402
@@ -126,9 +127,64 @@ def load_template():
     c = CONFIG["vault"] / "templates" / "pitches" / "character-pitch.md"
     if c.exists():
         pitch_format.load_template(_read(c))
+    e = CONFIG["vault"] / "templates" / "pitches" / "event-pitch.md"
+    if e.exists():
+        event_format.load_template(_read(e))
 
 
 # --- Characters tab: raw/character-pitches ------------------------------------------
+
+def event_dir() -> Path:
+    return CONFIG["vault"] / "raw" / "event-pitches"
+
+
+def event_path(name: str):
+    """A pitch file directly in raw/event-pitches, or None if the name is unsafe."""
+    if not NAME_RE.match(name or ""):
+        return None
+    p = (event_dir() / name).resolve()
+    return p if p.parent == event_dir().resolve() else None
+
+
+def event_catalog():
+    """Every event pitch, plus wiki event pages that have no pitch here."""
+    evs = timeline.events(CONFIG["vault"])
+    out = []
+    pitch_files = {p.resolve(): p for p in event_dir().glob("*.md")} if event_dir().exists() else {}
+    for e in evs:
+        pitch = next((Path(f["path"]) for f in e["files"] if Path(f["path"]).resolve() in pitch_files), None)
+        page = next((Path(f["path"]) for f in e["files"] if Path(f["path"]).parent.name == "events"), None)
+        out.append({"id": e["id"], "name": e["name"], "step": e["step"], "location": e["location"],
+                    "file": pitch.name if pitch else "", "page": str(page) if page else "", "summary": e.get("summary", "")})
+    out.sort(key=lambda e: (e["step"] is None, e["step"] or 0, e["name"]))
+    return {"events": out, "dir": str(event_dir()), "places": _pages("locations"), "template": event_format.template_info()}
+
+
+def event_save(body):
+    p = event_path(body.get("file", ""))
+    if not p:
+        return 400, {"error": "A file name ends in .md and has no folders or special characters, e.g. bandit-raid.md"}
+    err = _changed_on_disk(p, body)
+    if err:
+        return 409, err
+    doc = body.get("doc") or {}
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(event_format.render(doc))
+    note = ""
+    # Its wiki page keeps the same step, so the timeline and the game agree.
+    step = str(doc.get("step", "")).strip()
+    for e in timeline.events(CONFIG["vault"]):
+        if step.isdigit() and any(Path(f["path"]).resolve() == p.resolve() for f in e["files"]):
+            for f in e["files"]:
+                page = Path(f["path"])
+                if page.parent.name == "events" and e["step"] != int(step):
+                    new_text = timeline.set_event_step(_read(page), int(step))
+                    with open(page, "w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(new_text)
+                    note = " Its wiki page now says step %s too." % step
+    return 200, {"file": p.name, "mtime": p.stat().st_mtime, "note": note + _export_note(p)}
+
 
 def char_dir() -> Path:
     return CONFIG["vault"] / "raw" / "character-pitches"
@@ -359,6 +415,33 @@ def timeline_data():
     return data
 
 
+def locations_data():
+    """The Locations tab: who is in each place, when, and their conversations."""
+    data = timeline_data()
+    pitches = {}
+    for f in char_files():
+        pitches.setdefault(f["name"].lower(), f["path"])
+    chars = []
+    for p in sorted((CONFIG["vault"] / "wiki" / "characters").glob("*.md")):
+        text = _read(p)
+        name = _frontmatter_name(p)
+        home = re.search(r'^home_location:\s*"?(\[\[[^\]]+\]\])?', text, re.M)
+        role = re.search(r'^role:\s*"?([^"\n]*)', text, re.M)
+        pic = GAME / "art" / "characters" / p.stem / "idle_south.png"
+        chars.append({"id": p.stem, "name": name, "home_location": timeline._link_id(home.group(1)) if home and home.group(1) else "",
+                      "schedule": timeline.schedule(text), "role": role.group(1).strip() if role else "",
+                      "pitch": pitches.get(name.lower(), ""),
+                      "picture": "/game/art/characters/%s/idle_south.png" % p.stem if pic.exists() else ""})
+    locs = []
+    for p in sorted((CONFIG["vault"] / "wiki" / "locations").glob("*.md")):
+        kind = re.search(r'^kind:\s*"?([^"\n]*)', _read(p), re.M)
+        locs.append({"id": p.stem, "name": _frontmatter_name(p), "kind": kind.group(1).strip() if kind else ""})
+    import export_dialogue
+    view = timeline.locations_view(data, chars, locs, export_dialogue.npc_id)
+    view["warnings"] = data["warnings"]
+    return view
+
+
 def _timeline_file(path: str, folders):
     """A file the timeline may change: inside one of [param folders], or None."""
     try:
@@ -542,6 +625,18 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, item_catalog())
         if url.path == "/api/timeline":
             return self._send(200, timeline_data())
+        if url.path == "/api/events":
+            return self._send(200, event_catalog())
+        if url.path == "/api/event":
+            name = (q.get("file") or [""])[0]
+            p = event_path(name)
+            if not p or not p.exists():
+                return self._send(404, {"error": "No such event pitch: %s" % name})
+            doc = event_format.parse(_read(p))
+            return self._send(200, {"file": name, "doc": doc, "mtime": p.stat().st_mtime,
+                                    "markdown": event_format.render(doc), "warnings": event_format.check(doc)})
+        if url.path == "/api/locations":
+            return self._send(200, locations_data())
         if url.path == "/api/item":
             item_id = (q.get("id") or [""])[0]
             p = item_file(item_id)
@@ -627,6 +722,13 @@ class Handler(BaseHTTPRequestHandler):
             with open(p, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(pitch_format.render(body.get("doc") or {}))
             return self._send(200, {"path": rel, "mtime": p.stat().st_mtime})
+        if url.path == "/api/event/render":
+            doc = body.get("doc") or {}
+            return self._send(200, {"markdown": event_format.render(doc), "warnings": event_format.check(doc)})
+        if url.path == "/api/event/new":
+            return self._send(200, {"doc": event_format.new_doc(body.get("name") or "")})
+        if url.path == "/api/event/save":
+            return self._send(*event_save(body))
         if url.path == "/api/timeline/edit":
             return self._send(*timeline_edit(body))
         if url.path == "/api/timeline/undo":

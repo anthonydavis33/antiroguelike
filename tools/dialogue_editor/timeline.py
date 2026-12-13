@@ -581,3 +581,86 @@ def build(game: Path, sources, speaker_npc, characters, quest_pages, hide_areas=
             "events": sorted(evs, key=lambda e: (e["step"] is None, e["step"] or 0, e["name"])),
             "lanes": sorted(lanes.values(), key=key), "quests": sorted(quests.values(), key=lambda q: q["name"]),
             "warnings": warnings}
+
+
+# --- Locations tab ----------------------------------------------------------------------
+
+def schedule(text: str):
+    """A character page's `schedule:` as [(step, location id)], in step order."""
+    m = re.search(r"^schedule:[ \t]*\n((?:[ \t]+.*\n?)*)", text.replace("\r\n", "\n"), re.M)
+    out = []
+    if m:
+        for e in re.finditer(r"-\s*step:\s*(\d+)\s*\n\s+location:\s*\"?(\[\[[^\]]+\]\])?", m.group(1)):
+            if e.group(2):
+                out.append((int(e.group(1)), _link_id(e.group(2))))
+    return sorted(out)
+
+
+def locations_view(data, characters, location_pages, npc_id=lambda i: i.replace("-", "_")):
+    """Who is in each place, and when, for the Locations tab.
+
+    data: build()'s result. characters: [{id, name, home_location, schedule, pitch}] from the
+    wiki. location_pages: [{id, name, kind, region}]. Each person in a place has spans of
+    steps there, from (strongest first) their route file, their wiki schedule, or only their
+    home on their wiki page."""
+    budget = data["budget"]
+    places = {}
+
+    def place(loc_id, name="", kind=""):
+        if loc_id not in places:
+            places[loc_id] = {"id": loc_id, "name": name or loc_id, "kind": kind, "area": "", "people": {}, "wiki": bool(name),
+                              "events": [], "demons_at": None}
+        return places[loc_id]
+
+    for lp in location_pages:
+        if lp.get("kind") != "region":
+            place(lp["id"], lp["name"], lp.get("kind", ""))
+    for a in data["areas"]:
+        pl = place(a["location"] or a["id"], a["name"])
+        pl["area"], pl["demons_at"] = a["id"], a.get("demons_at")
+    area_loc = {a["id"]: (a["location"] or a["id"]) for a in data["areas"]}
+    lanes = {l["npc"]: l for l in data["lanes"]}
+    by_npc = {npc_id(c["id"]): c for c in characters}
+
+    def person(pl, npc):
+        c = by_npc.get(npc) or by_npc.get(re.sub(r"_\d+$", "", npc), {})
+        lane = lanes.get(npc, {})
+        if npc not in pl["people"]:
+            pl["people"][npc] = {"npc": npc, "id": npc.replace("_", "-"), "name": lane.get("name") or c.get("name") or npc,
+                                 "spans": [], "convos": [x["id"] for x in lane.get("convos", [])],
+                                 "pitch": c.get("pitch", "") if c.get("id") == npc.replace("_", "-") else "",
+                                 "picture": c.get("picture", ""), "role": c.get("role", "")}
+        return pl["people"][npc]
+
+    routed = {}
+    for npc, lane in lanes.items():
+        for r in lane["routes"]:
+            loc = area_loc.get(r["area"], r["area"])
+            routed.setdefault(npc, set()).add(loc)
+            person(place(loc), npc)["spans"].append({"from": 0, "to": None, "how": "route", "file": r["file"], "segments": r["segments"],
+                                                     "loop": r["loop"]})
+    for npc, c in by_npc.items():
+        sched = c.get("schedule") or []
+        for i, (step, loc) in enumerate(sched):
+            if loc in routed.get(npc, set()) or not loc:
+                continue
+            to = sched[i + 1][0] - 1 if i + 1 < len(sched) else None
+            pp = person(place(loc), npc)
+            if not any(sp["how"] == "schedule" and sp["to"] is not None and sp["to"] + 1 == step for sp in pp["spans"]):
+                pp["spans"].append({"from": step, "to": to, "how": "schedule"})
+            else:
+                next(sp for sp in pp["spans"] if sp["how"] == "schedule" and sp["to"] + 1 == step)["to"] = to
+        home = c.get("home_location")
+        if home and not any(npc in pl["people"] for pl in places.values()):
+            person(place(home), npc)["spans"].append({"from": 0, "to": None, "how": "home"})
+    for e in data.get("events", []):
+        if e.get("location"):
+            place(area_loc.get(e["location"], e["location"]))["events"].append({"id": e["id"], "name": e["name"], "step": e["step"], "summary": e.get("summary", "")})
+    out = []
+    for pl in places.values():
+        pl["people"] = sorted(pl["people"].values(), key=lambda p: (min(sp["from"] for sp in p["spans"]) if p["spans"] else 0, p["name"]))
+        out.append(pl)
+    out.sort(key=lambda pl: (not pl["people"], pl["name"]))
+    convos = {c["id"]: {**c, "owner_name": l["name"]} for l in data["lanes"] for c in l["convos"]}
+    return {"budget": budget, "places": out, "convos": convos, "events": data.get("events", [])}
+
