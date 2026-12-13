@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-13 — ingest — pick-lists in the Design Editor; pitch field lines
+- **Base commit:** 117d883
+- **Raw sources:** none (owner's request)
+- **Pages created:** none
+- **Pages updated:** none. Templates `templates/pitches/character-pitch.md` (**Role:**, **Home:**, **Faction:** lines; schedule and relationship row formats) and `templates/pitches/quest-pitch.md` (**Giver:**, **Type:**, **Places:**, **People:**, **Needs:**, **Reward items:**, **Steps to finish:**; files go in `raw/quest-pitches/`). CLAUDE.md section 4 maps these lines to frontmatter.
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0 (see [[open-questions]]). Noticed: `raw/quest-pitches/qp-trina-dog.md` and `raw/character-pitches/Pitch-Veronica.md` link pitch file names (`[[Pitch-Trina]]`, `[[Pitch-Seth]]`); raw/ is the owner's, so left as is (the editor's Fix pitch links button rewrites them).
+
 ## 2026-12-13 — ingest — Areas tab paints inside areas
 - **Base commit:** f5d07b5
 - **Raw sources:** none (owner's request)

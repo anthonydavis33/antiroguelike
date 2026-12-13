@@ -20,7 +20,7 @@ render = KIND.render
 new_doc = KIND.new_doc
 
 
-def check(doc):
+def check(doc, pk=None):
     w = []
     if not (doc.get("name") or "").strip():
         w.append("Give the place a name.")
@@ -30,6 +30,16 @@ def check(doc):
     region = (doc.get("region") or "").strip()
     if region and not region.startswith("[["):
         w.append("Region: pick a place from the list, so it links to its wiki page.")
+    if pk:
+        from picklists import link_warnings
+        w += link_warnings("Region", region, "locations", pk)
+        m = re.match(r"^\(?\s*(-?\d+)\s*,\s*(-?\d+)\s*\)?$", tile)
+        if m and pk.get("tiles"):
+            t = next((t for t in pk["tiles"] if (t["x"], t["y"]) == (int(m.group(1)), int(m.group(2)))), None)
+            if not t:
+                w.append("World-map tile %s, %s isn't on the map yet: paint it in the World tab." % m.groups())
+            elif t["place"] and t["place"].lower() != (doc.get("name") or "").strip().lower():
+                w.append("World-map tile %s, %s is already %s." % (m.group(1), m.group(2), t["place"]))
     look = next((s["text"] for s in doc.get("sections", []) if s["heading"].lower().startswith("look")), "")
     if not look.strip():
         w.append("Look and feel is empty: it becomes the tileset prompt, so a few concrete words help.")

@@ -16,7 +16,7 @@ render = KIND.render
 new_doc = KIND.new_doc
 
 
-def check(doc):
+def check(doc, pk=None):
     w = []
     if not (doc.get("name") or "").strip():
         w.append("Give the event a name.")
@@ -28,4 +28,10 @@ def check(doc):
     where = (doc.get("where") or "").strip()
     if where and not where.startswith("[["):
         w.append("Where: pick a place from the list, so it links to its wiki page.")
+    if pk:
+        from picklists import link_warnings
+        w += link_warnings("Where", where, "locations", pk)
+        anyk = {**pk, "any": [e for k in ("characters", "locations", "factions", "quests", "events") for e in pk.get(k, [])]}
+        for sec in doc.get("sections", []):
+            w += link_warnings(sec["heading"], sec.get("text"), "any", anyk)
     return w

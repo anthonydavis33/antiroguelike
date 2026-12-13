@@ -36,7 +36,7 @@ Wiki/AntiRoguelike/          # Obsidian vault = all design Markdown
   templates/                 # page templates, pitches/ (human fill-in prompts), examples/ (lint testing)
 Game/anti-roguelike/         # Godot 4.7 project (res://): scenes/ scripts/ data/ art/{characters,tilesets,ui}/
 tools/lint_wiki.py           # wiki lint
-tools/dialogue_editor/        # Design Editor: local app with tabs for dialogue pitches, character pitches, game items, the world map and each area's ground, houses, props and doorways (painted, saved into Godot), locations (who is where), world events and a timeline of the day (see its README)
+tools/dialogue_editor/        # Design Editor: local app with tabs for dialogue, character, quest and event pitches (people, places, items picked from lists), game items, the world map and each area's ground, houses, props and doorways (painted, saved into Godot), locations (who is where), world events and a timeline of the day (see its README)
 .github/pull_request_template.md
 ```
 
@@ -78,6 +78,8 @@ In this file, `raw/`, `wiki/` and `templates/` mean the folders under `Wiki/Anti
 5. Update `wiki/index.md` (add new pages, refresh one-line summaries).
 6. Prepend an entry to `wiki/log.md` (format below).
 7. Run `python tools/lint_wiki.py` and fix any errors you introduced.
+
+**Pitch field lines map to frontmatter** (the Design Editor writes them; hand-written pitches may have them too): character pitches `**Role:**` → `role`, `**Home:**` → `home_location`, `**Faction:**` → `faction`, `- Step N: [[place]] — doing` rows → `schedule`, `- [[someone]]: how` rows → `relationships`; quest pitches `**Giver:**` → `giver`, `**Type:**` → `quest_type`, `**Places:**` → `locations`, `**People:**` → `characters_involved`, `**Needs:**` → `prerequisites`, `**Reward items:**` → `rewards`, `**Steps to finish:**` → `step_estimate`; event pitches `**Step:**`, `**Where:**`; location pitches `**Kind:**`, `**Region:**`, `**World-map tile:**`. A link to a pitch file name (`[[Pitch-Trina]]`) means that pitch's wiki page (`[[trina]]`).
 
 **`log.md` entry format** (newest first, directly under the header):
 

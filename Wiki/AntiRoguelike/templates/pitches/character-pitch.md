@@ -5,11 +5,16 @@
 > Skip anything you don't know yet. Rough notes are fine. Claude turns this into a wiki page and asks about gaps.
 
 ## Who are they?
+**Role:** 
+
 _Name, role (quest giver, merchant, enemy, boss, playable...), one-line hook._
 
 
 ## Where do they live, and who do they belong to?
-_Home town or location, faction, family or crew._
+**Home:** 
+**Faction:** 
+
+_Home and faction as links (pick them in the Design Editor): **Home:** [[starting-town]]. Then home town or location, faction, family or crew._
 
 
 ## What do they look like?
@@ -34,7 +39,8 @@ _How they act and talk. A sample line or two of dialogue helps a lot._
 
 ## Their day (the loop)
 _The world is the same every loop. Where are they at the start of the day, where do they go, and when?
-Rough is fine: "morning at the well, walks to the mill around midday, at the tavern by evening."_
+Rough is fine: "morning at the well, walks to the mill around midday, at the tavern by evening."
+One line per stop helps the wiki schedule: - Step 0: [[starting-town]] — opens the shop_
 
 
 ## What can the player learn about them over loops?
@@ -46,7 +52,7 @@ _Melee, ranged or magic? Tough or weak? How far do they see? Weaknesses? What do
 
 
 ## Relationships
-_Who they like, hate, owe, or are related to._
+_Who they like, hate, owe, or are related to. One line each: - [[trina]]: her uncle_
 
 
 ## Connection to broken time

@@ -30,6 +30,18 @@ NUMBERS = [
     ("immune", "Immune to", "fire"),
     ("drops", "Drops", "bone-club, 3 gold"),
 ]
+# Plain sections with boxes in the editor, written as "**Label:** value" lines at the top
+# of the section, matching the wiki character page's frontmatter (role, home_location,
+# faction), so an ingest copies them.
+SEC_FIELDS = {
+    "who-are-they": [("role", "Role")],
+    "where-do-they-live-and-who-do-they-belong-to": [("home", "Home"), ("faction", "Faction")],
+}
+# Plain sections with rows: their day ("- Step 0: [[place]] — what they do", the wiki
+# schedule) and relationships ("- [[someone]]: how they feel", the wiki relationships).
+SCHEDULE, RELATIONS = "their-day-the-loop", "relationships"
+_SCHED_RE = re.compile(r"^\s*[-*]\s*Step\s+(\d+)\s*:\s*(\[\[[^\]]+\]\])?\s*(?:(?:—|–|-{1,2})\s*)?(.*?)\s*$", re.I)
+_REL_RE = re.compile(r"^\s*[-*]\s*(\[\[[^\]]+\]\])\s*:?\s*(.*?)\s*$")
 _NUM_BY_LABEL = {re.sub(r"[^a-z]", "", label.lower()): key for key, label, _ in NUMBERS}
 
 DEFAULT_SECTIONS = [
@@ -199,6 +211,35 @@ def _parse_combat(body):
     return {"text": _clean(text), "numbers": numbers}
 
 
+def _parse_plain(key, body):
+    fields = {k: "" for k, _ in SEC_FIELDS.get(key, [])}
+    labels = {label.lower(): k for k, label in SEC_FIELDS.get(key, [])}
+    rows, text = [], []
+    for raw in body:
+        line = raw.rstrip()
+        m = re.match(r"^\*\*([^*:]+):\*\*[ \t]*(.*?)[ \t]*$", line.strip())
+        if m and m.group(1).strip().lower() in labels and not fields[labels[m.group(1).strip().lower()]]:
+            fields[labels[m.group(1).strip().lower()]] = m.group(2)
+            continue
+        if key == SCHEDULE:
+            m = _SCHED_RE.match(line)
+            if m:
+                rows.append({"step": m.group(1), "place": m.group(2) or "", "doing": m.group(3)})
+                continue
+        if key == RELATIONS:
+            m = _REL_RE.match(line)
+            if m:
+                rows.append({"who": m.group(1), "how": m.group(2)})
+                continue
+        text.append(line)
+    sec = {"text": _clean(text)}
+    if key in SEC_FIELDS:
+        sec["fields"] = fields
+    if key in (SCHEDULE, RELATIONS):
+        sec["rows"] = rows
+    return sec
+
+
 def parse(text):
     """{"name", "braces", "preamble", "sections": [{heading, key, present, ...}]}"""
     lines = text.replace("\r\n", "\n").split("\n")
@@ -227,7 +268,7 @@ def parse(text):
         elif key == COMBAT:
             sec.update(_parse_combat(s["body"]))
         else:
-            sec["text"] = _clean(s["body"])
+            sec.update(_parse_plain(key, s["body"]))
         out.append(sec)
     # Sections from the template the file doesn't have, at their template position.
     have = {s["key"] for s in out}
@@ -253,7 +294,7 @@ def empty_section(heading, present=True):
     elif key == COMBAT:
         sec.update(text="", numbers={})
     else:
-        sec["text"] = ""
+        sec.update(_parse_plain(key, []))
     return sec
 
 
@@ -294,7 +335,24 @@ def _body(sec):
         if rows:
             parts.append("**Numbers:**\n" + "\n".join(rows))
         return "\n\n".join(parts)
-    return (sec.get("text") or "").strip()
+    parts = []
+    lines = ["**%s:** %s" % (label, str((sec.get("fields") or {}).get(k, "")).strip())
+             for k, label in SEC_FIELDS.get(sec["key"], []) if str((sec.get("fields") or {}).get(k, "")).strip()]
+    if lines:
+        parts.append("\n".join(lines))
+    if sec["key"] == SCHEDULE:
+        rows = ["- Step %s: %s" % (str(r.get("step", "")).strip() or "0",
+                                    " — ".join(x for x in ((r.get("place") or "").strip(), (r.get("doing") or "").strip()) if x))
+                for r in sec.get("rows") or [] if (r.get("place") or "").strip() or (r.get("doing") or "").strip()]
+        if rows:
+            parts.append("\n".join(rows))
+    if sec["key"] == RELATIONS:
+        rows = ["- %s: %s" % (r["who"].strip(), (r.get("how") or "").strip()) for r in sec.get("rows") or [] if (r.get("who") or "").strip()]
+        if rows:
+            parts.append("\n".join(r.rstrip(": ").rstrip() if r.endswith(": ") else r for r in rows))
+    if (sec.get("text") or "").strip():
+        parts.append(sec["text"].strip())
+    return "\n\n".join(parts)
 
 
 def render(doc):
@@ -316,7 +374,7 @@ def render(doc):
 
 # --- checks --------------------------------------------------------------------------
 
-def check(doc):
+def check(doc, pk=None):
     w = []
     if not (doc.get("name") or "").strip():
         w.append("Give them a name.")
@@ -340,6 +398,29 @@ def check(doc):
                 w.append("%s has only %d option; give it at least two (the first is the default)." % (slot, len(opts)))
             if any("|" in (o.get("name") or "") + (o.get("note") or "") for o in opts):
                 w.append("%s: an option has a | in it, which splits options. Take it out." % slot)
+    day = secs.get(SCHEDULE)
+    if day:
+        steps = [r.get("step") for r in day.get("rows") or [] if (r.get("place") or r.get("doing"))]
+        if any(not str(x).strip().isdigit() for x in steps):
+            w.append("Their day: each row's step is a whole number (0 = the start of the day).")
+        elif [int(x) for x in steps] != sorted(int(x) for x in steps):
+            w.append("Their day: put the rows in step order.")
+    if pk:
+        from picklists import link_warnings
+        f = lambda k, n: str(((secs.get(k) or {}).get("fields") or {}).get(n, ""))
+        w += link_warnings("Home", f("where-do-they-live-and-who-do-they-belong-to", "home"), "locations", pk)
+        w += link_warnings("Faction", f("where-do-they-live-and-who-do-they-belong-to", "faction"), "factions", pk)
+        for r in (day or {}).get("rows") or []:
+            w += link_warnings("Their day", r.get("place"), "locations", pk)
+        for r in (secs.get(RELATIONS) or {}).get("rows") or []:
+            w += link_warnings("Relationships", r.get("who"), "characters", pk)
+        role = f("who-are-they", "role").strip()
+        if role and role not in pk.get("roles", []):
+            w.append("Role: \"%s\" is new (fine if you mean it; the usual ones are in the list)." % role)
+        anyk = {**pk, "any": [e for k in ("characters", "locations", "factions", "quests", "events") for e in pk.get(k, [])]}
+        for sec in doc.get("sections") or []:
+            for key in ("text", "description", "base", "never"):
+                w += link_warnings(sec["heading"], sec.get(key), "any", anyk)
     combat = secs.get(COMBAT)
     if combat:
         nums = combat.get("numbers") or {}

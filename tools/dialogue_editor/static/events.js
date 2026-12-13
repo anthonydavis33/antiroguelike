@@ -15,6 +15,7 @@ const E = {
 };
 
 async function eventsShown() {
+  await picksLoad().catch(() => null);
   if (!E.loaded) { await eLoadCatalog(); E.loaded = true; }
   eStatus();
 }
@@ -68,8 +69,7 @@ async function eTied() {
 }
 
 function eWarnings(list) {
-  $("e-warnings").replaceChildren(list.length ? "" : h("div", { class: "ok" }, "No problems found."),
-    ...list.map((x) => h("div", { class: "w" }, x)));
+  pickWarnings($("e-warnings"), list, E.doc, () => { eRender(); eChanged(); });
 }
 
 let eTimer = null;
@@ -95,18 +95,12 @@ function eRender() {
   const d = E.doc;
   const name = h("input", { value: d.name, class: "e-name", oninput: (e) => { d.name = e.target.value; eChanged(); } });
   const step = h("input", { type: "number", min: 0, value: d.step, class: "num", oninput: (e) => { d.step = e.target.value; eChanged(); } });
-  const cur = (d.where || "").replace(/^\[\[|\]\]$/g, "");
-  const places = E.cat.places;
-  const where = h("select", { onchange: (e) => { d.where = e.target.value ? `[[${e.target.value}]]` : ""; eChanged(); } },
-    h("option", { value: "" }, "— somewhere —"),
-    cur && !places.some((p) => p.id === cur) ? h("option", { value: cur }, `${cur} (not in the wiki yet)`) : null,
-    places.map((p) => h("option", { value: p.id }, p.name !== p.id ? `${p.name} (${p.id})` : p.id)));
-  where.value = cur;
+  const where = pickLink("locations", d.where, (v) => { d.where = v; eChanged(); eRender(); }, { none: "— somewhere —" });
   main.append(h("div", { class: "item-card" },
     eField("Name", name),
     h("div", { class: "e-row" },
       eField("Step", step, "The step of the day it happens on, every loop."),
-      eField("Where", where, "A wiki location page. A new place needs its page first.")),
+      eField("Where", where, "A place in the wiki, or one only pitched so far (📝).")),
     E.file ? h("p", {}, h("button", { class: "small", onclick: () => showTab("timeline") }, "Show on the timeline")) : null));
   if (E.file) {
     main.append(h("div", { class: "item-card" }, h("h3", {}, "Conversations tied to it"),

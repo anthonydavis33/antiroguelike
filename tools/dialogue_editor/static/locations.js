@@ -15,6 +15,7 @@ const L = {
 };
 
 async function locationsShown() {
+  await picksLoad().catch(() => null);
   if (!L.loaded) await lLoad();
   else lRender();
 }
@@ -262,24 +263,16 @@ function lPitchForm() {
   const d = L.edit.doc;
   const tmpl = L.data.pitch_template;
   const name = h("input", { value: d.name, class: "e-name", oninput: (e) => { d.name = e.target.value; lPitchChanged(); } });
-  const kind = h("select", { onchange: (e) => { d.kind = e.target.value; lPitchChanged(); } },
-    h("option", { value: "" }, "— kind —"), L.data.kinds.map((k) => h("option", { value: k }, k)),
-    d.kind && !L.data.kinds.includes(d.kind) ? h("option", { value: d.kind }, d.kind) : null);
-  kind.value = d.kind || "";
-  const cur = (d.region || "").replace(/^\[\[|\]\]$/g, "");
-  const region = h("select", { onchange: (e) => { d.region = e.target.value ? `[[${e.target.value}]]` : ""; lPitchChanged(); } },
-    h("option", { value: "" }, "— none —"),
-    cur && !L.data.wiki_places.some((p) => p.id === cur) ? h("option", { value: cur }, `${cur} (not in the wiki yet)`) : null,
-    L.data.wiki_places.map((p) => h("option", { value: p.id }, p.name !== p.id ? `${p.name} (${p.id})` : p.id)));
-  region.value = cur;
-  const tile = h("input", { value: d.tile || "", placeholder: "x, y", class: "num", oninput: (e) => { d.tile = e.target.value; lPitchChanged(); } });
+  const kind = pickWord(L.data.kinds, d.kind, (v) => { d.kind = v; lPitchChanged(); lRender(); }, { none: "— kind —" });
+  const region = pickLink("locations", d.region, (v) => { d.region = v; lPitchChanged(); lRender(); }, { none: "— none —" });
+  const tile = pickTile(d.tile, (v) => { d.tile = v; lPitchChanged(); lRender(); });
   main.append(h("p", {}, h("button", { class: "small", onclick: () => { if (lLeaveEdit()) lRender(); } }, "← Back to the people here")));
   main.append(h("div", { class: "item-card" },
     eField("Name", name),
     h("div", { class: "e-row" },
       eField("Kind", kind),
       eField("In which region", region, "A bigger place it's part of (the world map)."),
-      eField("World-map tile", tile, "Where it sits on the world map, x, y. Hover a tile in Godot to see it."))));
+      eField("World-map tile", tile, "A tile painted on the World tab's map. It shows there as 📝 until it's made a place."))));
   // Look and feel first: it's what the tileset is drawn from.
   const secs = [...d.sections].sort((a, b) => (b.heading.toLowerCase().startsWith("look") ? 1 : 0) - (a.heading.toLowerCase().startsWith("look") ? 1 : 0));
   for (const s of secs) {

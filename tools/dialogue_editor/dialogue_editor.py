@@ -40,6 +40,8 @@ import event_format  # noqa: E402
 import location_format  # noqa: E402
 import world_format  # noqa: E402
 import area_format  # noqa: E402
+import picklists  # noqa: E402
+import quest_format  # noqa: E402
 import item_format  # noqa: E402
 import pitch_format  # noqa: E402
 import tags  # noqa: E402
@@ -133,6 +135,9 @@ def load_template():
     e = CONFIG["vault"] / "templates" / "pitches" / "event-pitch.md"
     if e.exists():
         event_format.load_template(_read(e))
+    qt = CONFIG["vault"] / "templates" / "pitches" / "quest-pitch.md"
+    if qt.exists():
+        quest_format.load_template(_read(qt))
     lt = CONFIG["vault"] / "templates" / "pitches" / "location-pitch.md"
     if lt.exists():
         location_format.load_template(_read(lt))
@@ -177,6 +182,7 @@ def event_save(body):
     p.parent.mkdir(parents=True, exist_ok=True)
     with open(p, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(event_format.render(doc))
+    _picks_cache["data"] = None
     note = ""
     # Its wiki page keeps the same step, so the timeline and the game agree.
     step = str(doc.get("step", "")).strip()
@@ -190,6 +196,56 @@ def event_save(body):
                         fh.write(new_text)
                     note = " Its wiki page now says step %s too." % step
     return 200, {"file": p.name, "mtime": p.stat().st_mtime, "note": note + _export_note(p)}
+
+
+_picks_cache = {"at": 0.0, "data": None}
+
+
+def picks():
+    """Everything the dropdowns offer (picklists.py), re-read at most every 2 seconds."""
+    import time
+    if _picks_cache["data"] is None or time.time() - _picks_cache["at"] > 2:
+        _picks_cache["data"] = picklists.picks(CONFIG["vault"], GAME)
+        _picks_cache["at"] = time.time()
+    return _picks_cache["data"]
+
+
+# --- Quests tab: raw/quest-pitches ---------------------------------------------------------
+
+def quest_dir() -> Path:
+    return CONFIG["vault"] / "raw" / "quest-pitches"
+
+
+def quest_path(name: str):
+    if not NAME_RE.match(name or ""):
+        return None
+    p = (quest_dir() / name).resolve()
+    return p if p.parent == quest_dir().resolve() else None
+
+
+def quest_catalog():
+    out = []
+    for p in sorted(quest_dir().glob("*.md")) if quest_dir().exists() else []:
+        try:
+            name = quest_format.parse(_read(p))["name"] or p.stem
+        except Exception:
+            name = p.stem
+        out.append({"file": p.name, "name": name})
+    return {"quests": out, "dir": str(quest_dir()), "template": quest_format.template_info(), "types": quest_format.TYPES}
+
+
+def quest_save(body):
+    p = quest_path(body.get("file", ""))
+    if not p:
+        return 400, {"error": "A file name ends in .md and has no folders or special characters, e.g. lost-dog.md"}
+    err = _changed_on_disk(p, body)
+    if err:
+        return 409, err
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(quest_format.render(body.get("doc") or {}))
+    _picks_cache["data"] = None
+    return 200, {"file": p.name, "mtime": p.stat().st_mtime}
 
 
 def loc_dir() -> Path:
@@ -236,6 +292,7 @@ def loc_save(body):
     p.parent.mkdir(parents=True, exist_ok=True)
     with open(p, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(location_format.render(body.get("doc") or {}))
+    _picks_cache["data"] = None
     return 200, {"file": p.name, "mtime": p.stat().st_mtime}
 
 
@@ -813,7 +870,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "No such pitch: %s" % rel})
             doc = pitch_format.parse(_read(p))
             return self._send(200, {"path": rel, "doc": doc, "mtime": p.stat().st_mtime,
-                                    "markdown": pitch_format.render(doc), "warnings": pitch_format.check(doc)})
+                                    "markdown": pitch_format.render(doc), "warnings": pitch_format.check(doc, picks())})
         if url.path == "/api/items":
             return self._send(200, item_catalog())
         if url.path == "/api/timeline":
@@ -827,7 +884,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "No such event pitch: %s" % name})
             doc = event_format.parse(_read(p))
             return self._send(200, {"file": name, "doc": doc, "mtime": p.stat().st_mtime,
-                                    "markdown": event_format.render(doc), "warnings": event_format.check(doc)})
+                                    "markdown": event_format.render(doc), "warnings": event_format.check(doc, picks())})
         if url.path == "/api/location":
             name = (q.get("file") or [""])[0]
             p = loc_path(name)
@@ -835,9 +892,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "No such location pitch: %s" % name})
             doc = location_format.parse(_read(p))
             return self._send(200, {"file": name, "doc": doc, "mtime": p.stat().st_mtime,
-                                    "markdown": location_format.render(doc), "warnings": location_format.check(doc)})
+                                    "markdown": location_format.render(doc), "warnings": location_format.check(doc, picks())})
         if url.path == "/api/world":
             return self._send(200, world_data())
+        if url.path == "/api/picks":
+            _picks_cache["data"] = None
+            return self._send(200, picks())
+        if url.path == "/api/quests":
+            return self._send(200, quest_catalog())
+        if url.path == "/api/quest":
+            name = (q.get("file") or [""])[0]
+            p = quest_path(name)
+            if not p or not p.exists():
+                return self._send(404, {"error": "No such quest pitch: %s" % name})
+            doc = quest_format.parse(_read(p))
+            return self._send(200, {"file": name, "doc": doc, "mtime": p.stat().st_mtime,
+                                    "markdown": quest_format.render(doc), "warnings": quest_format.check(doc, picks())})
         if url.path == "/api/areas":
             return self._send(200, {"areas": world_format.areas(GAME), "props": area_format.prop_catalog(GAME)})
         if url.path == "/api/area":
@@ -917,7 +987,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"name": name, "mtime": p.stat().st_mtime, "exported": exported})
         if url.path == "/api/char/render":
             doc = body.get("doc") or {}
-            return self._send(200, {"markdown": pitch_format.render(doc), "warnings": pitch_format.check(doc)})
+            return self._send(200, {"markdown": pitch_format.render(doc), "warnings": pitch_format.check(doc, picks())})
         if url.path == "/api/char/new":
             return self._send(200, {"doc": pitch_format.new_doc(body.get("name") or "")})
         if url.path == "/api/char/save":
@@ -931,6 +1001,7 @@ class Handler(BaseHTTPRequestHandler):
             p.parent.mkdir(parents=True, exist_ok=True)
             with open(p, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(pitch_format.render(body.get("doc") or {}))
+            _picks_cache["data"] = None
             return self._send(200, {"path": rel, "mtime": p.stat().st_mtime})
         if url.path == "/api/world/save":
             return self._send(*world_save(body))
@@ -938,14 +1009,21 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(*area_save(body))
         if url.path == "/api/location/render":
             doc = body.get("doc") or {}
-            return self._send(200, {"markdown": location_format.render(doc), "warnings": location_format.check(doc)})
+            return self._send(200, {"markdown": location_format.render(doc), "warnings": location_format.check(doc, picks())})
         if url.path == "/api/location/new":
             return self._send(200, {"doc": location_format.new_doc(body.get("name") or "")})
         if url.path == "/api/location/save":
             return self._send(*loc_save(body))
+        if url.path == "/api/quest/render":
+            doc = body.get("doc") or {}
+            return self._send(200, {"markdown": quest_format.render(doc), "warnings": quest_format.check(doc, picks())})
+        if url.path == "/api/quest/new":
+            return self._send(200, {"doc": quest_format.new_doc(body.get("name") or "")})
+        if url.path == "/api/quest/save":
+            return self._send(*quest_save(body))
         if url.path == "/api/event/render":
             doc = body.get("doc") or {}
-            return self._send(200, {"markdown": event_format.render(doc), "warnings": event_format.check(doc)})
+            return self._send(200, {"markdown": event_format.render(doc), "warnings": event_format.check(doc, picks())})
         if url.path == "/api/event/new":
             return self._send(200, {"doc": event_format.new_doc(body.get("name") or "")})
         if url.path == "/api/event/save":

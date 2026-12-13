@@ -40,8 +40,7 @@ async function cPreview() {
   } catch (e) { $("c-preview").textContent = "Preview failed: " + e.message; }
 }
 function cWarnings(list) {
-  $("c-warnings").replaceChildren(list.length ? "" : h("div", { class: "ok" }, "No problems found."),
-    ...list.map((x) => h("div", { class: "w" }, x)));
+  pickWarnings($("c-warnings"), list, C.doc, () => cChanged(true));
 }
 
 // ---- files -------------------------------------------------------------------------------
@@ -137,7 +136,8 @@ function cArea(value, placeholder, onChange, rows) {
 }
 function cSecCard(sec) {
   const empty = sec.key === "look" ? !(sec.description || sec.base || sec.never || (sec.parts || []).length)
-    : sec.key === "combat" ? !(sec.text || Object.values(sec.numbers || {}).some((v) => v)) : !sec.text;
+    : sec.key === "combat" ? !(sec.text || Object.values(sec.numbers || {}).some((v) => v))
+    : !(sec.text || Object.values(sec.fields || {}).some((v) => v) || (sec.rows || []).length);
   const hint = (C.cat.template.sections.find((t) => t.key === sec.key) || {}).hint;
   const touch = () => { sec.present = true; cChanged(false); };
   const card = h("section", { class: "card sec-card" + (!sec.present && empty ? " unused" : ""), id: "c-sec-" + sec.key },
@@ -167,7 +167,37 @@ function cSecCard(sec) {
             list: ["damage_type", "weak", "immune"].includes(n.key) ? "c-dl-damage" : n.key === "drops" ? "c-dl-items" : null,
             oninput: (e) => { nums[n.key] = e.target.value; touch(); } }))))));
   } else {
-    card.append(cArea(sec.text, "", (v) => { sec.text = v; touch(); }, sec.key === "anything-else" ? 2 : 3));
+    const f = sec.fields;
+    const set = (k) => (v) => { f[k] = v; touch(); cPreview(); };
+    if (sec.key === "who-are-they") {
+      card.append(h("div", { class: "c-fields" }, eField("Role", pickWord(PK.data.roles, f.role, set("role")), "Becomes the wiki page's role.")));
+    } else if (sec.key === "where-do-they-live-and-who-do-they-belong-to") {
+      card.append(h("div", { class: "c-fields" },
+        eField("Home", pickLink("locations", f.home, set("home"), { none: "— nowhere yet —" }), "Their home location (wiki home_location)."),
+        eField("Faction", pickLink("factions", f.faction, set("faction"), { none: "— none —" }), "No factions yet? ＋ Something new… makes the link; Claude makes the page.")));
+    } else if (sec.key === "their-day-the-loop") {
+      const rows = sec.rows;
+      card.append(h("div", { class: "c-rows" },
+        h("p", { class: "hint" }, "Where they are as the day goes on (becomes the wiki schedule). The real route is drawn in Godot; this is the plan."),
+        rows.map((r, i) => h("div", { class: "c-row" },
+          h("span", {}, "Step"), h("input", { type: "number", min: 0, value: r.step, class: "num", onchange: (e) => { r.step = e.target.value; touch(); cPreview(); } }),
+          pickLink("locations", r.place, (v) => { r.place = v; touch(); cPreview(); }, { none: "— where? —" }),
+          h("input", { value: r.doing || "", placeholder: "what they do (opens the shop)", class: "grow", oninput: (e) => { r.doing = e.target.value; touch(); } }),
+          h("button", { class: "small ghost", title: "Remove", onclick: () => { rows.splice(i, 1); cChanged(true); } }, "✕"))),
+        h("button", { class: "small", onclick: () => {
+          const last = rows[rows.length - 1];
+          rows.push({ step: last ? String(Number(last.step || 0) + 50) : "0", place: last ? last.place : "", doing: "" }); sec.present = true; cChanged(true);
+        } }, "+ where they are next")));
+    } else if (sec.key === "relationships") {
+      const rows = sec.rows;
+      card.append(h("div", { class: "c-rows" },
+        rows.map((r, i) => h("div", { class: "c-row" },
+          pickLink("characters", r.who, (v) => { r.who = v; touch(); cPreview(); }, { none: "— who? —" }),
+          h("input", { value: r.how || "", placeholder: "how (her uncle; owes him money)", class: "grow", oninput: (e) => { r.how = e.target.value; touch(); } }),
+          h("button", { class: "small ghost", title: "Remove", onclick: () => { rows.splice(i, 1); cChanged(true); } }, "✕"))),
+        h("button", { class: "small", onclick: () => { rows.push({ who: "", how: "" }); sec.present = true; cChanged(true); } }, "+ someone")));
+    }
+    card.append(cArea(sec.text, sec.fields || sec.rows ? "More notes…" : "", (v) => { sec.text = v; touch(); }, sec.key === "anything-else" ? 2 : 3));
   }
   return card;
 }
@@ -214,6 +244,7 @@ document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.
 window.addEventListener("beforeunload", (e) => { if (C.dirty) { e.preventDefault(); e.returnValue = ""; } });
 // tabs.js calls this the first time the tab is shown.
 async function charactersShown() {
-  if (C.loaded) { cStatus(); return; }
+  try { await picksLoad(); } catch (e) { /* dropdowns fall back to empty lists */ }
+  if (C.loaded) { cStatus(); if (C.doc) cRender(); return; }
   try { await cLoadCatalog(); } catch (e) { $("c-editor").textContent = "Couldn't reach the editor's server: " + e.message; }
 }

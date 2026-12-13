@@ -62,6 +62,9 @@ A form for the character pitch template (`templates/pitches/character-pitch.md`)
 | Start a new one | **New**, then the name and folder. The file is named `Pitch-<Name>.md`. |
 | Describe the look | **Base** is what every one of them has (the art prompt). **Never** is what would make it a different kind. |
 | Add parts that vary | **+ part**, name the slot (Legs, Head, Bone colour...), then fill in the options. The first option is the **default**; ★ makes another one the default. Each option has a **note** for things like "drops, +1 armour". |
+| Say who they are and where | **Role** (the usual ones, or ＋ Other), **Home** and **Faction** are dropdowns of what exists. |
+| Plan their day | Under *Their day*: **+ where they are next**, then a step, a place from the list and what they do. Becomes the wiki schedule (the real route is still drawn in Godot). |
+| Relationships | **+ someone**: pick them, then how they feel about each other. |
 | Give rough numbers | The **Numbers** box under Combat: HP, attack, damage, defence, dodge, what it sees, weak to, immune to, drops. Leave blank what you don't know. |
 
 Saving writes plain markdown (the right side shows it), e.g. `**Base:** ...`, `- Legs: bare bones | ragged pants (drops, +0 armour)` and `- HP: 10`. Text the editor doesn't recognise stays in the section's text box, so nothing in a hand-written pitch is lost. Sections a file doesn't have show faded ("not in the file yet") and are only added if you write in them.
@@ -115,11 +118,23 @@ For finding people, and getting to their conversations fast. Nothing to fill in:
 
 Where someone is comes from, strongest first: their **route file** (in that area for its steps, and only if its requirement holds), their wiki page's **`schedule`** (`- step: 40` / `location: "[[the-cave]]"` entries: here from step 40 to the next entry, which is how someone travels from town to town), or only their **`home_location`** ("lives here, no route yet").
 
+## Picking instead of typing
+
+Wherever a form wants a person, place, faction, quest, event, item, role or map tile, it's a dropdown of what the project already has (`picklists.py`): wiki pages, plus pitches not ingested yet (📝, under the id their wiki page will get). **＋ Something new…** makes a link to something that doesn't exist yet, and the warnings say so until it does.
+
+The warnings on the right also catch links that point nowhere, including `[[Pitch-Trina]]` (a pitch's file name) instead of `[[trina]]` (its wiki id). **🔧 Fix pitch links** rewrites those for you.
+
+Fields are saved as plain lines an ingest copies straight into the wiki page: `**Role:**`, `**Home:** [[place]]`, `**Faction:**`, `- Step 0: [[place]] — what they do`, `- [[someone]]: how` in character pitches; `**Giver:**`, `**Type:**`, `**Places:**`, `**People:**`, `**Needs:**`, `**Reward items:**`, `**Steps to finish:**` in quest pitches.
+
+## Quests
+
+Quest pitches in `raw/quest-pitches/`, as a form: **Giver**, **Type** (main, side, tutorial), **Places** and **People** (add several), **Needs** (quests done first), **Reward items** (from the game's items) and **Steps to finish**, each in its section above that section's text. **New** names the file after the quest.
+
 ## Events
 
 World events are things that happen at a set step every loop, whatever the player does (bandits take the town at step 3000). Each is a pitch in `raw/event-pitches/`; Claude turns it into a wiki page under `wiki/events/`.
 
-- **New**, a name, then the **Step**, **Where** (a wiki location) and the sections (what happens, what changes afterwards, what the player loses, whether it can be stopped, how the player finds out). **Save** (Ctrl+S).
+- **New**, a name, then the **Step**, **Where** (a place in the wiki, or one only pitched so far) and the sections (what happens, what changes afterwards, what the player loses, whether it can be stopped, how the player finds out). **Save** (Ctrl+S).
 - **Conversations tied to it** lists every conversation that says `before event [[this]]` or `after event [[this]]`; click one to open it.
 - Changing the step here also changes its wiki page's `step:`, so the timeline and the game agree. It's on the timeline straight away.
 
