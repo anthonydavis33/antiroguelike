@@ -12,6 +12,7 @@
   <button data-tab="characters" title="Character pitches (raw/character-pitches)">🧍 Characters</button>
   <button data-tab="items" title="The game's items (Game/anti-roguelike/data/items)">🗡️ Items</button>
   <button data-tab="world" title="Paint the world map; saves Godot's world_map.tscn">🗺️ World</button>
+  <button data-tab="areas" title="Inside an area: paint its ground, place props, set its doorways; saves its .tscn">🌲 Areas</button>
   <button data-tab="locations" title="Who is in each place, and their conversations">📍 Locations</button>
   <button data-tab="events" title="World events: things that happen at a set step every loop (raw/event-pitches)">⚡ Events</button>
   <button data-tab="timeline" title="Routes, conversations and quests on the steps of the day">🕒 Timeline</button>
@@ -104,6 +105,22 @@
 </div>
 </section>
 
+<section id="tab-areas" class="tab" hidden>
+<header class="topbar">
+  <select id="a-area"></select>
+  <button id="a-zoom-out" title="Zoom out">−</button>
+  <button id="a-zoom-in" title="Zoom in">+</button>
+  <button id="a-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+  <button id="a-reload" title="Read the scene again">⟳ Reload</button>
+  <button id="a-save" class="primary" title="Save into the area's .tscn (Ctrl+S)">Save</button>
+  <span id="a-status" class="status"></span>
+</header>
+<div class="w-layout">
+  <div class="w-left"><div id="a-palette" class="w-palette a-palette"></div><div class="w-scroll"><canvas id="a-canvas"></canvas></div></div>
+  <aside id="a-side" class="side"></aside>
+</div>
+</section>
+
 <section id="tab-locations" class="tab" hidden>
 <header class="topbar">
   <input id="l-search" type="search" placeholder="Find a person or conversation…" title="Search everyone, in every place">
@@ -182,6 +199,7 @@
 <script src="locations.js"></script>
 <script src="events.js"></script>
 <script src="world.js"></script>
+<script src="areas.js"></script>
 <script src="tabs.js"></script>
 </body>
 </html>

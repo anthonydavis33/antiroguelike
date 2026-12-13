@@ -90,6 +90,18 @@ Paints the world map and saves it straight into Godot's `scenes/areas/world_map.
 - A location pitch that names a **World-map tile** shows as a dashed 📝 tile: click it in Places and **Make it** turns it into a place.
 - The Maw is shown in red. `tests/test_world_map.gd` checks a saved map in Godot (every place on a tile, its area loads, its doorway exists).
 
+## Areas
+
+Inside one area (a town, the cave, a forest tile): paint it, dress it, set its doorways. Open it from the list, or **🌲 Open its area** on a place in the World tab. Saving writes the area's `.tscn` (only what you changed); reopen it in Godot after.
+
+- **🖌 Terrain:** paint grass, dirt, cobblestone, water (the cave: floor, rock). The edges are drawn as in the game: Godot rebuilds them from the paint whenever the area loads. A 1-cell brush lines up with the grid you walk on. **Ground in this area** sets which terrains you can't walk on or see past (water blocks in Stillbrook but not in the forest, unless you tick it).
+- **🏠 Houses** (areas with a building layer, like Stillbrook): paint a house's floor, one cell per square, and a **floor with a door**. Each patch is one house; Godot builds its stone walls, the door in the outside wall (south first) and its roof.
+- **🌲 Props:** pick a tree, rock, well or piece of furniture (everything in `scenes/props/`) and click or drag to place it. **👆 Select** to drag props around (Delete removes); **⌫ Erase props** to clear them.
+- **🚪 Doorway:** drag over the cells Seth leaves by, then set where it goes (the world map, or a doorway in another area), which way he walks to leave, and where he stands when he arrives.
+- People, Seth and Interactables are shown so you can build around them, not moved: people walk their routes (Route Editor; when they're here in the Locations tab).
+- An area **made from a base** (like the sword glade from the forest) shows the base's props and doorways lighter: change those in the base. What you add is its own, and painting its ground changes it only there.
+- Not yet: adding a building layer to an area that has none, or interior walls. `tests/test_area_scenes.gd` checks every area in Godot after edits.
+
 ## Locations
 
 For finding people, and getting to their conversations fast. Nothing to fill in: it's read from the route files, the wiki and the dialogue.

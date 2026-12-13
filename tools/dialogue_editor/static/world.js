@@ -276,6 +276,7 @@ function wPlaceCard(x, y, place, pitch) {
     eField("Name on the map", name), eField("Id", id),
     eField("Its area", scene, "The scene you go into from this tile."),
     eField("Arrive at doorway", arrival, "Where Seth comes in (an AreaExit's id in that scene)."),
+    area ? h("p", {}, h("button", { class: "small", onclick: () => wOpenArea(area.scene) }, "🌲 Open its area")) : null,
     h("details", {}, h("summary", {}, "New area for it…"),
       h("p", { class: "hint" }, "Makes a copy of a base area (like the sword glade is the forest base) that you then dress in Godot: trees, props, people."),
       eField("Start from", base), eField("Wiki location", loc, "Its wiki page, so the timeline and the demons know it."),
@@ -294,6 +295,12 @@ function wPlaceCard(x, y, place, pitch) {
       wChanged(); wDraw();
     } }, "Remove this place")));
   return card;
+}
+
+async function wOpenArea(scene) {
+  if (W.dirty && !confirm("Your world map has unsaved changes. Open the area anyway? (They stay here until you save or reload.)")) return;
+  showTab("areas");
+  await areasShown(scene);
 }
 
 // ---- saving -------------------------------------------------------------------------------

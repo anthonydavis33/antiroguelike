@@ -39,6 +39,7 @@ import dialogue_format as fmt  # noqa: E402
 import event_format  # noqa: E402
 import location_format  # noqa: E402
 import world_format  # noqa: E402
+import area_format  # noqa: E402
 import item_format  # noqa: E402
 import pitch_format  # noqa: E402
 import tags  # noqa: E402
@@ -316,6 +317,47 @@ def world_save(body):
     if made:
         note += " New area%s: %s (dress %s in Godot)." % ("s" if len(made) > 1 else "", ", ".join(r for _, _, r in made), "them" if len(made) > 1 else "it")
     return 200, {**world_data(), "message": "Saved the world map." + note}
+
+
+# --- Areas tab: inside an area scene ----------------------------------------------------
+
+def _area_res(res):
+    if not isinstance(res, str) or not res.startswith("res://scenes/areas/") or not res.endswith(".tscn") or ".." in res:
+        raise ValueError("Not an area scene: %s" % res)
+    if res.endswith("/world_map.tscn"):
+        raise ValueError("The world map is edited in the World tab.")
+    p = area_format.res_to_path(GAME, res)
+    if not p.exists():
+        raise ValueError("No such area: %s" % res)
+    return p
+
+
+def area_data(res):
+    _area_res(res)
+    a = area_format.read(GAME, res)
+    places = {p["scene"]: p for p in world_format.read(_read(world_scene()))["places"]}
+    a["place"] = places.get(res)
+    a["areas"] = world_format.areas(GAME)
+    return a
+
+
+def area_save(body):
+    res = body.get("scene", "")
+    try:
+        p = _area_res(res)
+    except ValueError as e:
+        return 400, {"error": str(e)}
+    err = _changed_on_disk(p, body)
+    if err:
+        return 409, err
+    try:
+        text = area_format.write(GAME, res, body.get("terrain", []), body.get("props", []), body.get("exits", []),
+                                 body.get("blocked"), body.get("sight"), body.get("buildings"))
+    except ValueError as e:
+        return 400, {"error": str(e)}
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    return 200, {**area_data(res), "message": "Saved %s. Reopen it in Godot to see it there." % res.replace("res://", "")}
 
 
 def char_dir() -> Path:
@@ -796,6 +838,13 @@ class Handler(BaseHTTPRequestHandler):
                                     "markdown": location_format.render(doc), "warnings": location_format.check(doc)})
         if url.path == "/api/world":
             return self._send(200, world_data())
+        if url.path == "/api/areas":
+            return self._send(200, {"areas": world_format.areas(GAME), "props": area_format.prop_catalog(GAME)})
+        if url.path == "/api/area":
+            try:
+                return self._send(200, area_data(q.get("scene", [""])[0]))
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
         if url.path == "/api/locations":
             return self._send(200, locations_data())
         if url.path == "/api/item":
@@ -885,6 +934,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"path": rel, "mtime": p.stat().st_mtime})
         if url.path == "/api/world/save":
             return self._send(*world_save(body))
+        if url.path == "/api/area/save":
+            return self._send(*area_save(body))
         if url.path == "/api/location/render":
             doc = body.get("doc") or {}
             return self._send(200, {"markdown": location_format.render(doc), "warnings": location_format.check(doc)})

@@ -1,9 +1,9 @@
-// Switches between the Dialogue, Characters, Items, World, Locations, Events and Timeline tabs. The tab shows in the
+// Switches between the Dialogue, Characters, Items, World, Areas, Locations, Events and Timeline tabs. The tab shows in the
 // address (#characters) so a reload stays on it.
 "use strict";
 
 function showTab(name) {
-  if (!["dialogue", "characters", "items", "world", "locations", "events", "timeline"].includes(name)) name = "dialogue";
+  if (!["dialogue", "characters", "items", "world", "areas", "locations", "events", "timeline"].includes(name)) name = "dialogue";
   document.body.dataset.tab = name;
   for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("active", b.dataset.tab === name);
   for (const s of document.querySelectorAll(".tab")) s.hidden = s.id !== "tab-" + name;
@@ -14,6 +14,7 @@ function showTab(name) {
   else if (name === "timeline") timelineShown();
   else if (name === "locations") locationsShown();
   else if (name === "world") worldShown();
+  else if (name === "areas") areasShown();
   else if (name === "events") eventsShown();
   else updateStatus();
 }
