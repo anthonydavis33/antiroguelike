@@ -301,7 +301,7 @@ function field(part, term, siblings) {
     }
     return input(cur, (x) => set(`"${x}"`), { class: "txt", placeholder: "choice words" });
   }
-  if (["npc", "quest", "link"].includes(t)) return pagePicker(t, v, (x) => { set(`[[${x}]]`); changed(true); }, ALL_CHARACTER_TAGS.includes(term.tag));
+  if (["npc", "quest", "link", "event"].includes(t)) return pagePicker(t, v, (x) => { set(`[[${x}]]`); changed(true); }, ALL_CHARACTER_TAGS.includes(term.tag));
   if (t === "mood") return moodPicker(v, (x) => { set(x); changed(true); });
   if (S.cat.enums[t]) return select(S.cat.enums[t], v, (x) => { set(x); changed(); });
   if (t === "number") return numberInput(v, set, false);
@@ -347,16 +347,17 @@ function pagePicker(kind, value, onPick, allCharacters) {
   const charLabel = allCharacters ? "Characters" : "Quest givers";
   const groups = kind === "npc" ? [[charLabel, chars]]
     : kind === "quest" ? [["Quests", S.cat.quests]]
+    : kind === "event" ? [["World events", S.cat.events || []]]
     : [[charLabel, chars], ["Places", S.cat.locations], ["Quests", S.cat.quests]];
   const ids = groups.flatMap(([, ps]) => ps.map((p) => p.id));
   const missing = cur && !ids.includes(cur);
   const el = h("select", { class: "page" + (missing ? " bad" : ""), title: "Pages in the wiki. A new character, quest or place needs its wiki page first.", onchange: (e) => { if (e.target.value !== "__all") onPick(e.target.value); } },
-    h("option", { value: "", disabled: true }, { npc: "pick a character…", quest: "pick a quest…" }[kind] || "pick a page…"),
+    h("option", { value: "", disabled: true }, { npc: "pick a character…", quest: "pick a quest…", event: "pick an event…" }[kind] || "pick a page…"),
     missing ? h("option", { value: cur, class: "missing" }, `${cur} (not in the wiki)`) : null,
     groups.map(([label, ps]) => h("optgroup", { label },
       ps.length ? ps.map((p) => h("option", { value: p.id }, p.name && p.name !== p.id ? `${p.name} (${p.id})` : p.id))
         : h("option", { disabled: true }, `no ${label.toLowerCase()} in the wiki yet`))),
-    !allCharacters && kind !== "quest" ? h("option", { value: "__all" }, "show every character…") : null);
+    !allCharacters && !["quest", "event"].includes(kind) ? h("option", { value: "__all" }, "show every character…") : null);
   el.value = cur;
   el.addEventListener("change", () => {
     if (el.value !== "__all") return;

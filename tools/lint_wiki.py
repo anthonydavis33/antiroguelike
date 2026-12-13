@@ -40,6 +40,7 @@ FOLDER_TYPES = {
     "locations": "location",
     "lore": "lore",
     "quests": "quest",
+    "events": "event",
 }
 
 S, L, M = "scalar", "list", "map"
@@ -70,6 +71,11 @@ SCHEMA = {
         "prerequisites": L, "objectives": L, "rewards": L, "failure_conditions": L,
         "step_estimate": S, "loop_knowledge": L, "related": L,
     },
+    "event": {
+        "summary": S, "step": S, "end_step": S, "location": S, "characters_involved": L,
+        "factions_involved": L, "preventable": S, "changes": L, "locks_out": L,
+        "foreshadowing": L, "loop_knowledge": L, "related": L,
+    },
 }
 ART_SCHEMA = {
     "character": {"visual_description": S, "pixellab_character_id": S, "asset_paths": L},
@@ -85,7 +91,7 @@ LINK_FIELDS = {
     "faction", "home_location", "leader", "headquarters", "region",
     "members", "territory", "allies", "rivals", "factions_present",
     "notable_characters", "connections", "dependencies", "related",
-    "giver", "locations", "characters_involved",
+    "giver", "locations", "characters_involved", "location", "factions_involved",
 }
 STATUSES = {"draft", "canon"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -500,6 +506,15 @@ def lint_page(rep, path: Path, ptype: str, fm) -> None:
                 rep.error(path, f"schedule[{n}] must have 'step' and 'location'")
             elif not isinstance(entry["step"], int):
                 rep.error(path, f"schedule[{n}].step must be a whole number, got {entry['step']!r}")
+    if ptype == "event":
+        for field in ("step", "end_step"):
+            v = fm.get(field)
+            if not is_empty(v) and not (isinstance(v, int) and v >= 0):
+                rep.error(path, f"'{field}' must be a whole step number, got {v!r}")
+        if is_empty(fm.get("step")):
+            rep.warn(path, "event has no 'step' yet, so the timeline can't place it")
+        elif isinstance(fm.get("end_step"), int) and fm["end_step"] < fm["step"]:
+            rep.error(path, "'end_step' is before 'step'")
     if isinstance(fm.get("loop_knowledge"), list):
         for n, entry in enumerate(fm["loop_knowledge"], 1):
             if not isinstance(entry, dict) or "unlock" not in entry or "how" not in entry:

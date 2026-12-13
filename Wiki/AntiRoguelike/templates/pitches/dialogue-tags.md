@@ -67,6 +67,8 @@ Use after `**requires:**`, on a line, a choice, or the whole conversation ("Requ
 | --------------------------- | --------------------------------------------------- | ------------------- |
 | `loop >= N`                 | From the Nth loop on. Also `loop = N`, `loop <= N`. | `loop >= 2`         |
 | `step <from>–<to>`          | Only during these steps of the day.                 | `step 0–40`         |
+| `before event [[x]]` **(new)** | Only until a world event (`wiki/events/`) happens. Follows the event when it moves. | `before event [[bandit-raid]]` |
+| `after event [[x]]` **(new)** | Only once a world event has happened. | `after event [[bandit-raid]]` |
 | `steps left <= N` **(new)** | Close to the catastrophe.                           | `steps left <= 10`  |
 | `after catastrophe`         | Once the demons are out.                            | `after catastrophe` |
 

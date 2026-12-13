@@ -85,6 +85,7 @@ One picture of the whole day, so you can see who is where and what can happen at
 
 - **Across:** the steps of the day, up to the catastrophe (red line) and on to when the demons reach each area and overrun it (shaded red).
 - **Down:** grouped by area. Each person has their **route** (from the Route Editor's files in `Game/anti-roguelike/data/routes/`: blue blocks are where they wait, dotted lines where they walk, ⚑ the notes on the route) and their **conversations** (green bars over their step window; a dashed bar spanning the day can happen any time). Thin purple strips under a bar are lines with their own step window.
+- **⚡ World events** at the top: things that happen at a fixed step every loop, whatever the player does (bandits take the town at step 3000). Each is a gold line down the whole chart. They come from `wiki/events/` pages and from pitches in `raw/event-pitches/` (copy `templates/pitches/event-pitch.md`; it shows here as soon as its **Step:** line has a number, even before Claude makes its wiki page).
 - **Quests** at the bottom: each beat (▶ starts, ◆ stage, … needs, ■ ends) sits on the conversation that makes it happen, so you can see if the order works. ⚠ marks a beat that ends before the one above it can start.
 - **Point at any step:** the side panel says where everyone is at that step, which conversations can happen, and where the demons are.
 
@@ -95,6 +96,8 @@ One picture of the whole day, so you can see who is where and what can happen at
 | Type exact steps, or make it any time again | Click the bar; use the boxes and **Set** or **Any time** on the right. |
 | Make someone wait longer or shorter | Drag the right edge of a blue wait block. The rest of their route moves along with it. |
 | Move a note on a route | Drag the ⚑. |
+| Move a world event | Drag its ◆, or click it and type the step. Its wiki page (`step:`) and its pitch (`**Step:**`) both change. |
+| Make a conversation exist only before (or after) an event | In the Dialogue tab, add the requirement **Before a world event** (`before event [[bandit-raid]]`) or **After a world event**. On the timeline its bar ends (or starts) at the event, in gold, and follows the event when you drag it. The game gets it as a step window, re-exported each time. |
 | Undo | **↶ Undo** or Ctrl+Z (the last 50 changes made on this tab while the editor is open). |
 | Zoom | **+** / **−**, **Whole day**, or Ctrl+scroll. |
 | See your partner's or Godot's changes | **⟳ Reload**. If a file changed since the timeline loaded, a drag is refused and the timeline reloads, so nothing is overwritten. |

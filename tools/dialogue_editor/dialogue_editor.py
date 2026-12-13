@@ -292,6 +292,7 @@ def build_index():
         "npcs": chars,
         "quests": quests,
         "links": chars + quests + places,
+        "events": [{"id": e["id"], "name": e["name"]} for e in timeline.events(CONFIG["vault"])],
         "locations": places,
         "markers": game_places(),
         "route_notes": route_notes,
@@ -352,7 +353,8 @@ def timeline_data():
     for p in sorted((CONFIG["vault"] / "wiki" / "quests").glob("*.md")):
         m = re.search(r'^step_estimate:\s*"?([^"\n]*)"?\s*$', _read(p), re.M)
         quests[p.stem] = {"name": _frontmatter_name(p) or p.stem, "step_estimate": m.group(1) if m else ""}
-    data = timeline.build(GAME, sources, lambda n: ex.speaker(n)["npc"], chars, quests)
+    data = timeline.build(GAME, sources, lambda n: ex.speaker(n)["npc"], chars, quests,
+                          world_events=timeline.events(CONFIG["vault"]))
     data["undo"] = TIMELINE_UNDO[-1]["what"] if TIMELINE_UNDO else ""
     return data
 
@@ -375,6 +377,8 @@ def timeline_edit(body):
         p = _timeline_file(body.get("path", ""), [dialogue_dir(), placeholder_dir()])
         if p is None or p.suffix != ".md":
             return 400, {"error": "That conversation file isn't in the dialogue folder."}
+    elif kind == "event":
+        return _timeline_event_edit(body)
     elif kind in ("wait", "note"):
         p = _timeline_file(str(routes_dir() / body.get("file", "")), [routes_dir()])
         if p is None or p.suffix != ".tres":
@@ -406,7 +410,7 @@ def timeline_edit(body):
         return 200, {"timeline": timeline_data(), "message": "Nothing changed."}
     with open(p, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(after)
-    TIMELINE_UNDO.append({"path": p, "before": before, "after": after, "what": what})
+    TIMELINE_UNDO.append({"files": [(p, before, after)], "what": what})
     del TIMELINE_UNDO[:-50]
     msg = "Saved: " + what + "." + _export_note(p)
     return 200, {"timeline": timeline_data(), "message": msg}
@@ -416,15 +420,54 @@ def timeline_undo():
     if not TIMELINE_UNDO:
         return 400, {"error": "Nothing to undo."}
     last = TIMELINE_UNDO[-1]
-    p = last["path"]
-    if not p.exists() or _read(p) != last["after"]:
-        TIMELINE_UNDO.clear()
-        return 409, {"error": "%s changed since then (another tab, your partner or git), so it can't be undone here." % p.name,
-                     "timeline": timeline_data()}
+    for p, _before, after in last["files"]:
+        if not p.exists() or _read(p) != after:
+            TIMELINE_UNDO.clear()
+            return 409, {"error": "%s changed since then (another tab, your partner or git), so it can't be undone here." % p.name,
+                         "timeline": timeline_data()}
     TIMELINE_UNDO.pop()
-    with open(p, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(last["before"])
-    return 200, {"timeline": timeline_data(), "message": "Undone: " + last["what"] + "." + _export_note(p)}
+    for p, before, _after in last["files"]:
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(before)
+    return 200, {"timeline": timeline_data(), "message": "Undone: " + last["what"] + "." + _export_note(last["files"][0][0])}
+
+
+def _timeline_event_edit(body):
+    """Move a world event: its wiki page and its pitch together. Conversations tied to it
+    (before/after event) follow, since the game's dialogue is re-exported."""
+    ev = next((e for e in timeline.events(CONFIG["vault"]) if e["id"] == body.get("id")), None)
+    if ev is None:
+        return 400, {"error": "No such event: %s" % body.get("id")}
+    try:
+        step = int(body["step"])
+    except (KeyError, ValueError, TypeError):
+        return 400, {"error": "Give the event a step."}
+    seen = {f["path"]: f["mtime"] for f in body.get("files", [])}
+    changes = []
+    for f in ev["files"]:
+        p = Path(f["path"])
+        if p.resolve() in [x.resolve() for x, _, _ in changes]:
+            continue
+        if abs(seen.get(f["path"], f["mtime"]) - p.stat().st_mtime) > 0.001:
+            return 409, {"error": "%s changed on disk since the timeline was loaded (your partner, git or another tab). "
+                                  "The timeline now shows the new version; move it again." % p.name,
+                         "conflict": True, "timeline": timeline_data()}
+        before = _read(p)
+        try:
+            changes.append((p, before, timeline.set_event_step(before, step)))
+        except ValueError as e:
+            return 400, {"error": "%s: %s" % (p.name, e)}
+    changes = [c for c in changes if c[1] != c[2]]
+    if not changes:
+        return 200, {"timeline": timeline_data(), "message": "Nothing changed."}
+    for p, _before, after in changes:
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(after)
+    what = "%s moved to step %d" % (ev["name"], step)
+    TIMELINE_UNDO.append({"files": changes, "what": what})
+    del TIMELINE_UNDO[:-50]
+    names = " and ".join("its wiki page" if p.parent.name == "events" else "its pitch" for p, _, _ in changes)
+    return 200, {"timeline": timeline_data(), "message": "Saved: %s (%s).%s" % (what, names, _export_note(changes[0][0]))}
 
 
 def _export_note(p: Path) -> str:
@@ -447,7 +490,8 @@ def wiki_pages():
     chars = {p["id"] for p in _pages("characters")}
     quests = {p["id"] for p in _pages("quests")}
     places = {p["id"] for p in _pages("locations")}
-    return {"npc": chars, "quest": quests, "link": chars | quests | places}
+    return {"npc": chars, "quest": quests, "link": chars | quests | places,
+            "event": {e["id"] for e in timeline.events(CONFIG["vault"])}}
 
 
 class Handler(BaseHTTPRequestHandler):

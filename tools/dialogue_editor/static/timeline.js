@@ -47,6 +47,7 @@ function tEnd() {
   const d = T.data;
   let end = d.budget;
   for (const a of d.areas) if (a.overrun_at) end = Math.max(end, a.overrun_at);
+  for (const e of d.events || []) end = Math.max(end, (e.end_step || e.step || 0) + Math.ceil(end * 0.05));
   return end + 10;
 }
 const xOf = (step) => TL.label + step * T.pps;
@@ -68,6 +69,11 @@ function tLayout() {
   let y = TL.ruler;
   const add = (r, hgt) => { r.y = y; r.h = hgt; rows.push(r); y += hgt; };
   let lastArea = null;
+  const evs = (d.events || []).filter((e) => !T.area || !e.area || e.area === T.area);
+  if (evs.length) {
+    add({ type: "section", name: "World events", icon: "⚡" }, TL.head + 6);
+    for (const e of evs) add({ type: "event", event: e }, TL.row);
+  }
   for (const lane of d.lanes) {
     const area = lane.areas[0] || "";
     if (T.area && !lane.areas.includes(T.area)) continue;
@@ -142,12 +148,14 @@ function tRender() {
       tDrawConvo(body, fixed, r);
     } else if (r.type === "section") {
       body.append(el("rect", { x: 0, y: r.y, width, height: r.h, class: "t-area-band" }));
-      fixed.append(el("text", { x: 8, y: r.y + 18, class: "t-area-name" }, "📜 " + r.name));
+      fixed.append(el("text", { x: 8, y: r.y + 18, class: "t-area-name" }, (r.icon || "📜") + " " + r.name));
     } else if (r.type === "quest") {
       fixed.append(el("text", { x: 14, y: r.y + 15, class: "t-lane-name" }, tFit(r.quest.name, TL.label - 20)));
       if (r.quest.step_estimate) body.append(el("text", { x: xOf(0) + 4, y: r.y + 15, class: "t-dim" }, r.quest.name + " — takes " + r.quest.step_estimate + " steps (wiki estimate)"));
     } else if (r.type === "beat") {
       tDrawBeat(body, fixed, r);
+    } else if (r.type === "event") {
+      tDrawEvent(body, fixed, r);
     }
   }
   // Quest arrows between beats that have a window.
@@ -164,6 +172,12 @@ function tRender() {
   ruler.append(el("line", { x1: xOf(budget), x2: xOf(budget), y1: 0, y2: TL.ruler, class: "t-catastrophe" }));
   ruler.append(el("text", { x: xOf(budget) + 4, y: 12, class: "t-catastrophe-text" }, `⚠ catastrophe (step ${budget})`));
   body.append(el("line", { x1: xOf(budget), x2: xOf(budget), y1: TL.ruler, y2: height, class: "t-catastrophe" }));
+  for (const e of T.data.events || []) {
+    if (e.step == null) continue;
+    body.append(el("line", { x1: xOf(e.step), x2: xOf(e.step), y1: TL.ruler, y2: height, class: "t-event-line" }));
+    ruler.append(el("line", { x1: xOf(e.step), x2: xOf(e.step), y1: 14, y2: TL.ruler, class: "t-event-line" }));
+    ruler.append(el("text", { x: xOf(e.step) + 4, y: 24, class: "t-event-text" }, `⚡ ${e.name} (${e.step})`));
+  }
   const cursor = el("line", { x1: 0, x2: 0, y1: 0, y2: height, class: "t-cursor", id: "t-cursor", visibility: "hidden" });
   svg.append(cursor);
   tStick();
@@ -219,10 +233,24 @@ function tFit(text, w) {
 }
 
 function tWindowBar(body, r, w, opts) {
-  // w: [from, to] or null (any time). opts: {label, key, edit, cls, sub}
+  // w: [from, to] or null (any time). opts: {label, key, edit, cls, sub, ev}
+  // ev: {event, how}: the window comes from a world event, so it moves with the event.
   const budget = T.data.budget;
   const any = !w;
-  const from = any ? 0 : w[0], to = any ? budget - 1 : w[1];
+  const from = any ? 0 : w[0], to = any ? budget - 1 : (opts.ev && opts.ev.how === "after" ? Math.max(w[1], tEnd()) : w[1]);
+  if (opts.ev) {
+    const ev = (T.data.events || []).find((e) => e.id === opts.ev.event);
+    const evName = ev ? ev.name : opts.ev.event;
+    const x = xOf(from), wid = (to - from + 1) * T.pps;
+    const y = r.y + (opts.sub ? r.h - 8 : 3), hh = opts.sub ? 5 : r.h - (opts.hasSub ? 12 : 6);
+    const g = el("g", { class: `t-bar ${opts.cls || ""} from-event${T.selected === opts.key ? " sel" : ""}`, "data-key": opts.key });
+    g.append(el("rect", { x, y, width: Math.max(wid, 3), height: hh, rx: opts.sub ? 2 : 5 }));
+    if (!opts.sub && wid > 24) g.append(el("text", { x: x + 6, y: y + hh / 2 + 4, class: "t-bar-text" }, tFit(`${opts.ev.how} ⚡ ${evName} · ` + opts.label, wid - 10)));
+    g.append(el("title", {}, `${opts.tip || opts.label}\nOnly ${opts.ev.how} ${evName}. Drag the event to move it.`));
+    body.append(g);
+    T.hit.push({ key: opts.key, kind: "bar", x, y, w: wid, h: hh, ...opts.info });
+    return;
+  }
   const x = xOf(from), wid = (to - from + 1) * T.pps;
   const y = r.y + (opts.sub ? r.h - 8 : 3), hh = opts.sub ? 5 : r.h - (opts.hasSub ? 12 : 6);
   const g = el("g", { class: `t-bar ${opts.cls || ""}${any ? " any" : ""}${T.selected === opts.key ? " sel" : ""}`, "data-key": opts.key });
@@ -244,10 +272,10 @@ function tDrawConvo(body, fixed, r) {
   const edit = { kind: "window", path: c.path, line: "", mtime: c.mtime };
   const label = c.title + (c.conditions.length ? " — " + c.conditions.join("; ") : "");
   tWindowBar(body, r, c.window, { label, key: tKey({ convo: c.id }), edit, cls: c.placeholder ? "convo placeholder" : "convo",
-    hasSub: c.lines.length > 0, info: { convo: c }, tip: `${c.title}${c.placeholder ? " (placeholder)" : ""}\n${c.conditions.join("\n")}` });
+    hasSub: c.lines.length > 0, ev: c.window ? c.from_event : null, info: { convo: c }, tip: `${c.title}${c.placeholder ? " (placeholder)" : ""}\n${c.conditions.join("\n")}` });
   for (const l of c.lines) {
     tWindowBar(body, r, l.window, { sub: true, label: "line " + l.line, key: tKey({ convo: c.id, line: l.line }),
-      edit: { ...edit, line: l.line }, cls: "line", info: { convo: c, line: l.line }, tip: `${c.title}, line "${l.line}"` });
+      edit: { ...edit, line: l.line }, cls: "line", ev: l.window ? l.from_event : null, info: { convo: c, line: l.line }, tip: `${c.title}, line "${l.line}"` });
   }
 }
 
@@ -263,6 +291,25 @@ function tDrawBeat(body, fixed, r) {
   tWindowBar(body, r, b.window, { label: `${owner ? owner.name : "?"}: ${c.title}` + (b.line ? ` (line "${b.line}")` : ""),
     key: tKey({ convo: c.id, beat: b.what + b.line }), edit, cls: "beat " + b.what.split(" ")[0], info: { convo: c, beat: b }, tip: `${b.what} in ${c.title}, line "${b.line}"` });
   r.barX = b.window ? xOf(b.window[0]) : xOf(0);
+}
+
+function tDrawEvent(body, fixed, r) {
+  const e = r.event;
+  fixed.append(el("text", { x: 24, y: r.y + 16, class: "t-sub" + (e.pitch_only ? " placeholder" : "") }, tFit("⚡ " + e.name, TL.label - 30)));
+  const key = tKey({ event: e.id });
+  if (e.step == null) {
+    body.append(el("text", { x: xOf(0) + 4, y: r.y + 16, class: "t-warn-text" }, `${e.name}: no step yet (set **Step:** in its pitch, or step: on its page)`));
+    return;
+  }
+  const g = el("g", { class: `t-event${T.selected === key ? " sel" : ""}`, "data-key": key });
+  const x = xOf(e.step), y = r.y + r.h / 2;
+  if (e.end_step && e.end_step > e.step) g.append(el("rect", { x, y: r.y + 6, width: (e.end_step - e.step) * T.pps, height: r.h - 12, rx: 3, class: "t-event-span" }));
+  g.append(el("path", { d: `M ${x} ${y - 8} L ${x + 8} ${y} L ${x} ${y + 8} L ${x - 8} ${y} Z`, class: "t-event-mark",
+    "data-drag": tKey({ kind: "event", id: e.id, step: e.step, files: e.files.map((f) => ({ path: f.path, mtime: f.mtime })) }) }));
+  g.append(el("text", { x: x + 12, y: y + 4, class: "t-bar-text" }, `${e.name}, step ${e.step}` + (e.summary ? " — " + e.summary : "") + (e.pitch_only ? " (pitch, no wiki page yet)" : "")));
+  g.append(el("title", {}, `${e.name}: step ${e.step}${e.end_step ? "–" + e.end_step : ""}\n${e.summary || ""}\nDrag the ◆ to move it. Conversations tied to it with before/after event move with it.`));
+  body.append(g);
+  T.hit.push({ key, kind: "event", x: x - 8, y: r.y, w: 16, h: r.h, event: e });
 }
 
 function tDrawQuestLinks(body) {
@@ -306,6 +353,7 @@ function tAt(step) {
       if (c.window && c.window[0] <= step && step <= c.window[1]) out.push(h("div", { class: "t-at convo" }, "💬 ", h("b", {}, c.title), " can happen now"));
     }
   }
+  for (const e of T.data.events || []) if (e.step != null && step >= e.step) out.push(h("div", { class: "t-at event" }, `⚡ ${e.name} has happened` + (e.end_step && step < e.end_step ? " (still going)" : "")));
   for (const a of T.data.areas) if (a.demons_at && step >= a.demons_at) out.push(h("div", { class: "t-at bad" }, `👹 demons in ${a.name}` + (step >= a.overrun_at ? " (overrun)" : "")));
   return out;
 }
@@ -321,11 +369,15 @@ function tSide() {
     const c = tConvo(sel.convo);
     if (c) side.append(tConvoCard(c, sel.line));
   }
+  if (sel && sel.event) {
+    const e = (T.data.events || []).find((x) => x.id === sel.event);
+    if (e) side.append(tEventCard(e));
+  }
   if (T.data.warnings.length) {
     side.append(h("h4", {}, "Check"));
     for (const w of T.data.warnings) side.append(h("div", { class: "w" }, w));
   }
-  side.append(h("p", { class: "hint" }, "Drag a bar to move its step window, or its ends to resize it. Drag an end of an “any time” bar to give it a window. Drag the right edge of a wait on a route to change how long they wait, and a ⚑ note along the route. Ctrl+scroll zooms."));
+  side.append(h("p", { class: "hint" }, "Drag a bar to move its step window, or its ends to resize it. Drag an end of an “any time” bar to give it a window. Drag the right edge of a wait on a route to change how long they wait, a ⚑ note along the route, and a ⚡ world event's ◆. Ctrl+scroll zooms."));
 }
 
 function tConvoCard(c, lineId) {
@@ -345,6 +397,26 @@ function tConvoCard(c, lineId) {
     const name = c.path.split(/[\\/]/).pop();
     card.append(h("p", {}, h("button", { class: "small", onclick: () => { showTab("dialogue"); openFile(name); } }, "Open in the Dialogue tab")));
   }
+  return card;
+}
+
+function tEventCard(e) {
+  const card = h("div", { class: "item-card" });
+  card.append(h("h3", {}, "⚡ " + e.name));
+  if (e.summary) card.append(h("div", {}, e.summary));
+  if (e.pitch_only) card.append(h("div", { class: "hint" }, "Only a pitch so far: ask Claude to ingest it for a wiki page."));
+  for (const f of e.files) card.append(h("div", { class: "meta" }, f.path.replace(/^.*?(Wiki[\\/]|Game[\\/])/, "$1")));
+  const step = h("input", { type: "number", min: 0, value: e.step ?? "", class: "num" });
+  if (e.step != null) card.append(h("div", { class: "t-win" }, "Step ", step, " ",
+    h("button", { class: "small primary", onclick: () => tEdit({ kind: "event", id: e.id, step: Number(step.value), files: e.files }) }, "Set")));
+  const tied = [];
+  for (const l of T.data.lanes) for (const c of l.convos) {
+    if (c.from_event && c.from_event.event === e.id) tied.push(`💬 ${c.title}: only ${c.from_event.how} it`);
+    for (const ln of c.lines) if (ln.from_event && ln.from_event.event === e.id) tied.push(`💬 ${c.title}, line "${ln.line}": only ${ln.from_event.how} it`);
+  }
+  card.append(h("h4", {}, "Tied to it"));
+  card.append(...(tied.length ? tied.map((t) => h("div", { class: "t-cond" }, t))
+    : [h("div", { class: "hint" }, `Nothing yet. In the Dialogue tab, give a conversation the requirement “before event [[${e.id}]]” (or “after event”) and it follows this event.`)]));
   return card;
 }
 
@@ -427,6 +499,10 @@ function tDragResult(dr) {
   if (d.kind === "wait") {
     const delta = Math.max(n, -(d.end - d.start - 1));
     return { at: d.end + delta, text: `wait ${delta >= 0 ? "+" : ""}${delta} (until step ${d.end + delta - 1})`, body: { kind: "wait", file: d.file, index: d.index, delta, mtime: d.mtime }, delta };
+  }
+  if (d.kind === "event") {
+    const s = Math.max(0, d.step + n);
+    return { at: s, text: `event at step ${s}`, body: { kind: "event", id: d.id, step: s, files: d.files }, delta: n };
   }
   if (d.kind === "note") {
     const s = Math.max(0, d.step + n);

@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-13 — ingest — world events page type
+- **Base commit:** 5658ac9
+- **Raw sources:** none (schema change, owner's request)
+- **Pages created:** none. New page type `event` (`wiki/events/`): `templates/event.md`, pitch `templates/pitches/event-pitch.md` (for `raw/event-pitches/`), example `example-harbor-fire`; linter knows it (`step` must be a whole number).
+- **Pages updated:** [[index]] (Events heading); dialogue tags `before event [[x]]` / `after event [[x]]`.
+- **Lint:** 0 errors, 0 warnings (examples: 0 errors, 0 warnings)
+- **Open questions added:** 0 (see [[open-questions]])
+
 ## 2026-12-09 — ingest — Every world-map tile enterable; interactables (sword in a tree)
 - **Base commit:** 3200b46
 - **Raw sources:** chat 2026-12-09 ("every walkable open map tile you can go into"; "a sword that's in a tree and you need a certain strength to get it out", hinted at in NPC conversation)

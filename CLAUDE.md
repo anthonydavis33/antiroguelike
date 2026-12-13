@@ -32,7 +32,7 @@ Wiki/AntiRoguelike/          # Obsidian vault = all design Markdown
     dialogue/                # one file per conversation (templates/pitches/dialogue-pitch.md)
   wiki/                      # Claude-maintained compiled wiki
     index.md  log.md  open-questions.md  post-mvp.md
-    characters/ factions/ systems/ locations/ lore/ quests/
+    characters/ factions/ systems/ locations/ lore/ quests/ events/
   templates/                 # page templates, pitches/ (human fill-in prompts), examples/ (lint testing)
 Game/anti-roguelike/         # Godot 4.7 project (res://): scenes/ scripts/ data/ art/{characters,tilesets,ui}/
 tools/lint_wiki.py           # wiki lint
@@ -56,7 +56,7 @@ In this file, `raw/`, `wiki/` and `templates/` mean the folders under `Wiki/Anti
 
 ## 3. Page rules
 
-- **One page per entity:** character, faction, system, location, quest, or lore topic. Each lives in its type folder under `wiki/`.
+- **One page per entity:** character, faction, system, location, quest, world event, or lore topic. Each lives in its type folder under `wiki/`.
 - **File name = page name = `id`.** Lowercase kebab-case (`mara-voss.md`, `id: mara-voss`). Page names are unique across the whole vault, including `raw/` and `templates/`.
 - **Every page uses its template** from `templates/` and starts with YAML frontmatter containing all required fields for its type (the linter enforces this). Leave unknown values empty (`""`, `[]`, `{}`), never invent them.
 - **`status`** is `draft` or `canon`. Only a human promotes a page to `canon` (or a raw file explicitly states it).
@@ -65,7 +65,7 @@ In this file, `raw/`, `wiki/` and `templates/` mean the folders under `Wiki/Anti
 - **`sources`** lists the raw files a page was compiled from (paths relative to the vault, e.g. `raw/character-pitches/mara.md`).
 - **`last_reviewed`** is the ISO date (`YYYY-MM-DD`) of the last ingest/review that touched the page.
 - Special pages `index.md`, `log.md`, `open-questions.md`, `post-mvp.md` have no frontmatter requirements. `post-mvp.md` lists work the owner wants done after the first playable loop; add to it when they ask for something "later" or "post-MVP".
-- **Loop data:** this game's world is identical every loop, so character pages record `schedule` (route by step), `vision`, `weaknesses`, `loot` and `loop_knowledge` (what the player can unlock, as `{unlock, how}`). Quest pages also record `loop_knowledge` and `step_estimate`.
+- **Loop data:** this game's world is identical every loop, so character pages record `schedule` (route by step), `vision`, `weaknesses`, `loot` and `loop_knowledge` (what the player can unlock, as `{unlock, how}`). Quest pages also record `loop_knowledge` and `step_estimate`. **World events** (`wiki/events/`, pitched in `raw/event-pitches/`) are things that happen at a fixed `step` every loop whatever the player does (bandits take a town at step 3000); conversations that only exist before or after one use `before event [[id]]` / `after event [[id]]`, so moving the event moves them.
 - **Pitch templates** in `templates/pitches/` are prompts for humans to copy into `raw/`. They are not wiki pages; don't lint or index them.
 - Example pages live only in `templates/examples/` and are named `example-*`. Never link to them from the real wiki and never list them in `wiki/index.md`.
 

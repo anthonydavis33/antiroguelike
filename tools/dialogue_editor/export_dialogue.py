@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import dialogue_format as fmt  # noqa: E402
+import timeline  # noqa: E402
 from tags import FIELD_TYPES  # noqa: E402
 
 REPO = HERE.parent.parent
@@ -84,6 +85,7 @@ class Exporter:
         self.chars = wiki_pages("characters")
         self.quests = wiki_pages("quests")
         self.places = wiki_pages("locations")
+        self.events = {e["id"]: e for e in timeline.events(VAULT)}
         self.by_name = {c["name"].lower(): cid for cid, c in self.chars.items()}
         self.warnings = []
         self.files = {}  # file stem (any case) -> canonical stem
@@ -122,6 +124,8 @@ class Exporter:
                 values[k] = npc_id(self.page(v))
             elif typ in ("quest", "link"):
                 values[k] = self.page(v)
+            elif typ == "event":
+                values[k] = timeline._link_id(v)
             elif typ in ("fact", "flag", "item", "mood"):
                 values[k] = slug(v)
             elif typ in ("number", "signed"):
@@ -133,6 +137,15 @@ class Exporter:
                 values[k] = str(v).strip().strip('"')
             else:
                 values[k] = str(v).strip()
+        if t["tag"] in ("before_event", "after_event"):
+            # The game only knows steps: the event's step becomes a step window, so
+            # moving the event moves every conversation tied to it.
+            e = self.events.get(values.get("event", ""))
+            if not e or e["step"] is None:
+                self.warnings.append("event [[%s]] isn't a world event with a step; treated as not met." % values.get("event", ""))
+                return {"tag": "step", "not": False, "values": {"from": 1, "to": 0}}
+            window = {"from": 0, "to": e["step"] - 1} if t["tag"] == "before_event" else {"from": e["step"], "to": 1000000000}
+            return {"tag": "step", "not": bool(t.get("not")), "values": window}
         return {"tag": t["tag"], "not": bool(t.get("not")), "values": values}
 
     def expr(self, e):

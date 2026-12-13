@@ -9,6 +9,7 @@ entry here (and a row in that page). A pattern is plain words plus fields writte
   npc       a character page link, [[id]]
   quest     a quest page link, [[id]]
   link      any page link, [[id]] (character, place, quest)
+  event     a world event page link, [[id]] (wiki/events, or a pitch in raw/event-pitches)
   place     plain words for a spot (route note, place name)
   item      an item name, lowercase-with-dashes
   fact      a fact name (knows / player learns)
@@ -57,6 +58,10 @@ TAGS = [
      "pattern": "loop {cmp:cmp} {n:number}", "help": "e.g. loop >= 2: from the second loop on."},
     {"id": "step", "kind": "req", "group": "Loops and time", "label": "Steps of the day",
      "pattern": "step {from:number}–{to:number}", "help": "Only during these steps of the day."},
+    {"id": "before_event", "kind": "req", "group": "Loops and time", "label": "Before a world event",
+     "pattern": "before event {event:event}", "help": "Only until a world event happens (bandits take the town at its step). Follows the event if it moves."},
+    {"id": "after_event", "kind": "req", "group": "Loops and time", "label": "After a world event",
+     "pattern": "after event {event:event}", "help": "Only once a world event has happened."},
     {"id": "steps_left", "kind": "req", "group": "Loops and time", "label": "Steps left before the catastrophe",
      "pattern": "steps left {cmp:cmp} {n:number}", "help": "Close to the catastrophe."},
     {"id": "after_catastrophe", "kind": "req", "group": "Loops and time", "label": "After the catastrophe",
@@ -221,6 +226,7 @@ FIELD_RE = {
     "npc": r"\[\[[^\]]+\]\]",
     "quest": r"\[\[[^\]]+\]\]",
     "link": r"\[\[[^\]]+\]\]",
+    "event": r"\[\[[^\]]+\]\]",
     "choice": r'"[^"]*"',
     "number": r"-?\d+",
     "signed": r"[+-]\d+",
@@ -286,7 +292,7 @@ def render(tag_id, values):
             v = str(values.get(p[0], "")).strip()
             if p[1] == "choice" and v and not v.startswith('"'):
                 v = '"%s"' % v
-            if p[1] in ("npc", "quest", "link", "lineref") and v and not v.startswith("[["):
+            if p[1] in ("npc", "quest", "link", "event", "lineref") and v and not v.startswith("[["):
                 v = "[[%s]]" % v
             out += v
         else:

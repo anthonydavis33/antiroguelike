@@ -519,7 +519,7 @@ def check(doc, index=None, pages=None):
         if t.get("tag") is None and t.get("text"):
             warns.append("%s: '%s' isn't a known tag (kept as written)." % (where.capitalize(), t["text"]))
         if pages is not None and t.get("tag"):
-            kinds = {"npc": "character", "quest": "quest", "link": "page"}
+            kinds = {"npc": "character", "quest": "quest", "link": "page", "event": "world event"}
             for k, typ in FIELD_TYPES.get(t["tag"], {}).items():
                 if typ in kinds:
                     v = (t.get("values") or {}).get(k, "")

@@ -9,13 +9,17 @@ Reads (nothing here is new data; it's gathered from the files that already exist
     which ones need a quest state (their requirements), so a quest is a chain of beats.
   - The day: the step budget (TurnManager.step_budget), and when the demons reach
     each area after the catastrophe (data/world/maw_front.tres).
+  - World events (wiki/events/*.md, from raw/event-pitches/): things that happen at a
+    fixed step whatever the player does (bandits take the town at step 3000), and the
+    conversations tied to them with `before event [[x]]` / `after event [[x]]`.
 
 Writes (dragging on the timeline), always as small text edits that keep the rest of
 the file as it is:
   - a conversation's or line's `step from–to` requirement (added, moved, resized or
     removed) in its dialogue pitch, then re-exports the game's dialogue.json;
   - a route note's step, and the length of a wait on a route (cells repeated in the
-    route file; everything after it moves along).
+    route file; everything after it moves along);
+  - a world event's step, in its wiki page (`step:`) and in its pitch (`**Step:**`).
 Every write records the old text so it can be undone.
 """
 
@@ -171,6 +175,18 @@ def _window(opts):
         return None
 
 
+def _event_term(opts):
+    """{"event", "how": before|after} for the first `before/after event [[x]]`, or None."""
+    for o in opts:
+        if o["key"] != "requires" or "terms" not in o["value"]:
+            continue
+        for t in o["value"]["terms"]:
+            if t.get("tag") in ("before_event", "after_event") and not t.get("not"):
+                ev = re.sub(r"^\[\[|\]\]$", "", str((t.get("values") or {}).get("event", ""))).split("|")[0].strip()
+                return {"event": ev, "how": t["tag"].split("_")[0]}
+    return None
+
+
 def _quest_beats(doc):
     """[{quest, what, line}] for every quest effect, and requirement on a quest."""
     beats = []
@@ -219,20 +235,106 @@ def conversations(sources, speaker_npc):
         for o in doc["convo"]["options"]:
             if o["key"] == "requires":
                 s = fmt.render_expr(o["value"])
-                s = re.sub(r"(^| and )step \d+–\d+", "", s).strip()
+                s = re.sub(r"(^| and )(step \d+–\d+|(before|after) event \[\[[^\]]+\]\])", "", s).strip()
                 s = re.sub(r"^and ", "", s)
                 if s:
                     other.append(s)
             elif o["key"] == "starts":
                 other.append("starts: " + ", ".join(fmt.render_term(t) for t in o["value"]))
-        lines = [{"line": l["id"], "window": _window(l["options"])} for l in doc["lines"] if _window(l["options"])]
+        lines = [{"line": l["id"], "window": _window(l["options"]), "event": _event_term(l["options"])}
+                 for l in doc["lines"] if _window(l["options"]) or _event_term(l["options"])]
         c = {"id": p.stem, "title": doc["title"] or p.stem, "owner": owner, "placeholder": placeholder,
              "path": str(p), "mtime": p.stat().st_mtime, "window": _window(doc["convo"]["options"]),
-             "lines": lines, "quests": _quest_beats(doc), "conditions": other}
+             "lines": lines, "quests": _quest_beats(doc), "conditions": other, "event": _event_term(doc["convo"]["options"])}
         out.append(c)
         if not placeholder:
             real[(owner, p.stem)] = True
     return out
+
+
+# --- World events ---------------------------------------------------------------------
+
+STEP_FM = re.compile(r"^(step:[ \t]*)(\S*)(.*)$", re.M)
+STEP_PITCH = re.compile(r"^(\*\*Step:\*\*[ \t]*)(\d*)(.*)$", re.M)
+
+
+def _slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", str(s).lower().replace("'", "")).strip("-")
+
+
+def _fm_value(text, key):
+    m = re.search(r"^%s:[ \t]*(.*?)[ \t]*(#.*)?$" % key, text, re.M)
+    return m.group(1).strip().strip('"') if m else ""
+
+
+def _fm_list(text, key):
+    m = re.search(r"^%s:[ \t]*\n((?:[ \t]+-.*\n?)+)" % key, text, re.M)
+    if not m:
+        inline = _fm_value(text, key)
+        return [x.strip().strip('"') for x in inline.strip("[]").split(",") if x.strip()] if inline.startswith("[") else []
+    return [l.strip()[1:].strip().strip('"') for l in m.group(1).splitlines() if l.strip().startswith("-")]
+
+
+def _int(v):
+    try:
+        return int(str(v).strip())
+    except ValueError:
+        return None
+
+
+def _link_id(v):
+    return re.sub(r"^\[\[|\]\]$", "", v or "").split("|")[0].split("#")[0].strip()
+
+
+def events(vault: Path):
+    """Every world event: its wiki page (wiki/events/) and its pitch (raw/event-pitches/).
+    A pitch nobody has turned into a page yet is shown too, from the pitch alone."""
+    vault = Path(vault)
+    out, claimed = [], set()
+    for p in sorted((vault / "wiki" / "events").glob("*.md")):
+        text = _read(p).replace("\r\n", "\n")
+        files = [p]
+        for src in _fm_list(text, "sources"):
+            sp = (vault / src).resolve()
+            if sp.exists() and STEP_PITCH.search(_read(sp)):
+                files.append(sp)
+                claimed.add(sp)
+        out.append({"id": p.stem, "name": _fm_value(text, "name") or p.stem, "step": _int(_fm_value(text, "step")),
+                    "end_step": _int(_fm_value(text, "end_step")), "location": _link_id(_fm_value(text, "location")),
+                    "summary": _fm_value(text, "summary"), "pitch_only": False,
+                    "files": [{"path": str(f), "mtime": f.stat().st_mtime} for f in files]})
+    pitches = vault / "raw" / "event-pitches"
+    for p in sorted(pitches.rglob("*.md")) if pitches.exists() else []:
+        if p.resolve() in claimed:
+            continue
+        text = _read(p)
+        m = STEP_PITCH.search(text)
+        title = re.search(r"^# (?:Event pitch:\s*)?(.+)$", text, re.M)
+        name = title.group(1).strip() if title else p.stem
+        loc = re.search(r"\*\*Where:\*\*[ \t]*(.*)", text)
+        out.append({"id": _slug(re.sub(r"(?i)^pitch-|-pitch$", "", p.stem)), "name": name,
+                    "step": _int(m.group(2)) if m else None, "end_step": None,
+                    "location": _link_id(loc.group(1)) if loc else "", "summary": "", "pitch_only": True,
+                    "files": [{"path": str(p), "mtime": p.stat().st_mtime}]})
+    return out
+
+
+def set_event_step(text: str, step: int) -> str:
+    """Move an event: its wiki page's `step:` (and `end_step:` by as much), or its pitch's
+    `**Step:**` line."""
+    if step < 0:
+        raise ValueError("A step can't be negative.")
+    if text.startswith("---") and STEP_FM.search(text.split("\n---", 1)[0]):
+        fm, rest = text.split("\n---", 1)
+        old = _int(STEP_FM.search(fm).group(2))
+        fm = STEP_FM.sub(lambda m: m.group(1) + str(step) + m.group(3), fm, count=1)
+        end = re.search(r"^(end_step:[ \t]*)(\d+)(.*)$", fm, re.M)
+        if end and old is not None:
+            fm = fm[:end.start(2)] + str(max(step, int(end.group(2)) + step - old)) + fm[end.end(2):]
+        return fm + "\n---" + rest
+    if STEP_PITCH.search(text):
+        return STEP_PITCH.sub(lambda m: m.group(1) + str(step) + m.group(3), text, count=1)
+    raise ValueError("This file has no step to move (a `step:` line, or `**Step:**` in a pitch).")
 
 
 # --- Writing ------------------------------------------------------------------------
@@ -365,7 +467,7 @@ def area_scenes(game: Path):
     return out
 
 
-def build(game: Path, sources, speaker_npc, characters, quest_pages, hide_areas=("sandbox",)):
+def build(game: Path, sources, speaker_npc, characters, quest_pages, hide_areas=("sandbox",), world_events=()):
     """Everything the Timeline tab draws.
 
     characters: {npc id: name}. quest_pages: {quest id: {"name", "step_estimate"}}."""
@@ -413,11 +515,37 @@ def build(game: Path, sources, speaker_npc, characters, quest_pages, hide_areas=
             "file": p.name, "area": area, "loop": LOOP_NAMES.get(r["loop_mode"], ""), "length": len(r["cells"]),
             "segments": segs, "notes": note_steps(r, budget), "mtime": p.stat().st_mtime})
 
+    evs = list(world_events)
+    ev_by_id = {e["id"]: e for e in evs}
+    for e in evs:
+        if e["step"] is None:
+            warnings.append("Event %s has no step yet." % e["name"])
+        elif e["step"] >= budget:
+            warnings.append("%s (step %d) is after the catastrophe (step %d): it can't happen until the day is longer."
+                            % (e["name"], e["step"], budget))
+        loc = e["location"]
+        e["area"] = next((a["id"] for a in areas.values() if loc and a["location"] == loc), "")
+
+    def from_event(req):
+        """A conversation's step window from `before/after event [[x]]`."""
+        e = ev_by_id.get(req["event"]) if req else None
+        if not req:
+            return None
+        if not e or e["step"] is None:
+            warnings.append("before/after event [[%s]]: no such event, or it has no step." % req["event"])
+            return None
+        return [0, e["step"] - 1] if req["how"] == "before" else [e["step"], max(e["step"], budget - 1, e.get("end_step") or 0)]
+
     convos = conversations(sources, speaker_npc)
     for c in convos:
+        if not c.get("window") and c.get("event"):
+            c["window"], c["from_event"] = from_event(c["event"]), c["event"]
+        for l in c.get("lines", []):
+            if not l["window"] and l.get("event"):
+                l["window"], l["from_event"] = from_event(l["event"]), l["event"]
         lane(c.get("owner") or "")["convos"].append(c)
         for w in [c.get("window")] + [l["window"] for l in c.get("lines", [])]:
-            if w and w[1] >= budget:
+            if w and w[1] >= budget and not c.get("from_event"):
                 warnings.append("%s: its step window %d–%d goes past the catastrophe (step %d)." % (c["title"], w[0], w[1], budget))
         if c.get("error"):
             warnings.append("%s couldn't be read: %s" % (c["id"], c["error"]))
@@ -450,5 +578,6 @@ def build(game: Path, sources, speaker_npc, characters, quest_pages, hide_areas=
     used = {a for l in lanes.values() for a in l["areas"]}
     shown = [a for a in areas.values() if a["id"] in used or "demons_at" in a]
     return {"budget": budget, "areas": sorted(shown, key=lambda a: a["id"]),
+            "events": sorted(evs, key=lambda e: (e["step"] is None, e["step"] or 0, e["name"])),
             "lanes": sorted(lanes.values(), key=key), "quests": sorted(quests.values(), key=lambda q: q["name"]),
             "warnings": warnings}

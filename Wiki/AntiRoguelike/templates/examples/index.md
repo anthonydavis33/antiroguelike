@@ -17,3 +17,6 @@
 
 ## Quests
 - [[example-lost-chart]] — Example: fetch a chart before the giver leaves her stall.
+
+## Events
+- [[example-harbor-fire]] — Example: the harbor burns at step 90 unless a lamp is moved.

@@ -227,3 +227,12 @@ select.page { min-width: 170px; }
 .t-cond { font-size: 12px; color: var(--req); margin: 3px 0; }
 .t-cond.quest { color: var(--accent); }
 .t-walk, .t-grid, .t-after, .t-area-band, .t-demons { pointer-events: none; }
+
+/* World events */
+.t-event-line { stroke: #f0b429; stroke-width: 1.5; stroke-dasharray: 6 3; opacity: .75; pointer-events: none; }
+.t-event-text { fill: #f0b429; font-size: 11px; font-weight: 600; }
+.t-event-mark { fill: #f0b429; stroke: #1b1b1f; stroke-width: 1.5; cursor: ew-resize; }
+.t-event.sel .t-event-mark { stroke: #fff; stroke-width: 2; }
+.t-event-span { fill: rgba(240, 180, 41, .25); }
+.t-bar.from-event rect { fill: rgba(240, 180, 41, .22); stroke: #f0b429; stroke-dasharray: 4 2; cursor: default; }
+.t-at.event { color: #f0b429; }

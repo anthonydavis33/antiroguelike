@@ -166,5 +166,68 @@ try:
 finally:
     shutil.rmtree(tmp)
 
+# --- world events -----------------------------------------------------------------------
+PAGE = """---
+type: event
+id: bandit-raid
+name: "Bandit raid"
+summary: "Bandits take the town."
+step: 3000   # every loop
+end_step: 3040
+location: "[[stillbrook]]"
+sources:
+  - raw/event-pitches/bandit-raid.md
+---
+# Bandit raid
+step: 12 in the text is left alone
+"""
+moved = tl.set_event_step(PAGE, 2500)
+check("step: 2500   # every loop" in moved and "end_step: 2540" in moved and "step: 12 in the text" in moved, "a page's step moves, its end moves with it")
+PITCH_EV = "# Event pitch: Bandit raid\n\n> changes the **Step:** line below.\n\n## When\n**Step:** 3000\n\n## Where\n**Where:** [[stillbrook]]\n"
+check("**Step:** 2999" in tl.set_event_step(PITCH_EV, 2999) and "> changes the **Step:** line" in tl.set_event_step(PITCH_EV, 2999), "a pitch's Step line moves")
+try:
+    tl.set_event_step("# nothing\n", 5)
+    check(False, "a file with no step is refused")
+except ValueError:
+    check(True, "a file with no step is refused")
+
+tmp = Path(tempfile.mkdtemp())
+try:
+    (tmp / "wiki" / "events").mkdir(parents=True)
+    (tmp / "raw" / "event-pitches").mkdir(parents=True)
+    (tmp / "wiki" / "events" / "bandit-raid.md").write_text(PAGE, encoding="utf-8")
+    (tmp / "raw" / "event-pitches" / "bandit-raid.md").write_text(PITCH_EV, encoding="utf-8")
+    (tmp / "raw" / "event-pitches" / "Ship-Leaves.md").write_text(PITCH_EV.replace("Bandit raid", "Ship leaves").replace("3000", "120"), encoding="utf-8")
+    evs = {e["id"]: e for e in tl.events(tmp)}
+    check(set(evs) == {"bandit-raid", "ship-leaves"}, "events from pages, and pitches without a page yet (%s)" % sorted(evs))
+    check(evs["bandit-raid"]["step"] == 3000 and len(evs["bandit-raid"]["files"]) == 2 and evs["bandit-raid"]["location"] == "stillbrook",
+          "a page knows its pitch, so both move together")
+    check(evs["ship-leaves"]["pitch_only"] and evs["ship-leaves"]["step"] == 120, "a pitch alone is read")
+
+    # Conversations tied to an event follow it.
+    tied = PITCH.replace("**requires:** loop >= 2", "**requires:** loop >= 2 and before event [[bandit-raid]]")
+    d = fmt.parse(tied)
+    check(tl._event_term(d["convo"]["options"]) == {"event": "bandit-raid", "how": "before"}, "before event is read")
+    cp = tmp / "tied.md"
+    cp.write_text(tied, encoding="utf-8")
+    data = tl.build(GAME, [(cp, False)], lambda n: "trina", {"trina": "Trina"}, {}, world_events=list(evs.values()))
+    c = data["lanes"][[l["npc"] for l in data["lanes"]].index("trina")]["convos"][0]
+    check(c["window"] == [0, 2999] and c["from_event"]["event"] == "bandit-raid", "its window ends when the event happens")
+    check(not any("tied" in w for w in data["warnings"]) and any("Bandit raid" in w and "after the catastrophe" in w for w in data["warnings"]),
+          "an event after the catastrophe is flagged, its conversations aren't")
+    check([e["id"] for e in data["events"]] == ["ship-leaves", "bandit-raid"], "events in step order")
+
+    export_dialogue.use_folders(tmp, None)
+    ex2 = export_dialogue.Exporter()
+    before = ex2.term(fmt.parse_term("before event [[bandit-raid]]", "req"))
+    after = ex2.term(fmt.parse_term("after event [[ship-leaves]]", "req"))
+    missing = ex2.term(fmt.parse_term("before event [[nowhere]]", "req"))
+    check(before["tag"] == "step" and before["values"] == {"from": 0, "to": 2999}, "the game gets 'before' as a step window")
+    check(after["values"]["from"] == 120 and after["values"]["to"] > 10 ** 6, "and 'after' from the event on")
+    check(missing["values"]["from"] > missing["values"]["to"] and ex2.warnings, "an unknown event is never met, with a warning")
+finally:
+    export_dialogue.use_folders(VAULT, GAME)
+    shutil.rmtree(tmp)
+
 print("%d failure(s)" % fails)
 sys.exit(1 if fails else 0)

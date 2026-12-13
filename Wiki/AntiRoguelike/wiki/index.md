@@ -49,3 +49,6 @@ See also: [[log]] · [[open-questions]] · [[post-mvp]]
 
 ## Quests
 - [[lost-dog-quest]] — Side quest and first playable: find Trina's dog in the cave and lead it home.
+
+## Events
+_World events: things that happen at a fixed step every loop. None yet; pitch one with `templates/pitches/event-pitch.md` in `raw/event-pitches/`._

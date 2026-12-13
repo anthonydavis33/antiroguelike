@@ -37,3 +37,5 @@ A short errand for [[example-mara-voss]] in [[example-greyharbor]].
 ## Fitting it into one loop
 ## Loop knowledge
 ## Open questions
+
+Burns with the harbor in [[example-harbor-fire]].
