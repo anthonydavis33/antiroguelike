@@ -36,7 +36,7 @@ Wiki/AntiRoguelike/          # Obsidian vault = all design Markdown
   templates/                 # page templates, pitches/ (human fill-in prompts), examples/ (lint testing)
 Game/anti-roguelike/         # Godot 4.7 project (res://): scenes/ scripts/ data/ art/{characters,tilesets,ui}/
 tools/lint_wiki.py           # wiki lint
-tools/dialogue_editor/        # Design Editor: local app with tabs for dialogue pitches, character pitches, game items, locations (who is where), world events and a timeline of the day (see its README)
+tools/dialogue_editor/        # Design Editor: local app with tabs for dialogue pitches, character pitches, game items, the world map (painted, saved into Godot), locations (who is where), world events and a timeline of the day (see its README)
 .github/pull_request_template.md
 ```
 

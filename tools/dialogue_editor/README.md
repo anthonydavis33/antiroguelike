@@ -81,6 +81,15 @@ Edits the game's own item files (`Game/anti-roguelike/data/items/<id>.tres`), so
 
 The form is built from the item script itself (`scripts/items/item_data.gd`): each field there is a box here, with its comment as help and its group as a section. A section opens when it fits the slot (Weapon for main hand, Use for things you don't wear) or already has something in it. Saving keeps everything else in the file as it was. New pictures need Godot to import them once (open the project in the editor).
 
+## World
+
+Paints the world map and saves it straight into Godot's `scenes/areas/world_map.tscn` (only its tiles and its `places`; nothing else in the scene changes). Reopen the scene in Godot after saving.
+
+- **Paint:** pick a tile in the palette (🎲 picks a random look of that terrain each tile, so forests don't repeat) and click or drag. Paint in the empty ring round the edge to make the map bigger. **Erase** removes tiles. Ctrl+Z undoes; Ctrl+S saves.
+- **📍 Places:** click a tile to give it its own area (a town, a dungeon, a special glade); other tiles go into their terrain's shared area. Pick its area scene and the doorway Seth arrives through, or **New area for it…** to make `scenes/areas/<id>.tscn` from a base area (forest, mountains…), which you then dress in Godot. A place linked to a wiki location also moves that location's tile in `data/world/maw_front.tres`, so the demons reach it at the right time.
+- A location pitch that names a **World-map tile** shows as a dashed 📝 tile: click it in Places and **Make it** turns it into a place.
+- The Maw is shown in red. `tests/test_world_map.gd` checks a saved map in Godot (every place on a tile, its area loads, its doorway exists).
+
 ## Locations
 
 For finding people, and getting to their conversations fast. Nothing to fill in: it's read from the route files, the wiki and the dialogue.

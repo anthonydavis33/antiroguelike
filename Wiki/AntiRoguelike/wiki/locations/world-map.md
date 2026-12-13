@@ -22,7 +22,7 @@ art:
     - "Game/anti-roguelike/art/tilesets/world/world_tiles.tres"
     - "Game/anti-roguelike/scenes/areas/world_map.tscn"
 sources: [raw/gdd.md]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-13
 ---
 
 # World Map
@@ -33,7 +33,7 @@ The overworld: a fairly large world shown as an overview tileset. Every tile can
 ## Geography and layout
 Not yet defined. The first playable needs at least [[starting-town]] and the cave tile ([[first-cave]]).
 
-**Draft layout (2026-11-28)**, 14x7 tiles, in `scenes/areas/world_map.tscn` (laid out by `tools/build_world_map.gd`; edit the scene directly from now on, since running the tool again overwrites it). Stillbrook sits in the forest, mountains run along the north, and the cave tile is in the mountains 4 tiles from town (40 steps). A placeholder to make the first playable walkable, not a decided map.
+**Draft layout (2026-11-28)**, 14x7 tiles, in `scenes/areas/world_map.tscn` (laid out by `tools/build_world_map.gd`; edit the scene directly or in the Design Editor's World tab from now on, since running the tool again overwrites it). Stillbrook sits in the forest, mountains run along the north, and the cave tile is in the mountains 4 tiles from town (40 steps). A placeholder to make the first playable walkable, not a decided map.
 
 ## History
 

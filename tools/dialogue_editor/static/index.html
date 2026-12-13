@@ -11,6 +11,7 @@
   <button data-tab="dialogue" class="active" title="Conversations (raw/dialogue-pitches)">💬 Dialogue</button>
   <button data-tab="characters" title="Character pitches (raw/character-pitches)">🧍 Characters</button>
   <button data-tab="items" title="The game's items (Game/anti-roguelike/data/items)">🗡️ Items</button>
+  <button data-tab="world" title="Paint the world map; saves Godot's world_map.tscn">🗺️ World</button>
   <button data-tab="locations" title="Who is in each place, and their conversations">📍 Locations</button>
   <button data-tab="events" title="World events: things that happen at a set step every loop (raw/event-pitches)">⚡ Events</button>
   <button data-tab="timeline" title="Routes, conversations and quests on the steps of the day">🕒 Timeline</button>
@@ -85,6 +86,21 @@
 <div class="t-layout">
   <div id="t-scroll" class="t-scroll"><svg id="t-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
   <aside id="t-side" class="side"></aside>
+</div>
+</section>
+
+<section id="tab-world" class="tab" hidden>
+<header class="topbar">
+  <button id="w-zoom-out" title="Zoom out">−</button>
+  <button id="w-zoom-in" title="Zoom in">+</button>
+  <button id="w-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+  <button id="w-reload" title="Read the scene again">⟳ Reload</button>
+  <button id="w-save" class="primary" title="Save into Godot's world_map.tscn (Ctrl+S)">Save</button>
+  <span id="w-status" class="status"></span>
+</header>
+<div class="w-layout">
+  <div class="w-left"><div id="w-palette" class="w-palette"></div><div class="w-scroll"><canvas id="w-canvas"></canvas></div></div>
+  <aside id="w-side" class="side"></aside>
 </div>
 </section>
 
@@ -165,6 +181,7 @@
 <script src="timeline.js"></script>
 <script src="locations.js"></script>
 <script src="events.js"></script>
+<script src="world.js"></script>
 <script src="tabs.js"></script>
 </body>
 </html>

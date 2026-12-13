@@ -22,7 +22,7 @@ func _initialize() -> void:
 		var scene: String = world.places[id].scene if id != &"" else str(world.wild_area_at(c).get("scene", ""))
 		if scene == "" or not ResourceLoader.exists(scene):
 			nowhere.append(c)
-	_check(tiles.get_used_cells().size() == 98 and nowhere.is_empty(), "all 98 tiles lead to an area (not: %s)" % str(nowhere))
+	_check(tiles.get_used_cells().size() >= 98 and nowhere.is_empty(), "all %d tiles lead to an area (not: %s)" % [tiles.get_used_cells().size(), str(nowhere)])
 	_check(world.wild_area_at(Vector2i(1, 4)).get("name") == "Forest", "a forest tile")
 	_check(world.wild_area_at(Vector2i(0, 0)).get("name") == "Mountains", "a mountain tile")
 	_check(world.place_at(Vector2i(7, 5)) == &"sword_glade" and world.places.sword_glade.name == "Forest",

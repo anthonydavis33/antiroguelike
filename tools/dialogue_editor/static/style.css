@@ -281,3 +281,16 @@ select.page { min-width: 170px; }
 .l-pitchmark { font-size: 11px; }
 .topbar button { white-space: nowrap; }
 #l-search { width: 200px; }
+
+/* World tab */
+.w-layout { flex: 1; display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
+.w-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.w-palette { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.w-row { display: inline-flex; align-items: center; gap: 3px; }
+.w-rowname { font-size: 11px; color: var(--muted); width: 62px; text-align: right; margin-right: 3px; }
+.w-swatch { width: 34px; height: 34px; padding: 0; border: 2px solid transparent; border-radius: 4px; background-size: 128px 128px; image-rendering: pixelated; cursor: pointer; }
+.w-swatch.any { background: var(--card); font-size: 16px; }
+.w-swatch.on { border-color: #f0b429; }
+.w-scroll { flex: 1; overflow: auto; padding: 12px; }
+#w-canvas { cursor: crosshair; image-rendering: pixelated; }
+button.danger { color: #ff8a8a; }

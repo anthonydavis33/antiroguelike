@@ -38,6 +38,7 @@ sys.path.insert(0, str(HERE))
 import dialogue_format as fmt  # noqa: E402
 import event_format  # noqa: E402
 import location_format  # noqa: E402
+import world_format  # noqa: E402
 import item_format  # noqa: E402
 import pitch_format  # noqa: E402
 import tags  # noqa: E402
@@ -235,6 +236,86 @@ def loc_save(body):
     with open(p, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(location_format.render(body.get("doc") or {}))
     return 200, {"file": p.name, "mtime": p.stat().st_mtime}
+
+
+# --- World tab: the world map scene ------------------------------------------------------
+
+def world_scene() -> Path:
+    return GAME / "scenes" / "areas" / "world_map.tscn"
+
+
+def world_data():
+    p = world_scene()
+    w = world_format.read(_read(p), _read(GAME / "scripts" / "world" / "world_map.gd"))
+    pitches = []
+    for lp in loc_pitches():
+        try:
+            doc = location_format.parse(_read(loc_dir() / lp["file"]))
+        except Exception:
+            continue
+        m = re.match(r"^\(?\s*(-?\d+)\s*,\s*(-?\d+)\s*\)?$", (doc.get("tile") or "").strip())
+        if m:
+            pitches.append({"name": lp["name"], "file": lp["file"], "id": lp["id"], "cell": [int(m.group(1)), int(m.group(2))]})
+    maw = _read(GAME / "data" / "world" / "maw_front.tres")
+    mc = re.search(r"^maw_cell = Vector2i\((-?\d+), (-?\d+)\)", maw, re.M)
+    return {**w, "mtime": p.stat().st_mtime, "areas": world_format.areas(GAME), "pitches": pitches,
+            "tileset": "/game/art/tilesets/world/world_tiles.png", "tile": 64,
+            "rows": ["Village", "Mountains", "Forest", "Cave"], "maw": [int(mc.group(1)), int(mc.group(2))] if mc else None,
+            "locations": _pages("locations")}
+
+
+def world_save(body):
+    p = world_scene()
+    err = _changed_on_disk(p, body)
+    if err:
+        return 409, err
+    areas = {a["scene"]: a for a in world_format.areas(GAME)}
+    made = []
+    # New areas first (made from a base area), so places can lead to them.
+    for na in body.get("new_areas", []):
+        aid = na.get("id", "")
+        if not world_format.ID_RE.match(aid):
+            return 400, {"error": "A new area's id is lowercase words joined by _ (e.g. north_watch)."}
+        base = na.get("base", "")
+        if base not in areas:
+            return 400, {"error": "No base area %s." % base}
+        f = GAME / "scenes" / "areas" / (aid + ".tscn")
+        res = "res://scenes/areas/%s.tscn" % aid
+        if f.exists():
+            return 400, {"error": "%s already exists; pick it from the list instead." % res}
+        loc = na.get("location", "")
+        if loc and not re.match(r"^[a-z0-9-]+$", loc):
+            return 400, {"error": "Bad wiki location id: %s" % loc}
+        node = "".join(w.capitalize() for w in aid.split("_"))
+        made.append((f, world_format.new_area_text(base, node, loc), res))
+    try:
+        text = world_format.write(_read(p), body.get("cells", []), body.get("places", []))
+    except ValueError as e:
+        return 400, {"error": str(e)}
+    for f, t, _res in made:
+        with open(f, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(t)
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    # When the demons reach each area depends on its tile (MawFront.area_tiles).
+    areas = {a["scene"]: a for a in world_format.areas(GAME)}
+    tiles = {}
+    for pl in body.get("places", []):
+        loc = areas.get(pl["scene"], {}).get("location", "")
+        if loc and loc not in ("wild", "world-map"):
+            tiles[loc] = tuple(pl["cell"])
+    note = ""
+    if tiles:
+        mp = GAME / "data" / "world" / "maw_front.tres"
+        old = _read(mp)
+        new = world_format.set_maw_tiles(old, tiles)
+        if new != old:
+            with open(mp, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(new)
+            note = " The demons' timing follows the new tiles."
+    if made:
+        note += " New area%s: %s (dress %s in Godot)." % ("s" if len(made) > 1 else "", ", ".join(r for _, _, r in made), "them" if len(made) > 1 else "it")
+    return 200, {**world_data(), "message": "Saved the world map." + note}
 
 
 def char_dir() -> Path:
@@ -713,6 +794,8 @@ class Handler(BaseHTTPRequestHandler):
             doc = location_format.parse(_read(p))
             return self._send(200, {"file": name, "doc": doc, "mtime": p.stat().st_mtime,
                                     "markdown": location_format.render(doc), "warnings": location_format.check(doc)})
+        if url.path == "/api/world":
+            return self._send(200, world_data())
         if url.path == "/api/locations":
             return self._send(200, locations_data())
         if url.path == "/api/item":
@@ -800,6 +883,8 @@ class Handler(BaseHTTPRequestHandler):
             with open(p, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(pitch_format.render(body.get("doc") or {}))
             return self._send(200, {"path": rel, "mtime": p.stat().st_mtime})
+        if url.path == "/api/world/save":
+            return self._send(*world_save(body))
         if url.path == "/api/location/render":
             doc = body.get("doc") or {}
             return self._send(200, {"markdown": location_format.render(doc), "warnings": location_format.check(doc)})

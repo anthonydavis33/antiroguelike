@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-13 — ingest — World tab paints the world map
+- **Base commit:** 945816a
+- **Raw sources:** none (owner's request)
+- **Pages created:** none
+- **Pages updated:** [[world-map-travel]], [[world-map]] (the map can be painted, and places made, in the Design Editor)
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0 (see [[open-questions]])
+
 ## 2026-12-13 — ingest — people moving between areas; location pitches in the editor
 - **Base commit:** 5e50094
 - **Raw sources:** none (owner's request)
