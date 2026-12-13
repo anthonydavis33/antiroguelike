@@ -47,6 +47,41 @@ enum LoopMode {
 		emit_changed()
 
 
+@export_group("When they're here")
+## The first world step this character is in this area: they arrive then, on the route's
+## first cell (route step 0 is this step). Lets one person be in different towns at
+## different times of day, with a route file for each.
+@export var here_from_step := 0:
+	set(value):
+		here_from_step = maxi(value, 0)
+		emit_changed()
+
+## The last world step they're here; -1 = until the end of the day.
+@export var here_until_step := -1:
+	set(value):
+		here_until_step = value
+		emit_changed()
+
+## Only here while this is true, written like a dialogue requirement
+## ("flag bandits-gone", "quest lost-dog-quest done", "loop >= 2"). Empty = always.
+## The Design Editor's export turns it into data the game reads (data/dialogue/dialogue.json).
+@export var here_requires := "":
+	set(value):
+		here_requires = value
+		emit_changed()
+
+
+## True if, by its step window, this character is in the area at world [param step]
+## ([member here_requires] is checked by the TurnManager).
+func here_at_step(step: int) -> bool:
+	return step >= here_from_step and (here_until_step < 0 or step <= here_until_step)
+
+
+## The route step for a world step: counted from when they arrive.
+func route_step(step: int) -> int:
+	return step - here_from_step
+
+
 func length() -> int:
 	return cells.size()
 

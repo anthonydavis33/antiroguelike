@@ -37,6 +37,7 @@ sys.path.insert(0, str(HERE))
 
 import dialogue_format as fmt  # noqa: E402
 import event_format  # noqa: E402
+import location_format  # noqa: E402
 import item_format  # noqa: E402
 import pitch_format  # noqa: E402
 import tags  # noqa: E402
@@ -130,6 +131,9 @@ def load_template():
     e = CONFIG["vault"] / "templates" / "pitches" / "event-pitch.md"
     if e.exists():
         event_format.load_template(_read(e))
+    lt = CONFIG["vault"] / "templates" / "pitches" / "location-pitch.md"
+    if lt.exists():
+        location_format.load_template(_read(lt))
 
 
 # --- Characters tab: raw/character-pitches ------------------------------------------
@@ -184,6 +188,53 @@ def event_save(body):
                         fh.write(new_text)
                     note = " Its wiki page now says step %s too." % step
     return 200, {"file": p.name, "mtime": p.stat().st_mtime, "note": note + _export_note(p)}
+
+
+def loc_dir() -> Path:
+    return CONFIG["vault"] / "raw" / "Locations"
+
+
+def loc_path(name: str):
+    if not NAME_RE.match(name or ""):
+        return None
+    p = (loc_dir() / name).resolve()
+    return p if p.parent == loc_dir().resolve() else None
+
+
+def _slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", str(s).lower().replace("'", "")).strip("-")
+
+
+def loc_pitches():
+    """Location pitches, each with the wiki page it became (if any)."""
+    out = []
+    pages = {}
+    for p in sorted((CONFIG["vault"] / "wiki" / "locations").glob("*.md")):
+        pages[p.stem] = _read(p)
+    for p in sorted(loc_dir().glob("*.md")) if loc_dir().exists() else []:
+        try:
+            doc = location_format.parse(_read(p))
+        except Exception:
+            doc = {"name": p.stem}
+        rel = "raw/Locations/" + p.name
+        page = next((pid for pid, text in pages.items() if rel in text), "")
+        guess = _slug(re.sub(r"(?i)^pitch-|-pitch$", "", p.stem))
+        out.append({"file": p.name, "name": doc.get("name") or p.stem, "page": page or (guess if guess in pages else ""),
+                    "id": page or guess, "kind": doc.get("kind", ""), "mtime": p.stat().st_mtime})
+    return out
+
+
+def loc_save(body):
+    p = loc_path(body.get("file", ""))
+    if not p:
+        return 400, {"error": "A file name ends in .md and has no folders or special characters, e.g. northwatch.md"}
+    err = _changed_on_disk(p, body)
+    if err:
+        return 409, err
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(location_format.render(body.get("doc") or {}))
+    return 200, {"file": p.name, "mtime": p.stat().st_mtime}
 
 
 def char_dir() -> Path:
@@ -439,6 +490,19 @@ def locations_data():
     import export_dialogue
     view = timeline.locations_view(data, chars, locs, export_dialogue.npc_id)
     view["warnings"] = data["warnings"]
+    # Pitches: on their place, or a place of their own until Claude makes its wiki page.
+    pitches = loc_pitches()
+    for lp in pitches:
+        pl = next((x for x in view["places"] if x["id"] == lp["id"]), None)
+        if pl is None:
+            pl = {"id": lp["id"], "name": lp["name"], "kind": lp["kind"], "area": "", "people": [], "wiki": False,
+                  "events": [], "demons_at": None}
+            view["places"].append(pl)
+        pl["pitch"] = lp["file"]
+    view["places"].sort(key=lambda pl: (not pl["people"] and not pl.get("pitch") and not pl.get("wiki"), pl["name"].lower()))
+    view["pitch_template"] = location_format.template_info()
+    view["kinds"] = location_format.KINDS
+    view["wiki_places"] = locs
     return view
 
 
@@ -462,7 +526,7 @@ def timeline_edit(body):
             return 400, {"error": "That conversation file isn't in the dialogue folder."}
     elif kind == "event":
         return _timeline_event_edit(body)
-    elif kind in ("wait", "note"):
+    elif kind in ("wait", "note", "presence"):
         p = _timeline_file(str(routes_dir() / body.get("file", "")), [routes_dir()])
         if p is None or p.suffix != ".tres":
             return 400, {"error": "No such route file: %s" % body.get("file", "")}
@@ -479,6 +543,12 @@ def timeline_edit(body):
             after = timeline.set_window(before, body.get("line", ""), w)
             what = "%s%s: %s" % (p.stem, " / " + body["line"] if body.get("line") else "",
                                   "steps %d–%d" % tuple(w) if w else "any time")
+        elif kind == "presence":
+            until = body.get("until")
+            until = -1 if until in (None, "", -1) else int(until)
+            after = timeline.set_presence(before, int(body.get("from") or 0), until, body.get("requires", ""))
+            what = "%s: here %s%s" % (p.stem, "steps %d–%s" % (int(body.get("from") or 0), "end of day" if until < 0 else until),
+                                       ", only if " + body["requires"].strip() if body.get("requires", "").strip() else "")
         elif kind == "wait":
             after = timeline.set_wait(before, int(body["index"]), int(body["delta"]))
             what = "%s: wait %+d steps" % (p.stem, int(body["delta"]))
@@ -554,8 +624,8 @@ def _timeline_event_edit(body):
 
 
 def _export_note(p: Path) -> str:
-    """Re-export the game's dialogue after a conversation changed."""
-    if p.suffix != ".md":
+    """Re-export the game's dialogue after a conversation (or a route's 'only if') changed."""
+    if p.suffix not in (".md", ".tres"):
         return ""
     try:
         _exporter_module().export()
@@ -635,6 +705,14 @@ class Handler(BaseHTTPRequestHandler):
             doc = event_format.parse(_read(p))
             return self._send(200, {"file": name, "doc": doc, "mtime": p.stat().st_mtime,
                                     "markdown": event_format.render(doc), "warnings": event_format.check(doc)})
+        if url.path == "/api/location":
+            name = (q.get("file") or [""])[0]
+            p = loc_path(name)
+            if not p or not p.exists():
+                return self._send(404, {"error": "No such location pitch: %s" % name})
+            doc = location_format.parse(_read(p))
+            return self._send(200, {"file": name, "doc": doc, "mtime": p.stat().st_mtime,
+                                    "markdown": location_format.render(doc), "warnings": location_format.check(doc)})
         if url.path == "/api/locations":
             return self._send(200, locations_data())
         if url.path == "/api/item":
@@ -722,6 +800,13 @@ class Handler(BaseHTTPRequestHandler):
             with open(p, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(pitch_format.render(body.get("doc") or {}))
             return self._send(200, {"path": rel, "mtime": p.stat().st_mtime})
+        if url.path == "/api/location/render":
+            doc = body.get("doc") or {}
+            return self._send(200, {"markdown": location_format.render(doc), "warnings": location_format.check(doc)})
+        if url.path == "/api/location/new":
+            return self._send(200, {"doc": location_format.new_doc(body.get("name") or "")})
+        if url.path == "/api/location/save":
+            return self._send(*loc_save(body))
         if url.path == "/api/event/render":
             doc = body.get("doc") or {}
             return self._send(200, {"markdown": event_format.render(doc), "warnings": event_format.check(doc)})

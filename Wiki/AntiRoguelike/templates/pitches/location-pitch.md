@@ -1,6 +1,6 @@
 # Location pitch: {{title}}
 
-> Copy into `raw/notes/` (or insert with Obsidian's Templates plugin) and answer what you can.
+> Copy into `raw/Locations/` (or insert with Obsidian's Templates plugin), or press **New location** in the Design Editor's Locations tab, and answer what you can.
 > Name the file `<place>-pitch.md` (e.g. `stillbrook-pitch.md`) so the wiki page can use the plain name.
 > Skip anything you don't know yet. Rough notes are fine. Claude turns this into a wiki page and asks about gaps.
 > Sketches or reference images help: paste them in (they land in `raw/art-references/`).

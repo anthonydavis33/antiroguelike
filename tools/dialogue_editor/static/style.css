@@ -274,3 +274,10 @@ select.page { min-width: 170px; }
 .e-row { display: flex; gap: 16px; flex-wrap: wrap; }
 #e-editor textarea { width: 100%; box-sizing: border-box; }
 .side a { color: var(--accent, #6aa0ff); }
+
+.l-presence .t-win { margin: 4px 0; }
+.l-req { width: 100%; box-sizing: border-box; }
+.l-look { border-color: #f0b429; }
+.l-pitchmark { font-size: 11px; }
+.topbar button { white-space: nowrap; }
+#l-search { width: 200px; }

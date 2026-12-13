@@ -44,6 +44,16 @@ follower.apply_step(current_step)
 
 `RouteData.cell_at_step(step)` gives the cell without moving anything, for example to show known walking paths on later loops.
 
+### When they're here (moving between areas)
+
+A route file is one person in one area (`<area>__<npc>.tres`). Three fields, under **When they're here** in the Inspector, say when it applies:
+
+- `here_from_step`: they arrive at this world step, on the route's first cell (route step 0 is this step).
+- `here_until_step`: they leave after this step (-1 = they stay until the end of the day).
+- `here_requires`: they're only here while this is true, written like a dialogue requirement (`flag bandits-gone`, `quest lost-dog-quest done`, `loop >= 2`). The Design Editor's export turns it into data the game reads, so after typing it here, run `python tools/dialogue_editor/export_dialogue.py` (the editor does it on every save).
+
+So someone who walks from Stillbrook to the cave has a route in each, with the steps they're in each one. Outside those steps they're hidden: no turns, no talking, no blocking. The Design Editor's Locations tab edits these too.
+
 ## Files
 
 | File | What it is |
@@ -56,5 +66,5 @@ follower.apply_step(current_step)
 ## Not yet
 
 - Walls are ignored: paths go in straight lines. Pathing around obstacles could come later.
-- A route stays within one area. Moving between areas, or onto the world map, isn't modeled yet.
+- Walking along the world map between areas isn't shown: someone leaves one area and arrives in the other at the steps their route files say.
 - Enemies leaving their route to chase the player is game logic, not part of the route.

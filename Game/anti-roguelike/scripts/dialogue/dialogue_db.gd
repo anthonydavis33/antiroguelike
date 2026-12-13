@@ -39,6 +39,12 @@ static func conversation(id: String) -> Dictionary:
 	return conversations().get(id, {})
 
 
+## When a route applies (RouteData.here_requires), as a requirement expression, by route
+## file name ("stillbrook__trina"). null if the export has none for it.
+static func presence(route_name: String) -> Variant:
+	return data().get("presence", {}).get(route_name, null)
+
+
 ## Conversations whose first speaker is [param npc_id], in file order.
 static func for_npc(npc_id: StringName) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

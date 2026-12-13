@@ -111,7 +111,9 @@ func _ready() -> void:
 		dialogue.name = "DialogueBox"
 		dialogue.turn_manager = self
 		add_child(dialogue)
-		dialogue.finished.connect(func(_id: String) -> void: _refresh_interactables())
+		dialogue.finished.connect(func(_id: String) -> void:
+			_refresh_interactables()
+			refresh_presence())  # a conversation can change who is here (a flag, a quest)
 		quest_hud = QuestHud.new()
 		quest_hud.name = "QuestHud"
 		add_child(quest_hud)
@@ -158,7 +160,7 @@ func _ready() -> void:
 		LoopState.visited[location_id] = true
 	_codex_changed.call_deferred()
 	_take_away_departed()
-	for npc in npcs():
+	for npc in all_npcs():
 		npc.world = self
 		npc.place_at_step(step)
 		if npc.overlay:
@@ -168,6 +170,7 @@ func _ready() -> void:
 			npc.die(false)
 		elif DayState.npc_hp.has(key):
 			npc.hp = DayState.npc_hp[key]
+	refresh_presence()
 	_spawn_followers.call_deferred()
 	_lay_out_ground_items.call_deferred()
 	_observe()
@@ -222,11 +225,42 @@ func travel(scene_path: String, arrival: StringName) -> void:
 	get_tree().change_scene_to_file.call_deferred(scene_path)
 
 
+## The NPCs in this area right now (not the ones whose route says they're elsewhere).
 func npcs() -> Array[RouteNPC]:
+	var out: Array[RouteNPC] = []
+	for n in get_tree().get_nodes_in_group(RouteNPC.GROUP):
+		if (n as RouteNPC).present:
+			out.append(n as RouteNPC)
+	return out
+
+
+## Every NPC placed in this area, here now or not.
+func all_npcs() -> Array[RouteNPC]:
 	var out: Array[RouteNPC] = []
 	for n in get_tree().get_nodes_in_group(RouteNPC.GROUP):
 		out.append(n as RouteNPC)
 	return out
+
+
+## Show the NPCs whose route says they're here now, hide the rest (a step window on the
+## route, or a requirement: RouteData.here_*). One who arrives appears where their route
+## starts.
+func refresh_presence() -> void:
+	for npc in all_npcs():
+		var r := npc.route()
+		var here := true
+		if r and not npc.following and not npc.hunter:
+			here = r.here_at_step(step)
+			if here and r.here_requires.strip_edges() != "":
+				var expr: Variant = DialogueDB.presence(r.resource_path.get_file().get_basename())
+				var ctx := {"tm": self, "npc": npc, "convo": "", "extra_steps": 0}
+				here = expr is Dictionary and DialogueRules.check_expr(expr as Dictionary, ctx)
+		if here == npc.present:
+			continue
+		npc.present = here
+		npc.visible = here
+		if here and not npc.dead:
+			npc.place_at_step(step)
 
 
 ## When the demons from the Maw reach this area, from the Maw data (MawFront): the
@@ -309,6 +343,7 @@ func advance(cost: int = 1) -> void:
 			npc.take_turn(step, player.cell if player else Vector2i(-9999, -9999), last)
 			if is_over:
 				break
+		refresh_presence()
 		if is_over:
 			break
 		_observe()
@@ -924,7 +959,7 @@ func _forget_follower(npc_id: StringName) -> void:
 
 ## NPCs that left this area with the player (or settled elsewhere) aren't here any more.
 func _take_away_departed() -> void:
-	for npc in npcs():
+	for npc in all_npcs():
 		var key := _npc_key(npc)
 		for e in DayState.followers:
 			if e.get("origin", "") == key:

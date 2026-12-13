@@ -195,7 +195,10 @@ function tKey(o) { return JSON.stringify(o); }
 
 function tDrawRoute(body, fixed, r) {
   const route = r.route;
-  fixed.append(el("text", { x: 24, y: r.y + 16, class: "t-sub" }, `route (${route.loop})`));
+  const hw = route.here || {};
+  const win = (hw.from || (hw.until ?? -1) >= 0) ? ` steps ${hw.from}–${hw.until >= 0 ? hw.until : "end"}` : "";
+  fixed.append(el("text", { x: 24, y: r.y + 16, class: "t-sub" }, tFit(`route (${route.loop})${win}${hw.requires ? " · if " + hw.requires : ""}`, TL.label - 30)));
+  if (hw.requires) body.append(el("text", { x: xOf(hw.from || 0) + 2, y: r.y + 2 + 8, class: "t-dim" }, "only if " + hw.requires));
   const y = r.y + 4, hh = r.h - 8;
   for (const seg of route.segments) {
     const x = xOf(seg.start), w = (seg.end - seg.start) * T.pps;

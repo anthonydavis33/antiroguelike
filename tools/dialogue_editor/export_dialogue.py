@@ -224,6 +224,23 @@ class Exporter:
                 "starts": convo.pop("starts", []), "requires": convo["requires"], "once": convo.get("once", ""),
                 "ends_if": convo.get("ends if", []), "lines": lines, "order": order, "quests": quests}
 
+    def presence(self):
+        """Routes that only apply while a requirement holds (RouteData.here_requires):
+        {route file name: expression}, for the game to check."""
+        out = {}
+        routes = GAME / "data" / "routes"
+        for p in sorted(routes.glob("*.tres")) if routes.exists() else []:
+            m = re.search(r'^here_requires = "((?:[^"\\]|\\.)*)"', p.read_text(encoding="utf-8"), re.M)
+            text = m.group(1).replace('\\"', '"').strip() if m else ""
+            if not text:
+                continue
+            e = fmt.parse_expr(text)
+            bad = [t.get("text", "") for t in e.get("terms", []) if not t.get("tag")]
+            if "raw" in e or bad or not e.get("terms"):
+                self.warnings.append("%s: 'here only if' %r isn't a requirement the game knows; they're never there." % (p.stem, text))
+            out[p.stem] = self.expr(e)
+        return out
+
     def run(self):
         sources = []
         for d in (VAULT / "raw" / "dialogue-pitches", VAULT / "raw" / "dialogue"):
@@ -251,6 +268,7 @@ class Exporter:
             kept.append(c)
         data = {
             "conversations": {c["id"]: c for c in kept},
+            "presence": self.presence(),
             "quests": {q: {"name": v["name"], "objectives": v.get("objectives", [])} for q, v in self.quests.items()},
             "characters": {npc_id(cid): c["name"] for cid, c in self.chars.items()},
         }

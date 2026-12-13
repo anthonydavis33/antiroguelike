@@ -47,6 +47,10 @@ enum State { FOLLOW, CHASE, RETURN }
 @export var fails_quest := ""
 
 var cell := Vector2i.ZERO
+## In this area right now. A route can say when (RouteData: here_from_step,
+## here_until_step, here_requires); the TurnManager hides it when it isn't, and then
+## it takes no turns, can't be talked to and blocks nothing.
+var present := true
 ## Steps this NPC has lost to being blocked. It walks route step (world step - delay),
 ## so after a block it carries on from where it stopped (GDD: Steps).
 var delay := 0
@@ -132,7 +136,7 @@ func route() -> RouteData:
 ## The cell the route says this NPC is on at [param step].
 func cell_at(step: int) -> Vector2i:
 	var r := route()
-	return r.cell_at_step(step) if r and not r.is_empty() else cell
+	return r.cell_at_step(r.route_step(step)) if r and not r.is_empty() else cell
 
 
 ## Where this NPC will be at world step [param step], counting the steps it lost to blocks.
@@ -149,7 +153,7 @@ func place_at_step(step: int) -> void:
 	cell = cell_at(step)
 	global_position = follower.cell_to_global(cell)
 	var r := route()
-	facing = r.facing_after(step, start_facing) if r and not r.is_empty() else start_facing
+	facing = r.facing_after(r.route_step(step), start_facing) if r and not r.is_empty() else start_facing
 	_show("idle", 0)
 	queue_redraw()
 
@@ -184,7 +188,7 @@ func _turn_as_planned(step: int) -> void:
 	var r := route()
 	if r == null or r.is_empty():
 		return
-	var turn := r.facing_at_step(step - delay)
+	var turn := r.facing_at_step(r.route_step(step - delay))
 	if turn == Vector2i.ZERO or turn == facing:
 		return
 	facing = turn

@@ -265,8 +265,9 @@ check(any("whole number" in w for w in ef.check({**d, "step": "soon"})) and not 
 # Saving a pitch keeps its wiki page's step the same (and doesn't wipe the page).
 import dialogue_editor as de  # noqa: E402
 tmp = Path(tempfile.mkdtemp())
-old_vault = de.CONFIG["vault"]
+old_vault, old_game = de.CONFIG["vault"], de.GAME
 try:
+    de.GAME = tmp / "game"  # its export writes here, never into the real game
     (tmp / "wiki" / "events").mkdir(parents=True)
     (tmp / "raw" / "event-pitches").mkdir(parents=True)
     page = tmp / "wiki" / "events" / "bandit-raid.md"
@@ -284,8 +285,55 @@ try:
     code, r = de.event_save({"file": "../escape.md", "doc": d})
     check(code == 400, "a file outside the folder is refused")
 finally:
-    de.CONFIG["vault"] = old_vault
+    de.CONFIG["vault"], de.GAME = old_vault, old_game
+    export_dialogue.use_folders(VAULT, GAME)
     shutil.rmtree(tmp)
+
+# --- When someone is in an area (RouteData.here_*) --------------------------------------
+win = tl.set_presence(ROUTE, 10, 20, "flag bandits-gone")
+rw = tl.parse_route(win)
+check((rw["here_from"], rw["here_until"], rw["here_requires"]) == (10, 20, "flag bandits-gone"), "a step window and requirement written")
+check(win.split("here_")[0] == ROUTE.rstrip("\n") + "\n" or win.startswith(ROUTE.rstrip("\n")), "the rest of the route file kept")
+segs = tl.route_segments(rw, 100)
+check(segs[0]["start"] == 10 and segs[-1]["end"] == 21 and segs[0]["first_index"] == 0, "the route starts when they arrive and stops when they leave")
+check([n["step"] for n in tl.note_steps(rw, 100)] == [10, 14, 16, 20], "notes counted from when they arrive")
+check(tl.route_index_for_step(rw, 14) == 4, "a dragged note lands on the right route step")
+back = tl.set_presence(win, 0, -1, "")
+check(back == ROUTE, "back to all day leaves the file as it was")
+for bad in ((20, 10, ""), (0, -1, "flag x and banana")):
+    try:
+        tl.set_presence(ROUTE, *bad)
+        check(False, "refused: %s" % (bad,))
+    except ValueError:
+        check(True, "refused: %s" % (bad,))
+
+# The export gives the game the requirement.
+tmp = Path(tempfile.mkdtemp())
+try:
+    (tmp / "data" / "routes").mkdir(parents=True)
+    (tmp / "data" / "routes" / "town__pedlar.tres").write_text(tl.set_presence(ROUTE, 0, -1, "flag bandits-gone"), encoding="utf-8")
+    (tmp / "data" / "routes" / "cave__pedlar.tres").write_text(tl.set_presence(ROUTE, 30, 60, ""), encoding="utf-8")
+    export_dialogue.use_folders(None, tmp)
+    pres = export_dialogue.Exporter().presence()
+    check(list(pres) == ["town__pedlar"] and pres["town__pedlar"]["terms"][0]["tag"] == "flag", "only routes with a requirement are exported (%s)" % list(pres))
+finally:
+    export_dialogue.use_folders(VAULT, GAME)
+    shutil.rmtree(tmp)
+
+# --- Location pitches ---------------------------------------------------------------------
+import location_format as lf  # noqa: E402
+LT = (VAULT / "templates" / "pitches" / "location-pitch.md").read_text(encoding="utf-8")
+lf.load_template(LT)
+blank = lf.render(lf.parse(LT.replace("{{title}}", "Northwatch")))
+check("_" not in blank and "> Copy" not in blank and "**Kind:** \n" in blank and "**World-map tile:**" in blank, "a location pitch from the template")
+check(lf.render(lf.parse(blank)) == blank, "a location pitch is stable")
+d = lf.parse(blank)
+d["kind"], d["tile"] = "town", "4, 1"
+next(x for x in d["sections"] if x["heading"] == "Look and feel")["text"] = "Grey stone on a windy ridge."
+d2 = lf.parse(lf.render(d))
+check(d2["kind"] == "town" and d2["tile"] == "4, 1" and "windy ridge" in lf.render(d2), "fields and look are kept")
+check(lf.check(d2) == [] and any("tile" in w for w in lf.check({**d2, "tile": "north"})), "location checks")
+check(ef.render(ef.parse(blank)).startswith("# Event pitch") is True, "events and locations don't mix up their titles")
 
 print("%d failure(s)" % fails)
 sys.exit(1 if fails else 0)

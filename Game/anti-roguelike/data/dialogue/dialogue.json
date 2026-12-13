@@ -927,6 +927,7 @@
    "quests": []
   }
  },
+ "presence": {},
  "quests": {
   "lost-dog-quest": {
    "name": "The Lost Dog (first playable quest)",

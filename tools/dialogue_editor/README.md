@@ -89,8 +89,10 @@ For finding people, and getting to their conversations fast. Nothing to fill in:
 - **Middle:** the people in the place, with their picture, role and what they're doing. **Step** (the slider or box) shows who is there at that step, and what they're doing then; people who are there at other times are greyed out. **Whole day** shows everyone. World events in the place (⚡) and when the demons arrive are at the top.
 - **Click a person:** the right side lists where they are, and all their conversations with when they can happen. **Click a conversation** to open it in the Dialogue tab. **Open their character pitch** goes to the Characters tab.
 - **Can't remember where a line is?** Type in the search box: it finds people by name, and by the titles of their conversations, in every place.
+- **New location** (or **📝 Write a pitch for it** on a place) opens a location pitch as a form, saved to `raw/Locations/`: name, kind, region, world-map tile, then the template's sections with **🎨 Look and feel** first (it becomes the tileset prompt). The place shows in the list straight away (📝 until Claude ingests it into a wiki page). People fill in later, from their routes and conversations.
+- **When someone is here:** under a person, each route has **Steps from–to** and **Only if** (a dialogue requirement, e.g. `flag bandits-gone`). Someone who moves from town to town has a route file in each with the steps they're there; outside them the game hides them. Saving re-exports for the game.
 
-Where someone is comes from, strongest first: their **route file** (all day in that area), their wiki page's **`schedule`** (`- step: 40` / `location: "[[the-cave]]"` entries: here from step 40 to the next entry, which is how someone travels from town to town), or only their **`home_location`** ("lives here, no route yet").
+Where someone is comes from, strongest first: their **route file** (in that area for its steps, and only if its requirement holds), their wiki page's **`schedule`** (`- step: 40` / `location: "[[the-cave]]"` entries: here from step 40 to the next entry, which is how someone travels from town to town), or only their **`home_location`** ("lives here, no route yet").
 
 ## Events
 

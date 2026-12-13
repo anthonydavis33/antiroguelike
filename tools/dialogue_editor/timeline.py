@@ -69,7 +69,38 @@ def parse_route(text: str):
     m = re.search(r"^loop_mode = (\d+)", text, re.M)
     loop = int(m.group(1)) if m else HOLD
     notes = {int(k): v for k, v in re.findall(r'^(\d+): "((?:[^"\\]|\\.)*)"', _block(text, "notes"), re.M)}
-    return {"cells": cells, "loop_mode": loop, "notes": notes}
+    f = re.search(r"^here_from_step = (\d+)", text, re.M)
+    u = re.search(r"^here_until_step = (-?\d+)", text, re.M)
+    q = re.search(r'^here_requires = "((?:[^"\\]|\\.)*)"', text, re.M)
+    return {"cells": cells, "loop_mode": loop, "notes": notes, "here_from": int(f.group(1)) if f else 0,
+            "here_until": int(u.group(1)) if u else -1, "here_requires": q.group(1).replace('\\"', '"') if q else ""}
+
+
+def here_window(route, budget):
+    """World steps [start, end) this route is in its area, within the day."""
+    start = route.get("here_from", 0)
+    until = route.get("here_until", -1)
+    return start, budget if until < 0 else min(budget, until + 1)
+
+
+def set_presence(text: str, here_from: int, here_until: int, requires: str) -> str:
+    """When a route applies (RouteData: here_from_step, here_until_step, here_requires).
+    Default values are left out of the file, as Godot does."""
+    if here_from < 0 or (here_until >= 0 and here_until < here_from):
+        raise ValueError("The steps run backwards: from %d to %d." % (here_from, here_until))
+    requires = " ".join((requires or "").split())
+    if requires:
+        e = fmt.parse_expr(requires)
+        bad = [t.get("text", "") for t in e.get("terms", []) if not t.get("tag")]
+        if "raw" in e or bad:
+            raise ValueError("'%s' isn't a requirement the game knows (write it like a dialogue requirement, e.g. flag bandits-gone)." % (bad[0] if bad else requires))
+    for key, value, default in (("here_from_step", str(here_from), "0"), ("here_until_step", str(here_until), "-1"),
+                                ("here_requires", '"%s"' % requires.replace('"', '\\"'), '""')):
+        if value == default:
+            text = re.sub(r"^%s = .*\n?" % key, "", text, flags=re.M)
+        else:
+            text = _replace_key(text, key, value)
+    return text
 
 
 def _block(text, key):
@@ -100,16 +131,17 @@ def route_segments(route, budget):
     segs = []
     if n == 0:
         return segs
-    s = 0
-    while s < budget:
-        i = index_at_step(s, n, loop)
+    s, stop = here_window(route, budget)
+    off = route.get("here_from", 0)
+    while s < stop:
+        i = index_at_step(s - off, n, loop)
         cell = route["cells"][i]
         e = s + 1
-        while e < budget and route["cells"][index_at_step(e, n, loop)] == cell:
+        while e < stop and route["cells"][index_at_step(e - off, n, loop)] == cell:
             e += 1
         kind = "wait" if e - s >= 2 else "walk"
         seg = {"kind": kind, "start": s, "end": e, "cell": list(cell),
-               "last_index": index_at_step(e - 1, n, loop), "first_index": i}
+               "last_index": index_at_step(e - 1 - off, n, loop), "first_index": i}
         # Waiting until the end of a "stops at the end" route can't be lengthened.
         seg["open_end"] = loop == HOLD and seg["last_index"] == n - 1
         if kind == "walk" and segs and segs[-1]["kind"] == "walk" and segs[-1]["end"] == s:
@@ -126,8 +158,9 @@ def note_steps(route, budget):
     """Each note at every step it's on (a repeating route passes it every cycle)."""
     n, loop = len(route["cells"]), route["loop_mode"]
     out = []
-    for s in range(budget):
-        i = index_at_step(s, n, loop)
+    start, stop = here_window(route, budget)
+    for s in range(start, stop):
+        i = index_at_step(s - route.get("here_from", 0), n, loop)
         if i in route["notes"] and "placeholder" not in route["notes"][i]:
             out.append({"step": s, "index": i, "text": route["notes"][i]})
     return out
@@ -453,7 +486,7 @@ def move_note(text: str, old_index: int, new_index: int):
 
 
 def route_index_for_step(route, step):
-    return index_at_step(step, len(route["cells"]), route["loop_mode"])
+    return index_at_step(step - route.get("here_from", 0), len(route["cells"]), route["loop_mode"])
 
 
 # --- The whole picture ----------------------------------------------------------------
@@ -513,6 +546,7 @@ def build(game: Path, sources, speaker_npc, characters, quest_pages, hide_areas=
             s["place"] = names.get((area, tuple(s["cell"])), "")
         lane(npc, area)["routes"].append({
             "file": p.name, "area": area, "loop": LOOP_NAMES.get(r["loop_mode"], ""), "length": len(r["cells"]),
+            "here": {"from": r["here_from"], "until": r["here_until"], "requires": r["here_requires"]},
             "segments": segs, "notes": note_steps(r, budget), "mtime": p.stat().st_mtime})
 
     evs = list(world_events)
@@ -637,8 +671,10 @@ def locations_view(data, characters, location_pages, npc_id=lambda i: i.replace(
         for r in lane["routes"]:
             loc = area_loc.get(r["area"], r["area"])
             routed.setdefault(npc, set()).add(loc)
-            person(place(loc), npc)["spans"].append({"from": 0, "to": None, "how": "route", "file": r["file"], "segments": r["segments"],
-                                                     "loop": r["loop"]})
+            here = r.get("here") or {"from": 0, "until": -1, "requires": ""}
+            person(place(loc), npc)["spans"].append({"from": here["from"], "to": None if here["until"] < 0 else here["until"],
+                                                     "requires": here["requires"], "how": "route", "file": r["file"],
+                                                     "segments": r["segments"], "loop": r["loop"], "mtime": r.get("mtime")})
     for npc, c in by_npc.items():
         sched = c.get("schedule") or []
         for i, (step, loc) in enumerate(sched):

@@ -4,6 +4,14 @@ Reverse-chronological record of every ingest and review. Newest entry first. For
 
 <!-- New entries go directly below this line. -->
 
+## 2026-12-13 — ingest — people moving between areas; location pitches in the editor
+- **Base commit:** 5e50094
+- **Raw sources:** none (owner's request)
+- **Pages created:** none
+- **Pages updated:** [[deterministic-world]] (a route file says when it applies: steps and an optional requirement). Template `templates/pitches/location-pitch.md` now points at `raw/Locations/` and the editor's New location.
+- **Lint:** 0 errors, 0 warnings
+- **Open questions added:** 0 (see [[open-questions]])
+
 ## 2026-12-13 — ingest — world events page type
 - **Base commit:** 5658ac9
 - **Raw sources:** none (schema change, owner's request)
